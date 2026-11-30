@@ -7,6 +7,8 @@ woman and a child. Six voices; every voice wanders slightly in pitch on its own,
 Talk mode makes words that sound like words but aren't: short runs of syllables with "b", "p", "m", "s", "w" and
 "y"-like starts, a gap, and the same word again.
 
+Status: 0.5.3, in progress. Host tests pass; waiting for its first full pass on the OP-1 ([HARDWARE-TEST.md](HARDWARE-TEST.md)).
+
 The [manual](manual/manual.html) covers playing it; this README is the short version, plus building and testing.
 
 ## Install

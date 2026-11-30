@@ -12,9 +12,10 @@ OP-1 (Hundekraft)                               Windows PC
              ◄── settings + keep-alive as CCs ──
 ```
 
-Status: works on Windows and Android with a real OP-1 running Hundekraft 3.1.4 or 3.2.3 (built for 3.3.2; not yet checked on it): about 40 fps on the OP-1
-side, no lost messages, no audible effect on audio. 0.7.3 fixes the picture freezing on Hundekraft 3.3 and later while
-the OP-1's screen holds still: since 3.3 the core skips drawing unchanged frames, and Mirror used to stop there.
+Status: works on Windows and Android with a real OP-1 running Hundekraft 3.1.4, 3.2.3 or 3.3.2 (0.7.3 checked on the
+device on 3.3.2): about 40 fps on the OP-1 side, no lost messages, no audible effect on audio. 0.7.3 fixes the
+picture freezing on Hundekraft 3.3 and later while the OP-1's screen holds still: since 3.3 the core skips drawing
+unchanged frames, and Mirror used to stop there.
 
 ## Requirements
 

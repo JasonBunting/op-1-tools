@@ -5,9 +5,9 @@ Plugins and companion apps for the original OP-1 running [Hundekraft](https://hu
 | Project | What it is | Status | Get it |
 | --- | --- | --- | --- |
 | [OP-1 Mirror](mirror/README.md) | Shows the OP-1's screen live on Windows or an Android phone: a plugin plus two viewer apps | Works, v0.7.3 | [Releases](https://github.com/JasonBunting/op-1-tools/releases) |
-| [Pattern+](patternplus/README.md) | A sequencer plugin like stock Pattern, plus pages, chains and saving | In progress, 0.5.3 | [Build from source](patternplus/README.md) |
-| [Mouth](mouth/README.md) | A singing, babbling voice synth: vowels, bodies from giant to tiny, and made-up words | In progress, 0.5.2 | [Build from source](mouth/README.md) |
-| [Ratatoskr](ratatoskr/README.md) | Grains from the sampler's recording around a squirrel playhead that holds, travels, bounces, wanders or jumps up a tree | In progress, 0.3.7 | [Build from source](ratatoskr/README.md) |
+| [Pattern+](patternplus/README.md) | A sequencer plugin like stock Pattern, plus pages, chains and saving | In progress, 0.5.4 | [Build from source](patternplus/README.md) |
+| [Mouth](mouth/README.md) | A singing, babbling voice synth: vowels, bodies from giant to tiny, and made-up words | In progress, 0.5.3 | [Build from source](mouth/README.md) |
+| [Ratatoskr](ratatoskr/README.md) | Grains from the sampler's recording around a squirrel playhead that holds, travels, bounces, wanders or jumps up a tree | In progress, 0.3.8 | [Build from source](ratatoskr/README.md) |
 | [Norn](norn/README.md) | Synthesis models from Mutable Instruments' Plaits; the waveshaper, two-operator FM, formant and wave terrain | Prototype, 0.5.2 | [Build from source](norn/README.md) |
 | [rotor147](rotor147/README.md) (working name) | A rotary speaker effect: horn and bass rotors with their own inertia, drive, close or distant mics | Prototype, 0.2.2 | [Build from source](rotor147/README.md) |
 | [Bifrost](bifrost/README.md) | Plug a USB MIDI keyboard straight into the OP-1 through an OTG adapter and play it, no computer needed | Prototype, 0.2.0 | [Build from source](bifrost/README.md) |
@@ -101,3 +101,12 @@ the four knob pushes. See [its README](research/pushguard/README.md).
 
 `research/op1inventory/` is a page that lists the plugins installed on the OP-1 and can switch them off, using the workshop's own
 USB MIDI code. See [its README](research/op1inventory/README.md).
+
+`research/soundprobe/` is a throwaway feature plugin that copies a whole synth sound and puts it back, for Pattern+'s
+sound recall idea (issue 5). See [its README](research/soundprobe/README.md).
+
+`research/r3-147/` holds [rotor147](rotor147/README.md)'s design brief and screen mockups. See
+[its README](research/r3-147/README.md).
+
+`research/vpitch/` holds the design of a chord-glide plug-in (issue 14) and the device test of the per-voice pitch
+hook it needs in a patched Hundekraft core. See [GLIDE-DESIGN.md](research/vpitch/GLIDE-DESIGN.md).
