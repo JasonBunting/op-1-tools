@@ -105,10 +105,6 @@ USB MIDI code. See [its README](research/op1inventory/README.md).
 `research/soundprobe/` is a throwaway feature plugin that copies a whole synth sound and puts it back, for Pattern+'s
 sound recall idea (issue 5). See [its README](research/soundprobe/README.md).
 
-`research/blendprobe/` is a throwaway synth engine that measures what an on-device sample-blending plugin would have to
-work with: other slots' recordings, how long main-loop work may run, and the memory granted. See
-[its README](research/blendprobe/README.md).
-
 `research/r3-147/` holds [rotor147](rotor147/README.md)'s design brief and screen mockups. See
 [its README](research/r3-147/README.md).
 
