@@ -13,7 +13,7 @@ The 0.3 design follows [Ratatoskr-Design-Spec.md](Ratatoskr-Design-Spec.md). Hun
 `hail` cover plain granular playback; Ratatoskr's difference is the moving playhead. See
 [Ratatoskr or Hundekraft's granular?](#ratatoskr-or-hundekrafts-granular).
 
-Status: 0.3.8, a redesign of 0.2 (a single motion knob instead of speed, drift, jumps, turns and chaos; grain shapes; a
+Status: 0.3.9, a redesign of 0.2 (a single motion knob instead of speed, drift, jumps, turns and chaos; grain shapes; a
 tree screen). Host tests pass; not yet tried on the OP-1. The last 0.2 build is `build/versions/ratatoskr-0.2.2.knl`.
 The [manual](manual/manual.html) still describes 0.2 and needs rewriting once 0.3 has been played.
 

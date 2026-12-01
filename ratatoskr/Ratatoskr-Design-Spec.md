@@ -36,6 +36,9 @@
 >     (y = 123). The SDK's screen-art notes also leave space at the bottom.
 > 16. **0.3.7:** more room between the left column's rows: label baselines y = 21, 54, 87, 120 (33 apart; the bottom
 >     row stays put).
+> 17. **0.3.9:** the pixel-art eagle and dragon looked too blocky, so Appendix A's versions are replaced by vector
+>     redraws (a few filled curves each, like the squirrel) at the same places and sizes: eagle 31 × 16 at (143, 4),
+>     dragon 51 × 21 at (136, 125). `plugin/ratatoskr.svg` holds them.
 
 Ratatoskr plays a recorded sample as a stream of overlapping grains. The waveform is the trunk of Yggdrasil. The squirrel is the playhead, the eagle marks the crown, and the dragon marks the roots. Turning the blue encoder puts the squirrel somewhere in the recording. Turning the orange encoder changes how he travels.
 

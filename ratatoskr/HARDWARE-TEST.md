@@ -1,4 +1,4 @@
-# Ratatoskr: hardware test (0.3.8)
+# Ratatoskr: hardware test (0.3.9)
 
 Every step says what to do, then what you should see or hear. If what happens is different, write down the step
 number and what happened, and keep going unless the OP-1 froze. At the end there's a short list of things to report.
