@@ -13,7 +13,7 @@ OP-1 (Hundekraft)                               Windows PC
 ```
 
 Status: works on Windows and Android with a real OP-1 running Hundekraft 3.1.4, 3.2.3 or 3.3.2 (0.7.3 checked on the
-device on 3.3.2): about 40 fps on the OP-1 side, no lost messages, no audible effect on audio. 0.7.3 fixes the
+device on 3.3.2; 1.0.0 is 0.7.3 with new viewer defaults): about 40 fps on the OP-1 side, no lost messages, no audible effect on audio. 0.7.3 fixes the
 picture freezing on Hundekraft 3.3 and later while the OP-1's screen holds still: since 3.3 the core skips drawing
 unchanged frames, and Mirror used to stop there.
 
@@ -52,16 +52,20 @@ No need to build anything: the [Releases](https://github.com/JasonBunting/op-1-t
 ### Viewer controls
 
 Both viewers remember their settings between launches; on Windows that includes the window's size and place, kept in
-`%LOCALAPPDATA%\Op1Mirror\settings.json`. Delete that file to go back to the defaults.
+`%LOCALAPPDATA%\Op1Mirror\settings.json`. Windows saves within a second of any change. Delete that file to go back to the defaults.
+
+The defaults are the fastest picture: the three sliders at their maximums, Auto off, Whole frames on, and
+Whole-number zoom off so the picture fills the window. All three sliders trade picture speed against the OP-1's
+main-loop time (the screen and controls, not the sound); lower them only if the OP-1 feels sluggish while mirroring.
 
 | Control | What it does |
 | --- | --- |
-| Budget (Auto) | Bytes the OP-1 may send per main-loop pass. Auto creeps it up and backs off on losses or a slowing OP-1. |
-| Scan | Tiles checked for changes per pass. Higher picks up changes sooner. |
-| Refresh | Tiles resent per pass regardless, so anything lost heals by itself. |
-| Whole frames | Show only complete frames: no tile patchwork on busy screens (e.g. Strings), at fewer updates per second. |
+| Budget (Auto) | Bytes the OP-1 may send per main-loop pass (default 127, the most). Auto, off by default, creeps it up and backs off on losses or a slowing OP-1. |
+| Scan | Tiles checked for changes per pass (default 127, the most: the whole screen). Higher picks up changes sooner. |
+| Refresh | Tiles resent per pass regardless, so anything lost heals by itself (default 16, the most). |
+| Whole frames | On by default. Show only complete frames: no tile patchwork on busy screens (e.g. Strings), at fewer updates per second. |
 | Palette / RLE tiles | Tile encodings the plugin may use; it picks the smallest per tile. Leave both on. |
-| Whole-number zoom | Scale by exact multiples so every OP-1 pixel is an even block. |
+| Whole-number zoom | Off by default, so the picture fills the window. On: scale by exact multiples so every OP-1 pixel is an even block. |
 | F11 / Esc | Fullscreen (hides the controls) / leave it. |
 | T | Always on top. |
 

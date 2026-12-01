@@ -6,14 +6,14 @@ namespace Op1Mirror;
 /// <summary>What the viewer remembers between launches, in a small JSON file in the user's local app data.</summary>
 public sealed class ViewerSettings
 {
-    public int Budget { get; set; } = 64;
-    public int Scan { get; set; } = 64;
-    public int Refresh { get; set; } = 1;
-    public bool Auto { get; set; } = true;
-    public bool WholeFrames { get; set; }
+    public int Budget { get; set; } = 127;          // all three at their maximums: the fastest picture
+    public int Scan { get; set; } = 127;
+    public int Refresh { get; set; } = 16;
+    public bool Auto { get; set; }
+    public bool WholeFrames { get; set; } = true;
     public bool Palette { get; set; } = true;
     public bool Rle { get; set; } = true;
-    public bool WholeZoom { get; set; } = true;
+    public bool WholeZoom { get; set; }
     public bool Topmost { get; set; }
     public bool Maximized { get; set; }
     /// <summary>The window's normal size and place; null until it has been closed once.</summary>

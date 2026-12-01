@@ -53,10 +53,10 @@ sealed class MirrorWindow : Window
     readonly StackPanel panel = new();
     readonly TextBlock status = new() { Foreground = Brushes.Gray, Margin = new Thickness(8, 4, 8, 4), FontFamily = new FontFamily("Consolas") };
     readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
-    readonly Slider budget = NewSlider(127, 64), scan = NewSlider(127, 64), refresh = NewSlider(16, 1);
-    readonly CheckBox auto = NewCheck("Auto", true), wholeFrames = NewCheck("Whole frames", false),
+    readonly Slider budget = NewSlider(127, 127), scan = NewSlider(127, 127), refresh = NewSlider(16, 16);
+    readonly CheckBox auto = NewCheck("Auto", false), wholeFrames = NewCheck("Whole frames", true),
                       palette = NewCheck("Palette tiles", true), rle = NewCheck("RLE tiles", true),
-                      wholeZoom = NewCheck("Whole-number zoom", true);
+                      wholeZoom = NewCheck("Whole-number zoom", false);
     WriteableBitmap? bitmap;
     int[] pixels = [];
     bool dirty = true;
@@ -66,6 +66,8 @@ sealed class MirrorWindow : Window
     long lastBytes, lastLost;
     double bestPasses;
     string connection = "Looking for the OP-1…";
+    string savedSettings = "";                      // what settings.json holds now (Tick saves changes)
+    DateTime lastSettingsCheck;
 
     // Control changes on channel 16, heard by the plugin's midi_raw (mirror/plugin/mirror.c)
     const int ControlChannel = 15, KeepAliveCc = 118, BudgetCc = 119, ScanCc = 120, ModeCc = 121, RefreshCc = 122;
@@ -79,6 +81,7 @@ sealed class MirrorWindow : Window
         Height = 188 * 3 + 140;
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
         Restore(ViewerSettings.Load(ViewerSettings.DefaultPath));
+        savedSettings = Json(Remember());
 
         var sliders = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 4, 8, 0) };
         AddSlider(sliders, "Budget", budget, BudgetCc);
@@ -138,6 +141,21 @@ sealed class MirrorWindow : Window
         left < SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - 100 &&
         top >= SystemParameters.VirtualScreenTop - 10 &&
         top < SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - 50;
+
+    static string Json(ViewerSettings s) => System.Text.Json.JsonSerializer.Serialize(s);
+
+    /// <summary>Once a second: settings that changed are saved at once, so a crash, a kill or Windows shutting down
+    /// (which skips Closing) can't lose them.</summary>
+    void SaveSettingsIfChanged()
+    {
+        if (DateTime.Now - lastSettingsCheck < TimeSpan.FromSeconds(1)) return;
+        lastSettingsCheck = DateTime.Now;
+        var s = Remember();
+        string json = Json(s);
+        if (json == savedSettings) return;
+        s.Save(ViewerSettings.DefaultPath);
+        savedSettings = json;
+    }
 
     ViewerSettings Remember()
     {
@@ -205,6 +223,7 @@ sealed class MirrorWindow : Window
 
     void Tick()
     {
+        SaveSettingsIfChanged();
         if (device is null && DateTime.Now - lastConnectTry > TimeSpan.FromSeconds(2)) Connect();
         lock (gate)
         {

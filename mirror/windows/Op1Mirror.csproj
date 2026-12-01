@@ -5,6 +5,7 @@
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>Op1Mirror.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -12,5 +13,13 @@
   <ItemGroup>
     <PackageReference Include="Melanchall.DryWetMidi" Version="7.2.0" />
   </ItemGroup>
+
+  <!-- DryWetMidi's build targets copy its macOS library (.dylib) next to the exe on every platform; Windows never
+       loads it. A target, because the package's items are added after this file's own item groups. -->
+  <Target Name="DropMacMidiLibrary" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <None Remove="@(None)" Condition="'%(Extension)' == '.dylib'" />
+    </ItemGroup>
+  </Target>
 
 </Project>

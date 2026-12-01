@@ -14,8 +14,8 @@
 
 		<ApplicationTitle>OP-1 Mirror</ApplicationTitle>
 		<ApplicationId>com.op1tools.mirror</ApplicationId>
-		<ApplicationDisplayVersion>0.2</ApplicationDisplayVersion>
-		<ApplicationVersion>2</ApplicationVersion>
+		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>3</ApplicationVersion>
 
 		<!-- android.media.midi needs API 23; 26 keeps the code simple -->
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>

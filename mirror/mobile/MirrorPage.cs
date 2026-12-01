@@ -16,9 +16,9 @@ public sealed class MirrorPage : ContentPage
 	readonly object gate = new();
 	readonly SKCanvasView canvas = new();
 	readonly Label status = NewLabel(), notice = NewLabel();
-	readonly Slider budget = NewSlider("Budget", 127, 64), scan = NewSlider("Scan", 127, 64), refresh = NewSlider("Refresh", 16, 1);
-	readonly Switch auto = NewSwitch("Auto", true), wholeFrames = NewSwitch("Whole frames", false),
-	                wholeZoom = NewSwitch("Whole-number zoom", true);
+	readonly Slider budget = NewSlider("Budget", 127, 127), scan = NewSlider("Scan", 127, 127), refresh = NewSlider("Refresh", 16, 16);
+	readonly Switch auto = NewSwitch("Auto", false), wholeFrames = NewSwitch("Whole frames", true),
+	                wholeZoom = NewSwitch("Whole-number zoom", false);
 	readonly VerticalStackLayout panel;
 	readonly IDispatcherTimer timer;
 	IMidiLink? link;

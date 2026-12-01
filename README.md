@@ -4,7 +4,7 @@ Plugins and companion apps for the original OP-1 running [Hundekraft](https://hu
 
 | Project | What it is | Status | Get it |
 | --- | --- | --- | --- |
-| [OP-1 Mirror](mirror/README.md) | Shows the OP-1's screen live on Windows or an Android phone: a plugin plus two viewer apps | Works, v0.7.3 | [Releases](https://github.com/JasonBunting/op-1-tools/releases) |
+| [OP-1 Mirror](mirror/README.md) | Shows the OP-1's screen live on Windows or an Android phone: a plugin plus two viewer apps | Works, v1.0.0 | [Releases](https://github.com/JasonBunting/op-1-tools/releases) |
 | [Pattern+](patternplus/README.md) | A sequencer plugin like stock Pattern, plus pages, chains and saving | In progress, 0.5.4 | [Build from source](patternplus/README.md) |
 | [Mouth](mouth/README.md) | A singing, babbling voice synth: vowels, bodies from giant to tiny, and made-up words | In progress, 0.5.3 | [Build from source](mouth/README.md) |
 | [Ratatoskr](ratatoskr/README.md) | Grains from the sampler's recording around a squirrel playhead that holds, travels, bounces, wanders or jumps up a tree | In progress, 0.3.8 | [Build from source](ratatoskr/README.md) |
@@ -104,6 +104,10 @@ USB MIDI code. See [its README](research/op1inventory/README.md).
 
 `research/soundprobe/` is a throwaway feature plugin that copies a whole synth sound and puts it back, for Pattern+'s
 sound recall idea (issue 5). See [its README](research/soundprobe/README.md).
+
+`research/blendprobe/` is a throwaway synth engine that measures what an on-device sample-blending plugin would have to
+work with: other slots' recordings, how long main-loop work may run, and the memory granted. See
+[its README](research/blendprobe/README.md).
 
 `research/r3-147/` holds [rotor147](rotor147/README.md)'s design brief and screen mockups. See
 [its README](research/r3-147/README.md).
