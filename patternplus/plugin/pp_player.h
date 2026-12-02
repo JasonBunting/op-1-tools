@@ -40,7 +40,8 @@ typedef struct {
     volatile uint8_t chain_len, chain_cursor, chain_pick, view, follow;
     volatile int8_t chain_pos;              /* the occurrence playing; -1 just after removing the first while it played */
     volatile int8_t edit_occ;               /* the occurrence the cursor is on, when the selected page is in the chain */
-    volatile uint8_t solo;                  /* the single-page key is held: the cursor and HOLD stay on one page */
+    volatile uint8_t solo;                  /* one page is on: the cursor and HOLD stay on one page */
+    volatile uint8_t start_from;            /* entry + 1 to start playing from, while starting; 0: the usual */
     volatile uint8_t live;                  /* live edit: the cursor is free of the playhead until playback restarts */
     pp_page_t clip;                         /* the copied page; not saved, so it lasts until a load, a clear or power off */
     uint8_t has_clip;
@@ -116,7 +117,8 @@ int pp_parse(int mode, const char *s, int len);     /* 0 replaced this mode's wo
 /* playback */
 void pp_key_down(int mode, int key);        /* start, or change the transposition */
 void pp_key_up(int mode, int key);          /* safe for a key this mode does not hold */
-void pp_set_hold(int mode, int on);
+void pp_set_hold(int mode, int on);         /* starting: from the chain's first entry */
+void pp_set_hold_from(int mode, int on, int entry);  /* starting: from this chain entry (the chain view's underline) */
 void pp_tick(int mode);                     /* mode: the one receiving ticks */
 void pp_rewind(int mode);                   /* silence; a running part starts again from its first step. Stopped, the
                                                page shown stays as it is */

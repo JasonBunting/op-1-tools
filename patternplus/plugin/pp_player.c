@@ -96,8 +96,10 @@ static void begin(pp_bank_t *b)
     b->follow = 1;
     b->live = 0;
     b->chain_pos = 0;
-    if (b->chain_len && b->solo) b->chain_pos = (int8_t)cursor_occ(b);   /* the single-page key: the page shown loops,
-                                                                              and the chain goes on after it (-1: from the start) */
+    int from = b->start_from - 1;
+    if (from >= 0 && from < b->chain_len) { b->chain_pos = (int8_t)from; b->sel = b->chain[from]; }   /* the chain view's entry */
+    else if (b->chain_len && b->solo) b->chain_pos = (int8_t)cursor_occ(b);  /* one page: the page shown loops, and the
+                                                                                 chain goes on after it (-1: from the start) */
     else if (b->chain_len) b->sel = b->chain[0];
     b->play_page = b->sel;
     b->elapsed = 0;
@@ -203,6 +205,13 @@ void pp_set_hold(int mode, int on)
     if (on && !is_running(b)) begin(b);
     b->hold = (uint8_t)(on != 0);
     if (!is_running(b)) ended(b);
+}
+void pp_set_hold_from(int mode, int on, int entry)
+{
+    pp_bank_t *b = bank(mode);
+    b->start_from = (uint8_t)(entry + 1);
+    pp_set_hold(mode, on);
+    b->start_from = 0;
 }
 void pp_rewind(int mode)
 {
@@ -450,7 +459,8 @@ static void chain_step(pp_bank_t *b, int at, int step)
     const pp_page_t *p = sel_page(b);
     int c = b->cursor, s = p->start, e = s + p->len - 1, len = b->chain_len;
     if (step > 0 ? c != e : c != s) { b->cursor = (uint8_t)((c + step + PP_COLS) % PP_COLS); b->edit_occ = (int8_t)at; return; }
-    at = (at + step + len) % len;
+    int page = b->chain[at], n = 0;         /* repeats in a row are one visit: A > B > B > C walks A, B, C */
+    do at = (at + step + len) % len; while (b->chain[at] == page && ++n < len);
     b->edit_occ = (int8_t)at;
     b->sel = b->chain[at];
     p = sel_page(b);

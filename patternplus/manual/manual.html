@@ -72,7 +72,7 @@
 <tr><td data-label="Control"><span class="enc enc-g">green</span> turn</td><td data-label="Does">Picks a page. On an existing entry, changes that entry</td></tr>
 <tr><td data-label="Control"><span class="enc enc-g">green</span> push</td><td data-label="Does">Adds the picked page at the underline</td></tr>
 <tr><td data-label="Control"><span class="enc enc-w">white</span> push</td><td data-label="Does">Removes the entry at the underline</td></tr>
-<tr><td data-label="Control"><span class="enc enc-o">orange</span> turn</td><td data-label="Does">HOLD, as in the grid</td></tr>
+<tr><td data-label="Control"><span class="enc enc-o">orange</span> turn</td><td data-label="Does">HOLD, as in the grid, but starting from the underlined entry. From the grid, HOLD starts from the chain's first entry</td></tr>
 <tr><td data-label="Control"><span class="enc enc-o">orange</span> push</td><td data-label="Does"><a href="#one-page">Stay on one page</a>, as in the grid</td></tr>
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-o">orange</span> push / <span class="enc enc-b">blue</span> push</td><td data-label="Does">Stopped: <a href="#undo">undo / redo</a></td></tr>
 </tbody></table></div>
@@ -85,7 +85,7 @@
 <li>Turning <span class="enc enc-o">orange</span> right starts the chain from its first entry. An empty chain loops the page on screen.</li>
 <li>The next page starts when the current one finishes its cycle, including its own section and direction.</li>
 <li>The grid follows the playing page. Change page by hand and it stops following: <span class="lcd">FREE</span> shows under the page letter, and the cursor is free on any page that isn't playing. To edit the page that is playing, start live edit with <span class="okey okey-text">Shift</span> + <img class="okey" src="keys/left.png" alt="left" title="left"> or <img class="okey" src="keys/right.png" alt="right" title="right">. <span class="okey okey-text">Shift</span> + <span class="enc enc-o">orange</span> push, or starting again, follows the chain once more.</li>
-<li>Whenever the cursor is free (stopped, or playing with the cursor off the playhead), moving it past the end of a page's section carries on to the next page in the chain, and past its start back to the previous one, wrapping round. A page that isn't in the chain keeps the cursor to itself.</li>
+<li>Whenever the cursor is free (stopped, or playing with the cursor off the playhead), moving it past the end of a page's section carries on to the next page in the chain, and past its start back to the previous one, wrapping round. Repeats in a row are visited once: in <span class="lcd">A &gt; B &gt; B &gt; C</span> the cursor goes A, B, C. A page that isn't in the chain keeps the cursor to itself.</li>
 </ol>
 <figure class="screen small"><div class="shot" role="img" aria-label="Screenshot to come: FREE under the page letter"><b>img/grid-free.png</b><span>A chain playing while the grid shows another page: FREE under the page letter.</span></div><figcaption><b>Fig. 4</b> Editing page D while the chain plays B.</figcaption></figure>
 </div>

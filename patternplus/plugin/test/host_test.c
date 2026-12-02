@@ -541,6 +541,48 @@ int main(void)
     pp_bank[0].sel = 3; pp_bank[0].cursor = 15;
     pp_move_cursor(0, 1);
     check("D wraps on itself", pp_bank[0].sel, 3); check("D's column 0", pp_bank[0].cursor, 0);
+    /* repeats in a row are one visit: A > B > B > B > C > C > B > A > A > D walks A, B, C, B, A, D, and round to A */
+    fresh();
+    for (int i = 0; i < 3; i++) pp_page_next(0);
+    for (int i = 0; i < 4; i++) page(0, i)->len = 1;
+    { static const uint8_t c[] = { 0, 1, 1, 1, 2, 2, 1, 0, 0, 3 };
+      for (int i = 0; i < 10; i++) pp_bank[0].chain[i] = c[i];
+      pp_bank[0].chain_len = 10; }
+    pp_bank[0].sel = 0; pp_bank[0].cursor = 0;
+    { int got = 0;                                          /* the pages visited, a hex digit each */
+      for (int i = 0; i < 7; i++) { pp_move_cursor(0, 1); got = got * 16 + pp_bank[0].sel; }
+      check("repeats skipped", got, 0x1210301); }
+    pp_move_cursor(0, -1);
+    check("back to A", pp_bank[0].sel, 0); check("A's occurrence 0", pp_bank[0].edit_occ, 0);
+    pp_move_cursor(0, -1);
+    check("back wraps to D", pp_bank[0].sel, 3);
+    pp_move_cursor(0, -1);
+    check("back to A once", pp_bank[0].sel, 0); check("the nearer A", pp_bank[0].edit_occ, 8);
+    pp_move_cursor(0, -1);
+    check("then B", pp_bank[0].sel, 1);
+    /* a chain of one page, repeated: the cursor wraps on that page */
+    pp_bank[0].chain[0] = pp_bank[0].chain[1] = 2; pp_bank[0].chain_len = 2;
+    pp_bank[0].sel = 2; pp_bank[0].edit_occ = 0; pp_bank[0].cursor = 0;
+    pp_move_cursor(0, 1);
+    check("one page repeated: stays", pp_bank[0].sel, 2); check("one page repeated: wraps", pp_bank[0].cursor, 0);
+
+    /* --- starting from the chain view: from the underlined entry; from the grid, from the first --- */
+    fresh();
+    pp_page_next(0); pp_page_next(0);
+    for (int i = 0; i < 3; i++) page(0, i)->notes[0] = 1u << i;
+    { static const uint8_t c[] = { 0, 1, 2 }; for (int i = 0; i < 3; i++) pp_bank[0].chain[i] = c[i]; pp_bank[0].chain_len = 3; }
+    pp_set_hold_from(0, 1, 2);
+    check("from the underline: C", pp_bank[0].sel, 2); check("from the underline: entry", pp_bank[0].chain_pos, 2);
+    ticks(0, 1); check("C plays", last_key, 2);
+    pp_set_hold_from(0, 1, 0);
+    check("already playing: no restart", pp_bank[0].chain_pos, 2);
+    pp_set_hold(0, 0);
+    pp_set_hold(0, 1);
+    check("from the grid: A", pp_bank[0].sel, 0); check("from the grid: entry", pp_bank[0].chain_pos, 0);
+    pp_set_hold(0, 0);
+    pp_set_hold_from(0, 1, 3);
+    check("underline on the free slot: from A", pp_bank[0].sel, 0);
+    pp_set_hold(0, 0);
 
     /* --- #8: the single-page key loops one page under HOLD; releasing it mid-loop goes on along the chain --- */
     fresh();

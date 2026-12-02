@@ -442,7 +442,7 @@ static void pp_turn_ev(int mode, int knob, int delta, int shift)
             return;
         }
         if (shift) return;
-        if (knob == PP_ORANGE) pp_set_hold(mode, st > 0);
+        if (knob == PP_ORANGE) pp_set_hold_from(mode, st > 0, pp_bank[mode & 1].chain_cursor);   /* from the underline */
         if (knob == PP_BLUE) pp_chain_move(mode, st);
         if (knob == PP_GREEN) { pp_chain_pick(mode, st); pp_changed(); }
         return;

@@ -1,6 +1,6 @@
 # Pattern+ couch sheet and tests
 
-0.6.3 adds Shift + scissors to delete a page. 0.6.2 puts `NEW` at the top of the saved view and goes back to the grid after loading or saving. 0.6.1 moves staying on one page from holding Help to pushing orange, and gives Help back to the core. 0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
+0.6.4 visits repeated chain pages once when walking the cursor, and starts HOLD from the underlined entry in the chain view. 0.6.3 adds Shift + scissors to delete a page. 0.6.2 puts `NEW` at the top of the saved view and goes back to the grid after loading or saving. 0.6.1 moves staying on one page from holding Help to pushing orange, and gives Help back to the core. 0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
 
 ## Before you trust it with a good idea
 
@@ -30,7 +30,7 @@ Open the Hundekraft workshop, go to **Your plugins**, add `build/patternplus.knl
 | --- | --- | --- |
 | Note key | Sounds the note and moves the left arrow | Stock |
 | Shift + note key | Adds a note. Stopped: at the cursor, then the cursor moves on. Playing: at the playhead. If that note is already there, erases it and the cursor stays | Stock, except erasing |
-| Left / right, or blue turn | Moves the cursor while stopped. With a chain, going past the end of a page's section moves on to the next page in the chain, and past its start back to the previous one, wrapping around | Stock, except the chain |
+| Left / right, or blue turn | Moves the cursor while stopped. With a chain, going past the end of a page's section moves on to the next page in the chain, and past its start back to the previous one, wrapping around. Repeats in a row are visited once | Stock, except the chain |
 | Shift + left / right, while playing | Live edit: the cursor leaves the playhead and moves one step. After that, left / right, blue, Shift + note key and Shift + blue work at the cursor while the pattern plays. With a chain, the grid stays on this page and `FREE` shows | Stock |
 | Orange push | With a chain: keeps the cursor on this page and makes HOLD loop just one page. Shows `PAGE`. Push again to return to the chain. Without one: `NO CHAIN` | New |
 | Shift + blue turn | Moves the cursor while stopped, clearing each column it leaves | Stock |
@@ -62,7 +62,7 @@ In the chain view:
 | Green turn | Picks a page. On an existing entry, this changes that entry |
 | Green push | Adds the picked page at the underline |
 | White push | Removes the entry at the underline |
-| Orange turn | HOLD, as in the grid |
+| Orange turn | HOLD, as in the grid, but starting from the underlined entry |
 | Orange push | Stay on one page, as in the grid. `PAGE` shows next to HOLD |
 | Shift + orange push / blue push | Stopped: undo / redo, as in the grid |
 
@@ -94,7 +94,7 @@ On the Synth, Drum, Tape and Mixer screens, holding a note key plays the page tr
 
 ## Chain behavior, provisional
 
-1. A chain with entries in it always plays from its first entry when you start. An empty chain loops the selected page, as before. A chain made while a page loops starts at its first entry once that page finishes its bar.
+1. A chain with entries in it plays from its first entry when you start from the grid, and from the underlined entry when you start from the chain view. An empty chain loops the selected page, as before. A chain made while a page loops starts at its first entry once that page finishes its bar.
 2. Pages change when a page finishes its cycle, including its direction and section. Repeats of a page share its notes, so editing B changes every B.
 3. The grid follows the playing page. Changing page by hand during chain playback stops that and shows `FREE`, and the cursor works on any page that isn't playing. Shift + orange push, or starting playback again, resumes following.
 4. Limits: 16 pages (A to P), 32 chain entries, one chain per mode.
@@ -149,6 +149,17 @@ Not yet tried on the device. In Drum mode, select `patternplus`, with nothing pl
 5. Push blue. Expected: `REDONE`, and B is gone again.
 6. Delete pages until only A is left, then press Shift + scissors once more. Expected: `ONLY PAGE`, and A stays.
 7. Turn orange right and press Shift + scissors. Expected: `STOP FIRST`.
+
+## Chain walk and start test (0.6.4)
+
+Not yet tried on the device. In Synth mode, select `patternplus`, with nothing playing.
+
+1. Make pages A, B, C and D, each with a different note on its first step. Build the chain `A > B > B > B > C > C > B > A > A > D`, then come back to the grid on A.
+2. Turn blue right slowly through each page's last step. Expected: the grid shows A, B, C, B, A, D, then A again. Each page comes up once per run of repeats.
+3. Turn blue left the same way. Expected: the same pages in reverse.
+4. Open the chain view, move the underline to the first `C`, and turn orange right. Expected: the box starts on that `C`, and the chain carries on from there: C, C, B, A, A, D, then round to A. Turn orange left.
+5. Go back to the grid and turn orange right. Expected: it starts from the first `A`, as before. Turn orange left.
+6. In the chain view, move the underline past the last entry, to the empty slot, and turn orange right. Expected: it starts from the first `A`.
 
 ## Review fixes test
 
