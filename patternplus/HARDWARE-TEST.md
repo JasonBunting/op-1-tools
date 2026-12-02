@@ -1,6 +1,6 @@
 # Pattern+ couch sheet and tests
 
-0.6.2 puts `NEW` at the top of the saved view and goes back to the grid after loading or saving. 0.6.1 moves staying on one page from holding Help to pushing orange, and gives Help back to the core. 0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
+0.6.3 adds Shift + scissors to delete a page. 0.6.2 puts `NEW` at the top of the saved view and goes back to the grid after loading or saving. 0.6.1 moves staying on one page from holding Help to pushing orange, and gives Help back to the core. 0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
 
 ## Before you trust it with a good idea
 
@@ -49,6 +49,7 @@ Open the Hundekraft workshop, go to **Your plugins**, add `build/patternplus.knl
 | Drop | Stopped: pastes the pattern onto this page. Asks first if the page already has notes | New |
 | Shift + drop | Stopped: pastes the pattern onto a new last page | New |
 | Scissors | Stopped: cuts this page's pattern, leaving the page blank. Pages never move, and the chain never changes | New |
+| Shift + scissors | Stopped: deletes this page. Later pages move down a letter; the chain loses this page's entries and follows the rest. Undo brings it back | New |
 | Green push / orange push, while asked | Green confirms, orange cancels | New |
 
 In the chain view, a page with no notes on it shows in red. It plays a bar of silence at its own length.
@@ -136,6 +137,18 @@ Not yet tried on the device. In Synth mode, select `patternplus`, with an empty 
 10. Turn orange right to play. Hold Shift and press a new note key. Press Shift + orange push. Expected: nothing is undone; it only makes the grid follow the playing page, as before. Push blue: `STOP FIRST`.
 11. Turn orange left. Press Shift + orange push. Expected: the note added while playing goes.
 12. **The case that lost work:** make an empty page, copy a page with notes using lift, go to the empty page and paste with drop, add two notes, then press Shift + orange push. Expected: only the last note goes; the pasted notes stay.
+
+## Delete a page test (0.6.3)
+
+Not yet tried on the device. In Drum mode, select `patternplus`, with nothing playing.
+
+1. Make pages A, B, C and D, each with a different beat. Build the chain `A > B > C > B > D`, then come back to the grid.
+2. Go to B and press Shift + scissors. Expected: `DELETED B`. The grid shows what was C, now called B, and the page counter reads `/C`.
+3. Open the chain view. Expected: `A > B > C`, which plays the old A, C and D.
+4. Back in the grid, press Shift + orange push. Expected: `UNDONE`, B is back with its beat, the counter reads `/D`, and the chain is `A > B > C > B > D` again.
+5. Push blue. Expected: `REDONE`, and B is gone again.
+6. Delete pages until only A is left, then press Shift + scissors once more. Expected: `ONLY PAGE`, and A stays.
+7. Turn orange right and press Shift + scissors. Expected: `STOP FIRST`.
 
 ## Review fixes test
 

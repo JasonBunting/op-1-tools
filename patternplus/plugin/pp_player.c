@@ -231,12 +231,13 @@ void pp_silence_all(int mode)
  * what its edit changed (before, while it can be undone; after, once undone), and undo and redo swap that with what is
  * there now; a note is a toggle either way. Strictly last in, first out, so each record finds things as it left them.
  * Undo and redo run stopped only, so the tick never sees a page count or chain they change. ---- */
-enum { H_NOTE = 1, H_PAGE, H_ADD, H_CHAIN };
+enum { H_NOTE = 1, H_PAGE, H_ADD, H_CHAIN, H_DEL };
 /* what a page or chain edit was: turns of one knob in a row are one edit. G_ONCE never joins another */
 enum { G_ONCE, G_SWING, G_ROTATE, G_LENGTH, G_SECTION, G_DIR, G_ERASE, G_PICK };
 #define PAGE_BYTES  (PP_COLS * 4 + 4)
 #define CHAIN_BYTES (1 + PP_CHAIN_MAX)
 static void settle(pp_bank_t *b);
+static void copy_page(pp_page_t *d, const pp_page_t *s);
 
 static void put_page(uint8_t *d, const pp_page_t *p)
 {
@@ -347,9 +348,36 @@ static void page_added(pp_bank_t *b, int index, int prev)
     r[0] = (uint8_t)index; r[1] = (uint8_t)prev;
     put_page(r + 2, &b->pages[index]);
 }
+/* Takes a page out: later pages move down a letter, the chain loses its entries and follows the rest. */
+static void delete_page(pp_bank_t *b, int index)
+{
+    int n = 0;
+    for (int i = index; i + 1 < b->count; i++) copy_page(&b->pages[i], &b->pages[i + 1]);
+    b->count--;
+    blank_page(&b->pages[b->count]);        /* a slot past the last is always blank */
+    for (int i = 0; i < b->chain_len; i++) {
+        int p = b->chain[i];
+        if (p != index) b->chain[n++] = (uint8_t)(p > index ? p - 1 : p);
+    }
+    b->chain_len = (uint8_t)n;
+    if (b->chain_cursor > n) b->chain_cursor = (uint8_t)n;
+    if (b->chain_cursor < n) b->chain_pick = b->chain[b->chain_cursor];
+    b->chain_pos = 0;
+    if (b->sel >= b->count) b->sel = (uint8_t)(b->count - 1);
+}
 static void hist_apply(pp_bank_t *b, uint8_t *r, int undo)     /* r: the payload */
 {
     switch (r[-1]) {
+    case H_DEL:                             /* [index, page, chain]: undone, the page is back where it was */
+        if (undo) {
+            for (int i = b->count; i > r[0]; i--) copy_page(&b->pages[i], &b->pages[i - 1]);
+            get_page(&b->pages[r[0]], r + 1);
+            b->count++;
+            get_chain(b, r + 1 + PAGE_BYTES);
+            b->chain_pos = 0;
+        } else delete_page(b, r[0]);
+        b->sel = r[0];
+        break;
     case H_NOTE:
         b->pages[r[0]].notes[r[1]] ^= 1u << r[2];
         b->sel = r[0];
@@ -651,6 +679,21 @@ int pp_page_paste_new(int mode)
     settle(b);
     return PP_OP_OK;
 }
+int pp_page_delete(int mode)
+{
+    pp_bank_t *b = bank(mode);
+    pp_init(mode);
+    if (is_running(b)) return PP_OP_RUNNING;
+    if (b->count < 2) return PP_OP_EMPTY;
+    int at = b->sel;
+    uint8_t *r = hist_push(b, H_DEL, 1 + PAGE_BYTES + CHAIN_BYTES);
+    r[0] = (uint8_t)at;
+    put_page(r + 1, &b->pages[at]);
+    put_chain(r + 1 + PAGE_BYTES, b);
+    delete_page(b, at);
+    settle(b);
+    return PP_OP_OK;
+}
 int pp_undo(int mode)
 {
     pp_bank_t *b = bank(mode);
@@ -674,7 +717,7 @@ int pp_redo(int mode)
 }
 
 /* ---- chain: keys run on another thread than ticks, so the tick may see an edit half done. Every entry is always a
- * page that exists and pages are never removed, so the worst it can do is pick a neighbouring occurrence once. ---- */
+ * page that exists and pages are removed only while stopped, so the worst it can do is pick a neighbouring occurrence once. ---- */
 void pp_view_toggle(int mode)
 {
     pp_bank_t *b = bank(mode);

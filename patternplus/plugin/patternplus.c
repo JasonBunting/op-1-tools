@@ -331,7 +331,8 @@ static int pp_input(const op1_input *in)
     return 1;
 }
 /* A page is a named grid; its pattern is what lift copies, scissors cuts (leaving the page blank) and drop pastes
- * (Shift + drop: onto a new last page). The chain is never touched. Grid view and stopped only. Only pasting over a
+ * (Shift + drop: onto a new last page). Shift + scissors deletes the page itself, renaming later pages and removing its
+ * chain entries. Grid view and stopped only. Only pasting over a
  * page that holds notes asks first. Stopped, Shift + orange push undoes any edit and blue push redoes it. */
 #define PP_KEY_LIFT     0x0A
 #define PP_KEY_DROP     0x0B
@@ -353,6 +354,11 @@ static int pp_key_ev(int mode, int code, int pressed, int shift)
     if (code == PP_KEY_LIFT) {
         pp_page_copy(mode);
         pp_say(pp_page_msg("COPIED ", b->sel, ""));
+    } else if (code == PP_KEY_SCISSORS && shift) {        /* the page itself goes; undo brings it back */
+        int was = b->sel;
+        if (pp_page_delete(mode) == PP_OP_EMPTY) { pp_say("ONLY PAGE"); return 1; }
+        pp_say(pp_page_msg("DELETED ", was, ""));
+        pp_changed();
     } else if (code == PP_KEY_SCISSORS) {
         pp_page_cut(mode);
         pp_say(pp_page_msg("CUT ", b->sel, ""));

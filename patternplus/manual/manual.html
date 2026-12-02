@@ -101,10 +101,11 @@
 </section>
 
 <section class="chapter" id="clipboard"><h2>Cut, copy and paste</h2>
-<p>The tape-edit keys move a page's pattern (its notes, section, swing and direction) between pages. The page itself never moves, so the chain is never touched. They work in the grid view while stopped. While playing, <span class="lcd">STOP FIRST</span> shows. In the chain and saved views they do nothing.</p>
+<p>The tape-edit keys move a page's pattern (its notes, section, swing and direction) between pages. Cut, copy and paste never move a page, so the chain is never touched; only deleting a page does. They work in the grid view while stopped. While playing, <span class="lcd">STOP FIRST</span> shows. In the chain and saved views they do nothing.</p>
 <div class="table"><table><thead><tr><th scope="col">Key</th><th scope="col">Does</th></tr></thead><tbody>
 <tr><td data-label="Key"><img class="okey" src="keys/lift.png" alt="lift" title="lift"></td><td data-label="Does">Copies this page's pattern. <span class="lcd">COPIED B</span></td></tr>
 <tr><td data-label="Key"><img class="okey" src="keys/scissors.png" alt="scissors" title="scissors"></td><td data-label="Does">Copies it, then leaves the page blank. <span class="lcd">CUT B</span></td></tr>
+<tr><td data-label="Key"><span class="okey okey-text">Shift</span> + <img class="okey" src="keys/scissors.png" alt="scissors" title="scissors"></td><td data-label="Does">Deletes this page. Later pages move down a letter, and the chain loses this page's entries and follows the rest. <span class="lcd">DELETED B</span>, or <span class="lcd">ONLY PAGE</span>. <a href="#undo">Undo</a> brings it all back</td></tr>
 <tr><td data-label="Key"><img class="okey" src="keys/drop.png" alt="drop" title="drop"></td><td data-label="Does">Pastes onto this page. A blank page takes it straight away; a page with notes asks first</td></tr>
 <tr><td data-label="Key"><span class="okey okey-text">Shift</span> + <img class="okey" src="keys/drop.png" alt="drop" title="drop"></td><td data-label="Does">Pastes onto a new last page and goes there. <span class="lcd red">FULL</span> when all 16 pages are in use</td></tr>
 </tbody></table></div>
@@ -182,6 +183,7 @@
 <tr><td data-label="Control"><span class="enc enc-o">orange</span> push</td><td data-label="Does"><a href="#one-page">Stay on this page</a>, or follow the chain again</td></tr>
 <tr><td data-label="Control"><img class="okey" src="keys/lift.png" alt="lift" title="lift"></td><td data-label="Does">Copy</td></tr>
 <tr><td data-label="Control"><img class="okey" src="keys/scissors.png" alt="scissors" title="scissors"></td><td data-label="Does">Cut</td></tr>
+<tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <img class="okey" src="keys/scissors.png" alt="scissors" title="scissors"></td><td data-label="Does">Delete this page</td></tr>
 <tr><td data-label="Control"><img class="okey" src="keys/drop.png" alt="drop" title="drop"></td><td data-label="Does">Paste here</td></tr>
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <img class="okey" src="keys/drop.png" alt="drop" title="drop"></td><td data-label="Does">Paste onto a new page</td></tr>
 <tr><td data-label="Control"><span class="enc enc-g">green</span> / <span class="enc enc-o">orange</span> push, when asked</td><td data-label="Does">Yes / no</td></tr>

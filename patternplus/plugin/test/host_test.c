@@ -944,6 +944,47 @@ int main(void)
         check("clear forgets undo", pp_undo(1), PP_OP_EMPTY);
     }
 
+    /* --- deleting a page: later pages move down a letter, the chain follows, undo brings it all back --- */
+    {
+        pp_bank_t *b = &pp_bank[0];
+        fresh();
+        check("only page: not deleted", pp_page_delete(0), PP_OP_EMPTY);
+        pp_page_next(0); pp_page_next(0); pp_page_next(0);       /* A B C D */
+        for (int i = 0; i < 4; i++) page(0, i)->notes[0] = 1u << i;
+        { static const uint8_t c[] = { 0, 1, 2, 1, 3 }; for (int i = 0; i < 5; i++) b->chain[i] = c[i]; b->chain_len = 5; }
+        b->chain_cursor = 4;
+        pp_set_hold(0, 1);
+        check("not while playing", pp_page_delete(0), PP_OP_RUNNING);
+        pp_set_hold(0, 0);
+        b->sel = 1;                                              /* starting moved it to the chain's first */
+        check("delete B", pp_page_delete(0), PP_OP_OK);
+        check("three pages", b->count, 3);
+        check("C is now B", (int)page(0, 1)->notes[0], 1 << 2);
+        check("D is now C", (int)page(0, 2)->notes[0], 1 << 3);
+        check("the old last slot is blank", pp_page_blank(0, 3), 1);
+        check("chain: A > B > C", b->chain_len << 12 | b->chain[0] << 8 | b->chain[1] << 4 | b->chain[2], 0x3012);
+        check("chain cursor kept in range", b->chain_cursor, 3);
+        check("the page after is selected", b->sel, 1);
+        check("undo delete", pp_undo(0), PP_OP_OK);
+        check("undo: four pages", b->count, 4);
+        check("undo: B back", (int)page(0, 1)->notes[0], 1 << 1);
+        check("undo: D back", (int)page(0, 3)->notes[0], 1 << 3);
+        check("undo: chain back", b->chain_len << 16 | b->chain[1] << 12 | b->chain[2] << 8 | b->chain[3] << 4 | b->chain[4], 0x51213);
+        check("undo: B selected", b->sel, 1);
+        check("redo delete", pp_redo(0), PP_OP_OK);
+        check("redo: three pages", b->count, 3);
+        check("redo: chain", b->chain_len, 3);
+        /* the last page: the one before is selected */
+        b->sel = 2;
+        pp_page_delete(0);
+        check("last deleted: two pages", b->count, 2);
+        check("last deleted: B selected", b->sel, 1);
+        check("last deleted: chain A > B", b->chain_len << 8 | b->chain[0] << 4 | b->chain[1], 0x201);
+        /* a page made after a delete reuses a blank slot */
+        check("new page", pp_page_next(0), 1);
+        check("new page is blank", pp_page_blank(0, 2), 1);
+    }
+
     /* --- ticks before the player is set up --- */
     memset(pp_bank, 0, sizeof pp_bank);
     pp_tick(0);

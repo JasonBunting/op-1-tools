@@ -88,6 +88,8 @@ int pp_page_copy(int mode);                 /* the selected page's pattern to th
 int pp_page_cut(int mode);                  /* copy, then the page is left blank */
 int pp_page_paste(int mode);                /* the clipboard over the selected page. EMPTY: nothing copied */
 int pp_page_paste_new(int mode);            /* the clipboard onto a new last page, which is then selected */
+int pp_page_delete(int mode);               /* the selected page goes: later pages move down a letter, the chain loses
+                                               its entries and follows the rest. EMPTY: it is the only page */
 int pp_page_blank(int mode, int page);      /* no notes anywhere on it */
 
 /* Undo and redo: every edit to the pages, their patterns and the chain is recorded, playing or not; turns of one knob
