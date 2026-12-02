@@ -64,7 +64,11 @@ int pp_edit_col(int mode);                  /* where a note goes: the playhead w
                                                live edit), else the cursor */
 
 /* editing (KeyHandler thread) */
-void pp_note_entry(int mode, int key);      /* at the playhead, or at the cursor, which then moves on. A note already there is erased instead */
+#define PP_VOICES_SYNTH 6                   /* stock VoiceCtl's voices: a column never holds more notes than can sound */
+#define PP_VOICES_DRUM  12
+int pp_note_entry(int mode, int key);       /* at the playhead, or at the cursor, which then moves on. A note already
+                                               there is erased instead. -> 0, or -1 refused: the column already holds
+                                               as many notes as the mode has voices (nothing changes) */
 void pp_set_pitch(int mode, int key);       /* the keyboard-position arrow */
 void pp_move_cursor(int mode, int delta);   /* not on the playhead. In the chain, past a section's end goes on to the
                                                next occurrence's page, wrapping; the single-page key keeps it on one page */

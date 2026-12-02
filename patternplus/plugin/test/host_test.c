@@ -588,6 +588,35 @@ int main(void)
     check("erasing keeps the cursor", pp_bank[0].cursor, 0);
     pp_note_entry(0, 3);
     check("enters it again", page(0, 0)->notes[0], 1 << 5 | 1 << 3);
+
+    /* --- a column holds no more notes than the mode has voices: synth 6, drum 12 --- */
+    for (int m = 0; m < 2; m++) {
+        int voices = m ? PP_VOICES_DRUM : PP_VOICES_SYNTH;
+        memset(pp_bank, 0, sizeof pp_bank);
+        pp_init(m);
+        for (int k = 0; k < voices; k++) {
+            pp_bank[m].cursor = 0;
+            check("up to the voices", pp_note_entry(m, k), 0);
+        }
+        uint32_t full = (1u << voices) - 1;
+        check("full column", (int)page(m, 0)->notes[0], (int)full);
+        pp_bank[m].cursor = 0;
+        check("one more refused", pp_note_entry(m, voices), -1);
+        check("refused: column unchanged", (int)page(m, 0)->notes[0], (int)full);
+        check("refused: cursor stays", pp_bank[m].cursor, 0);
+        check("erasing a full column", pp_note_entry(m, 0), 0);
+        check("erased", (int)page(m, 0)->notes[0], (int)(full & ~1u));
+        pp_bank[m].cursor = 0;
+        check("room again", pp_note_entry(m, voices), 0);
+        pp_bank[m].cursor = 0;
+        check("full again", pp_note_entry(m, voices + 1), -1);
+        /* the same at the playhead */
+        pp_bank[m].cursor = 5;
+        pp_set_hold(m, 1);
+        check("playing: refused at the playhead", pp_note_entry(m, voices + 1), -1);
+        check("playing: column unchanged", (int)page(m, 0)->notes[0], (int)(full & ~1u) | 1 << voices);
+        pp_silence_all(m);
+    }
     /* while playing: at the playhead; the erased note still gets its note-off */
     fresh();
     page(0, 0)->notes[0] = 1 << 4;

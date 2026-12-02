@@ -28,6 +28,18 @@ static volatile uint8_t pp_arrow_taken[2];                /* its release is ours
 static int32_t pp_acc[2][4];
 static void pp_changed(void);
 static volatile int16_t pp_swing_flash, pp_section_flash, pp_dir_flash, pp_full_flash;   /* ms left to show brightly */
+/* A note refused because its column already holds as many notes as can sound: a red dot where it would have gone. */
+static volatile int16_t pp_refused_flash;
+static volatile uint8_t pp_refused_mode, pp_refused_page, pp_refused_col, pp_refused_key;
+static void pp_refuse(int mode, int page, int col, int key)
+{
+    pp_refused_flash = 0;                                 /* the screen thread never draws a half-written spot */
+    pp_refused_mode = (uint8_t)(mode & 1);
+    pp_refused_page = (uint8_t)page;
+    pp_refused_col = (uint8_t)col;
+    pp_refused_key = (uint8_t)key;
+    pp_refused_flash = 1000;
+}
 
 int pp_out_on(int mode, int key, int transpose, int vel)
 {
@@ -48,7 +60,11 @@ static int pp_pkey_down(void *self, int key)
     if (key < 0 || key > 23) return 0;
     int m = PP_MODE(), shown = PP_SCREEN() == PP_SCREEN_ID;
     if (shown) {                                          /* as stock: the key sounds and the arrow moves */
-        if (PP_SHIFT() && !pp_bank[m].view) { pp_note_entry(m, key); pp_changed(); }   /* never onto a grid out of sight */
+        if (PP_SHIFT() && !pp_bank[m].view) {             /* never onto a grid out of sight */
+            int col = pp_edit_col(m), page = pp_bank[m].sel;
+            if (pp_note_entry(m, key)) pp_refuse(m, page, col, key);   /* the column is full: a red dot, nothing saved */
+            else pp_changed();
+        }
         else pp_set_pitch(m, key);
         return 0;
     }
@@ -629,6 +645,7 @@ static void pp_scr_update(void *scr, int dt)
     pp_flash_down(&pp_section_flash, dt);
     pp_flash_down(&pp_dir_flash, dt);
     pp_flash_down(&pp_full_flash, dt);
+    pp_flash_down(&pp_refused_flash, dt);
     pp_ask_check();
     if (pp_msg_ms > 0 && pp_ask == PP_ASK_NONE) pp_msg_ms = (int16_t)(pp_msg_ms > dt ? pp_msg_ms - dt : 0);  /* a question waits for its answer */
     if (b->view == PP_VIEW_SAVED) { pp_draw_saved(r, m); return; }
@@ -643,6 +660,8 @@ static void pp_scr_update(void *scr, int dt)
     if (!playhead || b->live) sq_line(r, pp_col_x(b->cursor), top, pp_col_x(b->cursor), bottom, PP_LINE, pp_c_cursor);
     if (playhead) sq_line(r, pp_col_x(b->pos), top, pp_col_x(b->pos), bottom, PP_LINE, pp_c_white);   /* live edit: both */
     pp_draw_notes(r, p);
+    if (pp_refused_flash && pp_refused_mode == m && pp_refused_page == b->sel)
+        sq_dot(r, pp_col_x(pp_refused_col), pp_key_y(pp_refused_key), OP1_Q10(5), pp_c_red);
     pp_draw_arrow(r, OP1_Q10(30), OP1_Q10(45), pp_key_y(b->pitch_key), OP1_Q10(5), pp_c_white);
     pp_draw_side(r, b, p, running);
     pp_draw_msg(r, 144);

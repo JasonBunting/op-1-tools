@@ -241,16 +241,24 @@ void pp_set_pitch(int mode, int key)
     pp_init(mode);
     if (key >= 0 && key < PP_KEYS) bank(mode)->pitch_key = (uint8_t)key;
 }
-void pp_note_entry(int mode, int key)
+static int note_count(uint32_t notes)
+{
+    int n = 0;
+    for (; notes; notes &= notes - 1) n++;
+    return n;
+}
+int pp_note_entry(int mode, int key)
 {
     pp_bank_t *b = bank(mode);
-    if (key < 0 || key >= PP_KEYS) return;
+    if (key < 0 || key >= PP_KEYS) return 0;
     pp_init(mode);
     b->pitch_key = (uint8_t)key;
     volatile uint32_t *col = &sel_page(b)->notes[pp_edit_col(mode)];
-    if (*col >> key & 1) { *col &= ~(1u << key); return; }  /* already there: erase it, and the cursor stays */
+    if (*col >> key & 1) { *col &= ~(1u << key); return 0; }    /* already there: erase it, and the cursor stays */
+    if (note_count(*col) >= (mode & 1 ? PP_VOICES_DRUM : PP_VOICES_SYNTH)) return -1;   /* more than can sound */
     *col |= 1u << key;
     if (!on_playhead(b)) b->cursor = (uint8_t)((b->cursor + 1) % PP_COLS);
+    return 0;
 }
 /* one step along the chain: past the section's end, the next occurrence's first step; before its start, the previous
  * occurrence's last. Steps outside the section still move within the grid. */

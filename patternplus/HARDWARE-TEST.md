@@ -88,6 +88,7 @@ On the Synth, Drum, Tape and Mixer screens, holding a note key plays the page tr
 3. **Shift + blue while playing** does nothing until you start live edit.
 4. **Help** on the Pattern+ screen is the hold-for-one-page key, so stock's help text doesn't show there. Shift + help still works.
 5. **Font:** the swing, HOLD and page labels use Hundekraft's stroke font, so they won't match stock exactly.
+6. **Notes per step:** a step holds at most 6 notes in Synth and 12 in Drum, the OP-1's voice counts. A further Shift + note key shows a red dot for a second and adds nothing.
 
 ## Chain behavior, provisional
 
@@ -106,6 +107,17 @@ On the Synth, Drum, Tape and Mixer screens, holding a note key plays the page tr
 4. Stop and start again. Expected: it plays at the current octave, not two octaves off. (On 3.3 a Pattern+ older than
    0.5.2 plays synth notes shifted by the octave twice.)
 5. Drums: on the Drum screen, the same steps should change nothing: drum pads keep their sounds and pitch.
+
+## Notes per step test (0.5.5)
+
+Not yet tried on the device. In Synth mode, select `patternplus`, with an empty page and nothing playing.
+
+1. Hold Shift and press six different note keys, turning blue left one step after each so they all land on the first column. Expected: six dots stacked on the first column.
+2. Turn blue left one step so the cursor is on the first column again. Hold Shift and press a seventh key that isn't on that column yet. Expected: a red dot shows on that key's row in the first column for about a second, then disappears. No dot stays, and the cursor doesn't move.
+3. Hold Shift and press one of the six keys already on the column. Expected: that dot is erased, as usual.
+4. Hold Shift and press the seventh key from step 2 again. Expected: it's added as a normal dot, since there's room now.
+5. Turn orange right. While the playhead is on the first column, hold Shift and press another new key. Expected: a red dot flashes on the first column and nothing is added. Turn orange left.
+6. Switch to Drum mode and do steps 1 and 2 with twelve keys, then a thirteenth. Expected: the thirteenth shows the red dot.
 
 ## Review fixes test
 
