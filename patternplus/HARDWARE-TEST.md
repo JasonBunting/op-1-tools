@@ -1,6 +1,6 @@
 # Pattern+ couch sheet and tests
 
-The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
+0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
 
 ## Before you trust it with a good idea
 
@@ -43,7 +43,8 @@ Open the Hundekraft workshop, go to **Your plugins**, add `build/patternplus.knl
 | Shift + blue push | Previous page | New |
 | Shift + green push | Next page, or a new blank page after the last one | New |
 | Shift + white push | Next view: grid, chain, saved, then grid again. Playback isn't disturbed | New |
-| Shift + orange push | Playing: makes the grid follow the playing page again and ends live edit. Stopped: undoes the last cut or paste, up to 3 | New |
+| Shift + orange push | Playing: makes the grid follow the playing page again and ends live edit. Stopped: undoes the last edit | New |
+| Blue push | Stopped: redoes the last edit undone | New |
 | Lift | Stopped: copies this page's pattern: its notes, section, swing and direction | New |
 | Drop | Stopped: pastes the pattern onto this page. Asks first if the page already has notes | New |
 | Shift + drop | Stopped: pastes the pattern onto a new last page | New |
@@ -61,6 +62,7 @@ In the chain view:
 | Green push | Adds the picked page at the underline |
 | White push | Removes the entry at the underline |
 | Orange turn | HOLD, as in the grid |
+| Shift + orange push / blue push | Stopped: undo / redo, as in the grid |
 
 In the saved view:
 
@@ -119,6 +121,23 @@ Not yet tried on the device. In Synth mode, select `patternplus`, with an empty 
 5. Turn orange right. While the playhead is on the first column, hold Shift and press another new key. Expected: a red dot flashes on the first column and nothing is added. Turn orange left.
 6. Switch to Drum mode and do steps 1 and 2 with twelve keys, then a thirteenth. Expected: the thirteenth shows the red dot.
 
+## Undo and redo test (0.6.0)
+
+Not yet tried on the device. In Synth mode, select `patternplus`, with an empty page and nothing playing.
+
+1. Hold Shift and press three different note keys. Three dots go on the first three columns.
+2. Press Shift + orange push. Expected: `UNDONE`, the third dot goes, and the cursor is back on the third column.
+3. Push blue. Expected: `REDONE`, and the third dot is back.
+4. Push blue again. Expected: `NOTHING TO REDO`.
+5. Turn green right several clicks, so swing reads about 60%. Then turn white left a few clicks to shorten the section.
+6. Press Shift + orange push. Expected: the section is full length again, and swing still reads 60%. Press it again. Expected: swing is back to 50%, all in one go.
+7. Turn green right one click, then push blue. Expected: `NOTHING TO REDO`, because a new edit forgets what was undone.
+8. Press Shift + green push to make page B, then press Shift + orange push. Expected: B is gone and the page counter reads `/A` again.
+9. Make the chain `A > A` in the chain view. Still in the chain view, press Shift + orange push. Expected: `UNDONE` on the bottom line, and the chain is just `A`. Push blue: `A > A` again.
+10. Turn orange right to play. Hold Shift and press a new note key. Press Shift + orange push. Expected: nothing is undone; it only makes the grid follow the playing page, as before. Push blue: `STOP FIRST`.
+11. Turn orange left. Press Shift + orange push. Expected: the note added while playing goes.
+12. **The case that lost work:** make an empty page, copy a page with notes using lift, go to the empty page and paste with drop, add two notes, then press Shift + orange push. Expected: only the last note goes; the pasted notes stay.
+
 ## Review fixes test
 
 Not yet tried on the device. These cover fixes from a code review. Each step says what an older build did, so you can tell the fix from the fault.
@@ -145,12 +164,12 @@ Not yet tried on the device. These cover fixes from a code review. Each step say
 9. On A, press lift, then press drop. `PASTE OVER A? GREEN YES ORANGE NO` shows.
 10. Turn blue right until the cursor passes A's last step and the grid shows B. Expected: the question disappears. Push green. Expected: nothing is pasted and B's notes are unchanged. Older builds kept the question up and pasted over B.
 
-**Undo leaves other pages alone.**
+**Undo goes back one edit at a time.** (0.6.0 changed this: older builds undid only cut and paste.)
 
 11. Go to A with Shift + blue push and press scissors: `CUT A`.
 12. Press Shift + green push to go to B. Hold Shift and press a note key B doesn't have yet, and remember which column it went on.
-13. Press Shift + orange push. Expected: `UNDONE`, and the grid shows A with its notes back.
-14. Press Shift + green push. Expected: B still has the note from step 12. Older builds removed it.
+13. Press Shift + orange push. Expected: `UNDONE`, and the grid shows B without the note from step 12.
+14. Press Shift + orange push again. Expected: the grid shows A with its notes back.
 
 **Loading straight after opening the saved view.** You need a named slot from the Saving test.
 
@@ -217,7 +236,7 @@ In Drum mode, select `patternplus`, with nothing playing. The message line is un
 5. Press drop again and push green: `PASTED ON B`. B now has D's old beat, section and swing. C is unchanged.
 6. Go to D and press drop. It pastes straight away, with no question, because D was blank. The chain view's Ds are no longer red.
 7. Press Shift + orange push three times: `UNDONE` each time. D is blank again, then B's own beat is back, then D's beat is back.
-8. Press Shift + orange push again: `NOTHING TO UNDO`.
+8. Push blue: `REDONE`, and D is blank again. Press Shift + orange push: D's beat is back.
 9. On C, press lift: `COPIED C`. Press Shift + drop: `PASTED ON NEW E`, and you're on E with C's beat. Press Shift + orange push: E is gone, and the page counter reads `/D` again.
 10. Start the pattern and press lift: `STOP FIRST`. Stop it.
 11. Switch to Synth mode and press drop: `NOTHING COPIED`. Synth and Drum each have their own clipboard and undo.

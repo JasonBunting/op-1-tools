@@ -348,7 +348,7 @@ static int pp_input(const op1_input *in)
 }
 /* A page is a named grid; its pattern is what lift copies, scissors cuts (leaving the page blank) and drop pastes
  * (Shift + drop: onto a new last page). The chain is never touched. Grid view and stopped only. Only pasting over a
- * page that holds notes asks first; Shift + orange push undoes cut and paste. */
+ * page that holds notes asks first. Stopped, Shift + orange push undoes any edit and blue push redoes it. */
 #define PP_KEY_LIFT     0x0A
 #define PP_KEY_DROP     0x0B
 #define PP_KEY_SCISSORS 0x0C
@@ -409,10 +409,15 @@ static void pp_press_ev(int mode, int knob, int shift)
     }
     if (chain_view == PP_VIEW_SAVED) { pp_saved_press(mode & 1, knob, shift); return; }
     if (pp_ask == PP_ASK_PASTE) { pp_page_answer(mode & 1, knob); return; }
+    if (!shift && knob == PP_BLUE) {                      /* redo, stopped */
+        int r = pp_redo(mode);
+        save = r == PP_OP_OK;
+        pp_say(save ? "REDONE" : r == PP_OP_RUNNING ? "STOP FIRST" : "NOTHING TO REDO");
+    }
     if (shift) {
         if (knob == PP_ORANGE) {                          /* playing: follow the chain again; stopped: undo */
             if (pp_running(mode)) { pp_resume_follow(mode); save = 1; }
-            else if (!chain_view) {
+            else {
                 save = pp_undo(mode) == PP_OP_OK;
                 pp_say(save ? "UNDONE" : "NOTHING TO UNDO");
             }
@@ -573,6 +578,7 @@ static void pp_draw_side(void *r, const pp_bank_t *b, const pp_page_t *p, int ru
 /* the bottom line of the chain and saved views, clear of the bezel on the device */
 #define PP_LOW_Y 132
 #define PP_CELL_Y(i) OP1_Q10(30 + ((i) / 8) * 24)
+static int pp_draw_msg(void *r, int y);
 static void pp_draw_chain(void *r, const pp_bank_t *b, int running)
 {
     char t[2] = { 0, 0 };
@@ -599,6 +605,7 @@ static void pp_draw_chain(void *r, const pp_bank_t *b, int running)
     }
     sq_line(r, PP_CELL_X(cur) - OP1_Q10(2), PP_CELL_Y(cur) + OP1_Q10(22), PP_CELL_X(cur) + OP1_Q10(14), PP_CELL_Y(cur) + OP1_Q10(22), 0x600, pp_c_cursor);
     if (pp_full_flash) sq_text(r, OP1_Q10(24), OP1_Q10(PP_LOW_Y), OP1_Q10(1.3), "FULL", 0x400, pp_c_red);
+    else if (pp_draw_msg(r, PP_LOW_Y)) return;
     else if (!len) sq_text(r, OP1_Q10(24), OP1_Q10(PP_LOW_Y), OP1_Q10(1.3), "NO CHAIN  PAGE LOOPS", 0x400, pp_c_grey);
 }
 /* The message line under the grid or the slots: a question stays until answered; anything else fades. 1 if drawn */

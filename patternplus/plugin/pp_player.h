@@ -26,11 +26,7 @@ typedef struct {
     volatile uint8_t start, len, swing, dir;
 } pp_page_t;
 
-#define PP_UNDO 3                           /* cut / paste steps that can be taken back, per mode */
-typedef struct {                            /* the one page an operation changed: never the chain, nor other pages */
-    pp_page_t page;                         /* as it was before */
-    uint8_t index, sel, added;              /* added: the operation made this page (paste-new) */
-} pp_snap_t;
+#define PP_HISTORY 4096                     /* bytes of undo history per mode: a note is 5, a page change 71 */
 
 typedef struct {
     pp_page_t pages[PP_PAGES];
@@ -47,8 +43,9 @@ typedef struct {
     volatile uint8_t solo;                  /* the single-page key is held: the cursor and HOLD stay on one page */
     volatile uint8_t live;                  /* live edit: the cursor is free of the playhead until playback restarts */
     pp_page_t clip;                         /* the copied page; not saved, so it lasts until a load, a clear or power off */
-    uint8_t has_clip, undo_n;
-    pp_snap_t undo[PP_UNDO];                /* oldest first */
+    uint8_t has_clip;
+    uint16_t hist_top, hist_end;            /* undo takes the record before top; redo the one at top, up to end */
+    uint8_t hist[PP_HISTORY];               /* edits, oldest first: [size, kind, ..., size] */
 } pp_bank_t;
 
 extern pp_bank_t pp_bank[2];                /* 0 synth, 1 drum; .bss is zero until pp_init */
@@ -85,16 +82,20 @@ void pp_page_prev(int mode);
 int pp_page_next(int mode);                 /* 0 moved, 1 created a blank page, -1 at the limit (nothing changed) */
 
 /* Page operations. A page is a named grid; its pattern (notes, section, swing, direction) is what is copied, cut and
- * pasted. Pages never move or go, so the chain, which is about positions, is never touched. Stopped only. Cut, paste
- * and paste-new can be undone; a new one past PP_UNDO forgets the oldest. Undo puts back the one page its operation
- * changed and selects the page that was selected then: work done on other pages since stays. */
+ * pasted. Stopped only. */
 enum { PP_OP_OK = 0, PP_OP_RUNNING = -1, PP_OP_EMPTY = -2, PP_OP_FULL = -3 };
 int pp_page_copy(int mode);                 /* the selected page's pattern to this mode's clipboard */
 int pp_page_cut(int mode);                  /* copy, then the page is left blank */
 int pp_page_paste(int mode);                /* the clipboard over the selected page. EMPTY: nothing copied */
 int pp_page_paste_new(int mode);            /* the clipboard onto a new last page, which is then selected */
-int pp_undo(int mode);                      /* EMPTY: nothing to undo */
 int pp_page_blank(int mode, int page);      /* no notes anywhere on it */
+
+/* Undo and redo: every edit to the pages, their patterns and the chain is recorded, playing or not; turns of one knob
+ * on one page (or one chain entry) in a row are one edit. Undo and redo work stopped only, and select the page the
+ * edit was on. A new edit forgets what was undone; when the history is full, the oldest edits go. Loading or starting
+ * a new pattern forgets it all. */
+int pp_undo(int mode);                      /* EMPTY: nothing to undo */
+int pp_redo(int mode);                      /* EMPTY: nothing to redo */
 
 /* chain */
 void pp_view_toggle(int mode);              /* grid, chain, saved, grid: playback is not touched */

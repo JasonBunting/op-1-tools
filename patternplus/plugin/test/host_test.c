@@ -749,6 +749,11 @@ int main(void)
         check("undo paste", pp_undo(1), PP_OP_OK);
         check("A back", (int)page(1, 0)->notes[0], 1);
         check("A's swing back", page(1, 0)->swing, 30);
+        check("redo paste", pp_redo(1), PP_OP_OK);
+        check("redo: C's pattern on A", (int)page(1, 0)->notes[0], 1 << 2);
+        check("redo: A selected", b->sel, 0);
+        check("nothing more to redo", pp_redo(1), PP_OP_EMPTY);
+        pp_undo(1);
         /* paste as a new page */
         check("paste new", pp_page_paste_new(1), PP_OP_OK);
         check("paste new: count", b->count, 5);
@@ -756,10 +761,18 @@ int main(void)
         check("paste new: notes", (int)page(1, 4)->notes[0], 1 << 2);
         check("undo paste new", pp_undo(1), PP_OP_OK);
         check("undo paste new: count", b->count, 4);
+        check("undo paste new: slot blank", pp_page_blank(1, 4), 1);
+        check("undo paste new: A selected again", b->sel, 0);
+        check("redo paste new", pp_redo(1), PP_OP_OK);
+        check("redo paste new: count", b->count, 5);
+        check("redo paste new: selected", b->sel, 4);
+        check("redo paste new: notes", (int)page(1, 4)->notes[0], 1 << 2);
+        pp_undo(1);
         /* cut D and paste it over B: a move. Pages stay put and the chain, about positions, never changes */
         { static const uint8_t c[] = { 0, 1, 2, 3, 2, 1, 0 }; for (int i = 0; i < 7; i++) b->chain[i] = c[i]; b->chain_len = 7; }
         b->sel = 3;
         check("cut D", pp_page_cut(1), PP_OP_OK);
+        check("cut: forgets the redo", pp_redo(1), PP_OP_EMPTY);
         check("cut: D blank", pp_page_blank(1, 3), 1);
         check("cut: D's settings reset", page(1, 3)->swing, PP_SWING_NONE);
         check("cut: still four pages", b->count, 4);
@@ -771,53 +784,136 @@ int main(void)
         check("B has D's swing", page(1, 1)->swing, 33);
         check("C unmoved", (int)page(1, 2)->notes[0], 1 << 2);
         check("chain still untouched", b->chain[1] << 12 | b->chain[2] << 8 | b->chain[3] << 4 | b->chain[5], 0x1231);
-        check("paste again", pp_page_paste(1), PP_OP_OK);
-        /* undo: the second paste, the first, then the cut */
-        check("undo paste again", pp_undo(1), PP_OP_OK);
+        check("paste again", pp_page_paste(1), PP_OP_OK);   /* changes nothing, so it is no edit */
+        /* undo: the paste, the cut, then the pages made at the start */
         check("undo paste", pp_undo(1), PP_OP_OK);
         check("B's own pattern back", (int)page(1, 1)->notes[0], 1 << 1);
         check("undo cut", pp_undo(1), PP_OP_OK);
         check("D's pattern back", (int)page(1, 3)->notes[0], 1 << 3);
-        check("undo cut leaves the clipboard", pp_page_paste(1), PP_OP_OK);
-        check("undo that", pp_undo(1), PP_OP_OK);
-        /* every step so far has been undone */
+        check("D selected", b->sel, 3);
+        check("undo making D", pp_undo(1), PP_OP_OK);
+        check("three pages", b->count, 3);
+        check("C selected", b->sel, 2);
+        pp_undo(1); pp_undo(1);
         check("nothing older", pp_undo(1), PP_OP_EMPTY);
-        /* three levels: the fourth step forgets the first */
-        for (int i = 0; i < 4; i++) pp_page_paste(1);
-        check("3 undos", pp_undo(1) | pp_undo(1) | pp_undo(1), PP_OP_OK);
-        check("no 4th", pp_undo(1), PP_OP_EMPTY);
-        /* undoing a paste-new the chain has used since: the page stays, blank, so the chain still points at a page */
-        b->chain_len = 0;
-        pp_page_paste_new(1);
-        check("new page E", b->sel, 4);
-        b->chain[0] = 4; b->chain_len = 1;
-        pp_undo(1);
-        check("E stays for the chain", b->count, 5);
-        check("E blank", pp_page_blank(1, 4), 1);
-        check("chain kept", b->chain[0], 4);
-        /* undo takes back its own page only: work on other pages since, and pages made since, stay */
+        check("one page", b->count, 1);
+        check("redo all three", pp_redo(1) | pp_redo(1) | pp_redo(1), PP_OP_OK);
+        check("four pages again", b->count, 4);
+        check("D's notes made again", (int)page(1, 3)->notes[0], 1 << 3);
+
+        /* notes: each one an edit; undo puts the cursor where it was */
+        fresh();
+        pp_note_entry(1, 3);
+        pp_note_entry(1, 4);
+        pp_note_entry(1, 4);                                     /* the cursor moved on: a second note */
+        check("three notes", (int)(page(1, 0)->notes[0] | page(1, 0)->notes[1] | page(1, 0)->notes[2]), 1 << 3 | 1 << 4);
+        check("undo note", pp_undo(1), PP_OP_OK);
+        check("undo note: gone", (int)page(1, 0)->notes[2], 0);
+        check("undo note: cursor back", b->cursor, 2);
+        pp_undo(1); pp_undo(1);
+        check("undo notes: page blank", pp_page_blank(1, 0), 1);
+        check("undo notes: cursor at the first", b->cursor, 0);
+        check("redo note", pp_redo(1), PP_OP_OK);
+        check("redo note: back", (int)page(1, 0)->notes[0], 1 << 3);
+        /* the user's case: paste onto a blank page, add notes, undo takes back the notes first */
         fresh();
         page(1, 0)->notes[0] = 1;
-        pp_page_cut(1);                                          /* A */
-        check("later: new page B", pp_page_next(1), 1);
-        page(1, 1)->notes[5] = 2; page(1, 1)->swing = 60;
-        check("later: undo cut", pp_undo(1), PP_OP_OK);
-        check("later: A back", (int)page(1, 0)->notes[0], 1);
-        check("later: A selected", b->sel, 0);
-        check("later: B kept", b->count, 2);
-        check("later: B's notes kept", (int)page(1, 1)->notes[5], 2);
-        check("later: B's swing kept", page(1, 1)->swing, 60);
-        /* a paste-new with a page made after it: undone, it stays, blank, and the later page is untouched */
         pp_page_copy(1);
-        pp_page_paste_new(1);                                    /* C */
-        b->sel = 2;
-        check("later: new page D", pp_page_next(1), 1);
-        page(1, 3)->notes[7] = 4;
-        check("later: undo paste new", pp_undo(1), PP_OP_OK);
-        check("later: C blank", pp_page_blank(1, 2), 1);
-        check("later: four pages still", b->count, 4);
-        check("later: D's notes kept", (int)page(1, 3)->notes[7], 4);
-        check("later: A selected again", b->sel, 0);
+        pp_page_next(1);
+        pp_page_paste(1);
+        b->cursor = 5;
+        pp_note_entry(1, 9);
+        pp_undo(1);
+        check("pasted page keeps the paste", (int)page(1, 1)->notes[0], 1);
+        check("the added note goes", (int)page(1, 1)->notes[5], 0);
+        /* erasing a note by entering it again is an edit too */
+        b->cursor = 0;
+        pp_note_entry(1, 0);
+        check("erased", (int)page(1, 1)->notes[0], 0);
+        pp_undo(1);
+        check("erase undone", (int)page(1, 1)->notes[0], 1);
+
+        /* turns of one knob on one page are one edit; another knob starts another */
+        fresh();
+        pp_note_entry(1, 0);                                     /* something for the rotation to move */
+        for (int i = 0; i < 5; i++) pp_add_swing(1, 1);
+        pp_rotate(1, 1);
+        for (int i = 0; i < 3; i++) pp_add_swing(1, 1);
+        pp_undo(1);
+        check("undo swing turns", page(1, 0)->swing, 55);
+        pp_undo(1);
+        check("undo rotation", (int)page(1, 0)->notes[0], 1);
+        pp_undo(1);
+        check("undo the first turns", page(1, 0)->swing, PP_SWING_NONE);
+        pp_undo(1);
+        check("nothing else", pp_undo(1), PP_OP_EMPTY);
+        /* a turn that changes nothing is no edit */
+        pp_add_dir(1, -1);
+        check("direction at its end: no edit", pp_undo(1), PP_OP_EMPTY);
+        pp_add_swing(1, 1); pp_add_swing(1, -1);
+        check("turned back: no edit", pp_undo(1), PP_OP_EMPTY);
+        /* the same knob on another page is another edit */
+        pp_page_next(1);
+        pp_add_length(1, -1);
+        b->sel = 0;
+        pp_add_length(1, -2);
+        pp_undo(1);
+        check("A's length back", page(1, 0)->len, PP_COLS);
+        check("B's length kept", page(1, 1)->len, PP_COLS - 1);
+        /* the section, the direction and erasing */
+        fresh();
+        pp_note_entry(1, 1); pp_note_entry(1, 2); pp_note_entry(1, 3);
+        b->cursor = 0;
+        pp_erase_move(1, 1); pp_erase_move(1, 1);
+        check("erased two", (int)(page(1, 0)->notes[0] | page(1, 0)->notes[1]), 0);
+        pp_undo(1);
+        check("erasing undone at once", (int)(page(1, 0)->notes[0] | page(1, 0)->notes[1]), 1 << 1 | 1 << 2);
+        pp_add_length(1, -8); pp_move_section(1, 4); pp_add_dir(1, 1);
+        pp_undo(1);
+        check("undo direction", page(1, 0)->dir, PP_DIR_FORWARD);
+        pp_undo(1);
+        check("undo section", page(1, 0)->start, 0);
+        pp_undo(1);
+        check("undo length", page(1, 0)->len, PP_COLS);
+
+        /* the chain: inserts, removes, and picks on one entry */
+        fresh();
+        pp_page_next(1); pp_page_next(1);                        /* A B C */
+        b->chain_pick = 0; pp_chain_insert(1);
+        b->chain_pick = 1; pp_chain_insert(1);                   /* A > B */
+        b->chain_cursor = 0;
+        pp_chain_pick(1, 1); pp_chain_pick(1, 1);                /* C > B; the second turn is past the last page */
+        check("picked C", b->chain[0], 2);
+        b->chain_cursor = 1;
+        pp_chain_remove(1);                                      /* C */
+        check("removed", b->chain_len, 1);
+        pp_undo(1);
+        check("undo remove", b->chain_len << 8 | b->chain[0] << 4 | b->chain[1], 0x221);
+        check("undo remove: cursor", b->chain_cursor, 1);
+        pp_undo(1);
+        check("undo picks at once", b->chain[0], 0);
+        check("undo picks: cursor", b->chain_cursor, 0);
+        pp_undo(1); pp_undo(1);
+        check("undo inserts", b->chain_len, 0);
+        check("pages still there", b->count, 3);
+        pp_redo(1); pp_redo(1); pp_redo(1);
+        check("redo picks", b->chain_len << 8 | b->chain[0] << 4 | b->chain[1], 0x221);
+
+        /* edits made while playing are kept; undo and redo wait for stop */
+        fresh();
+        pp_note_entry(1, 2);
+        pp_set_hold(1, 1);
+        pp_note_entry(1, 5);
+        check("no undo while playing", pp_undo(1), PP_OP_RUNNING);
+        check("no redo while playing", pp_redo(1), PP_OP_RUNNING);
+        pp_set_hold(1, 0);
+        pp_undo(1);
+        check("the note added while playing goes", (int)page(1, 0)->notes[1] | (int)page(1, 0)->notes[0], 1 << 2);
+
+        /* full: the oldest go */
+        fresh();
+        for (int i = 0; i < 1000; i++) pp_note_entry(1, i % 3);
+        { int n = 0; while (pp_undo(1) == PP_OP_OK) n++; check("undo count when full", n, PP_HISTORY / 6); }
         /* the only page: cut leaves it blank */
         fresh();
         page(1, 0)->notes[3] = 5; page(1, 0)->len = 4;
