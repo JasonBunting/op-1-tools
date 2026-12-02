@@ -14,7 +14,7 @@
 <details class="toc" open><summary>Contents</summary><ol>
 <li><a href="#about">About this manual</a><ol><li><a href="#notation">How to read the controls</a></li></ol></li>
 <li><a href="#start">Get started</a></li>
-<li><a href="#pages">Pages</a></li>
+<li><a href="#pages">Pages</a><ol><li><a href="#velocity">Velocity</a></li></ol></li>
 <li><a href="#chains">Chains</a><ol><li><a href="#chain-view">Build a chain</a></li><li><a href="#chain-play">Play a chain</a></li><li><a href="#one-page">Stay on one page</a></li></ol></li>
 <li><a href="#clipboard">Cut, copy and paste</a><ol><li><a href="#undo">Undo and redo</a></li></ol></li>
 <li><a href="#saving">Saving</a><ol><li><a href="#autosave">Automatic</a></li><li><a href="#saved-view">Saved collections</a></li></ol></li>
@@ -58,6 +58,16 @@
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-b">blue</span> push</td><td data-label="Does">Previous page</td></tr>
 </tbody></table></div>
 <p>HOLD with no chain loops the page on screen, as stock loops its one pattern. A page with no notes plays a bar of silence at its own length.</p>
+<div class="sub">
+<h3 id="velocity">Velocity</h3>
+<p>A note entered with <span class="okey okey-text">Shift</span> + a key remembers how hard it was played, and plays back at that velocity.</p>
+<ol>
+<li><strong>The OP-1's own keys</strong> have velocity only with Hundekraft's <code>keyvel</code> plugin installed and on. Without it every key gives full velocity, as on stock.</li>
+<li><strong>A MIDI keyboard</strong> plugged into the OP-1 gives its own velocity. Hold the OP-1's <span class="okey okey-text">Shift</span> and play the note on the MIDI keyboard to enter it.</li>
+<li>Notes entered before 0.6.5, and saves from then, play at full velocity.</li>
+</ol>
+<p>The grid doesn't show velocity yet. Copy, paste, rotation, undo and saving keep it with its note.</p>
+</div>
 </section>
 
 <section class="chapter" id="chains"><h2>Chains</h2>
@@ -155,6 +165,7 @@
 <ol>
 <li><img class="okey" src="keys/lift.png" alt="lift" title="lift">, <img class="okey" src="keys/drop.png" alt="drop" title="drop"> and <img class="okey" src="keys/scissors.png" alt="scissors" title="scissors"> <a href="#clipboard">cut, copy and paste patterns</a>.</li>
 <li><span class="okey okey-text">Shift</span> + a note key on a step that already has that note erases it.</li>
+<li>Each note keeps the <a href="#velocity">velocity</a> it was entered with. Stock plays every note at full velocity.</li>
 <li>A step holds no more notes than can sound at once: 6 in Synth, 12 in Drum. The OP-1 has 6 synth voices and 12 drum voices, so on stock any further note takes over one already playing. On a full step, <span class="okey okey-text">Shift</span> + a new note key adds nothing and shows a red dot where it would have gone for a second. Erase a note to make room.</li>
 <li>While playing, <img class="okey" src="keys/left.png" alt="left" title="left"> <img class="okey" src="keys/right.png" alt="right" title="right">, <span class="enc enc-b">blue</span> and <span class="okey okey-text">Shift</span> + <span class="enc enc-b">blue</span> do nothing until you start live edit. Stock moves a cursor that fights the playhead.</li>
 <li>Live edit starts as on stock: <span class="okey okey-text">Shift</span> + <img class="okey" src="keys/left.png" alt="left" title="left"> or <img class="okey" src="keys/right.png" alt="right" title="right"> while playing takes the cursor off the playhead, so you can move it, add notes and erase while the pattern plays. The way back is Pattern+'s own: <span class="okey okey-text">Shift</span> + <span class="enc enc-o">orange</span> push, or starting again, puts the cursor back on the playhead. With a chain, the grid also stays on its page and <span class="lcd">FREE</span> shows.</li>

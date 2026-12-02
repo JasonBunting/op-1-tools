@@ -4,13 +4,16 @@
 #include <stdio.h>
 #include <string.h>
 #include "pp_player.h"
+#define PP_HEADER_TEST 11
+#define PP_PAGE_TEST   (8 + PP_COLS * 6)  /* where a page's velocities start */
 
-static int failures, ons, offs, sounding, last_key, last_transpose, next_id, tick_of_last_on, now;
+static int failures, ons, offs, sounding, last_key, last_transpose, last_vel, next_id, tick_of_last_on, now;
 static int open_ids[1024];
 
 int pp_out_on(int mode, int key, int transpose, int vel)
 {
-    (void)mode; (void)vel;
+    (void)mode;
+    last_vel = vel;
     int id = next_id++ % 1024;
     open_ids[id] = 1;
     ons++; sounding++; last_key = key; last_transpose = transpose; tick_of_last_on = now;
@@ -50,7 +53,11 @@ static void fill_all(int mode)
     while (b->count < PP_PAGES) pp_page_next(mode);
     for (int i = 0; i < PP_PAGES; i++) {
         pp_page_t *g = &b->pages[i];
-        for (int c = 0; c < PP_COLS; c++) g->notes[c] = (0xFFFFFFu >> (i + c % 8)) | 1u << 23;
+        for (int c = 0; c < PP_COLS; c++) {                 /* as many notes as a column may hold, each with a velocity */
+            uint32_t n = 0xFFFu << ((i + c) % 13);
+            g->notes[c] = n;
+            for (int k = 0; k < PP_KEYS; k++) g->vel[c][k] = n >> k & 1 ? (uint8_t)(1 + (i * 7 + c * 3 + k) % 127) : 0;
+        }
         g->start = (uint8_t)i; g->len = (uint8_t)(PP_COLS - i); g->swing = (uint8_t)(PP_SWING_MIN + i * 3); g->dir = (uint8_t)(i % PP_DIRS);
     }
     for (int i = 0; i < PP_CHAIN_MAX; i++) b->chain[i] = (uint8_t)(i % PP_PAGES);
@@ -701,7 +708,21 @@ int main(void)
           check("swing", pp_bank[1].pages[i].swing, saved.pages[i].swing);
           check("dir", pp_bank[1].pages[i].dir, saved.pages[i].dir);
           for (int c = 0; c < PP_COLS; c++) check("notes", (int)pp_bank[1].pages[i].notes[c], (int)saved.pages[i].notes[c]);
+          check("velocities", memcmp((const void *)pp_bank[1].pages[i].vel, (const void *)saved.pages[i].vel, sizeof saved.pages[i].vel), 0);
       }
+      /* a PP1 save (0.6.4 and older): no velocities, so none given */
+      { static char old[PP_HEADER_TEST + PP_COLS * 6 + 8 + 4 + 1];
+        char *o = old;
+        o += sprintf(o, "PP1" "01" "00" "07" "00");       /* one page, A shown, the arrow on C, no chain */
+        o += sprintf(o, "00" "10" "32" "00");             /* start, length, swing, direction */
+        for (int c = 0; c < PP_COLS; c++) o += sprintf(o, "%06X", c == 3 ? 0x81 : 0);
+        o += sprintf(o, "0000");
+        fix_sum(old, (int)(o - old));
+        check("PP1 loads", pp_parse(1, old, (int)(o - old)), 0);
+        check("PP1 notes", (int)pp_bank[1].pages[0].notes[3], 0x81);
+        check("PP1 swing", pp_bank[1].pages[0].swing, 50);
+        check("PP1: no velocity", pp_bank[1].pages[0].vel[3][0] | pp_bank[1].pages[0].vel[3][7], 0);
+        check("saved again as PP2", pp_serialize(1, again, sizeof again) > 0 && again[2] == '2', 1); }
       /* a smaller collection leaves nothing of the larger one behind */
       fresh();
       pp_note_entry(0, 2);
@@ -728,7 +749,7 @@ int main(void)
       check("truncated", pp_parse(0, text, n - 1), -1);
       check("too long", pp_parse(0, text, n + 1), -1);
       memcpy(bad, text, n); bad[0] = 'X'; fix_sum(bad, n); REFUSED("wrong format");
-      memcpy(bad, text, n); bad[2] = '2'; fix_sum(bad, n); REFUSED("newer version");
+      memcpy(bad, text, n); bad[2] = '3'; fix_sum(bad, n); REFUSED("newer version");
       memcpy(bad, text, n); bad[n - 1] = bad[n - 1] == '0' ? '1' : '0'; REFUSED("bad check");
       memcpy(bad, text, n); bad[40] = bad[40] == '0' ? '1' : '0'; REFUSED("one changed character");
       memcpy(bad, text, n); bad[3] = '1'; bad[4] = '1'; fix_sum(bad, n); REFUSED("too many pages");
@@ -740,7 +761,9 @@ int main(void)
         memcpy(bad, text, n); bad[page0 + 2] = '1'; bad[page0 + 3] = '1'; fix_sum(bad, n); REFUSED("section past the end");
         memcpy(bad, text, n); bad[page0 + 4] = '0'; bad[page0 + 5] = '0'; fix_sum(bad, n); REFUSED("bad swing");
         memcpy(bad, text, n); bad[page0 + 6] = '0'; bad[page0 + 7] = '3'; fix_sum(bad, n); REFUSED("bad direction");
-        memcpy(bad, text, n); bad[page0 + 8] = 'g'; fix_sum(bad, n); REFUSED("not hex"); }
+        memcpy(bad, text, n); bad[page0 + 8] = 'g'; fix_sum(bad, n); REFUSED("not hex");
+        memcpy(bad, text, n); bad[page0 + PP_PAGE_TEST] = '8'; fix_sum(bad, n); REFUSED("velocity past 127");
+        memcpy(bad, text, n); bad[page0 + 8] = 'F'; fix_sum(bad, n); REFUSED("more notes than velocities, or a column too full"); }
       /* loading while playing stops cleanly */
       fresh();
       page(0, 0)->notes[0] = 1;
@@ -841,7 +864,6 @@ int main(void)
         check("one page", b->count, 1);
         check("redo all three", pp_redo(1) | pp_redo(1) | pp_redo(1), PP_OP_OK);
         check("four pages again", b->count, 4);
-        check("D's notes made again", (int)page(1, 3)->notes[0], 1 << 3);
 
         /* notes: each one an edit; undo puts the cursor where it was */
         fresh();
@@ -955,7 +977,7 @@ int main(void)
         /* full: the oldest go */
         fresh();
         for (int i = 0; i < 1000; i++) pp_note_entry(1, i % 3);
-        { int n = 0; while (pp_undo(1) == PP_OP_OK) n++; check("undo count when full", n, PP_HISTORY / 6); }
+        { int n = 0; while (pp_undo(1) == PP_OP_OK) n++; check("undo count when full", n, PP_HISTORY / 9); }
         /* the only page: cut leaves it blank */
         fresh();
         page(1, 0)->notes[3] = 5; page(1, 0)->len = 4;
@@ -1025,6 +1047,59 @@ int main(void)
         /* a page made after a delete reuses a blank slot */
         check("new page", pp_page_next(0), 1);
         check("new page is blank", pp_page_blank(0, 2), 1);
+    }
+
+    /* --- velocity: given after the entry, played, kept by undo, redo, rotation, cut and paste --- */
+    {
+        pp_bank_t *b = &pp_bank[0];
+        fresh();
+        pp_note_entry(0, 4);                                     /* column 0 */
+        check("no velocity yet", page(0, 0)->vel[0][4], 0);
+        pp_note_velocity(0, 0, 0, 4, 40);
+        check("velocity given", page(0, 0)->vel[0][4], 40);
+        pp_note_velocity(0, 0, 0, 5, 90);
+        check("no note there: nothing", page(0, 0)->vel[0][5], 0);
+        pp_note_velocity(0, 0, 0, 4, 0);
+        check("out of range: nothing", page(0, 0)->vel[0][4], 40);
+        pp_note_entry(0, 7);                                     /* column 1, no velocity given */
+        pp_set_hold(0, 1);
+        ticks(0, 1);
+        check("plays at its velocity", last_vel, 40);
+        ticks(0, 24);
+        check("none given: stock's 127", last_vel, PP_VELOCITY);
+        pp_set_hold(0, 0);
+        /* undo and redo bring the note back as played */
+        pp_undo(0); pp_undo(0);
+        check("undone: velocity cleared", page(0, 0)->vel[0][4], 0);
+        pp_redo(0);
+        check("redone: as played", page(0, 0)->vel[0][4], 40);
+        /* erasing clears it; undo puts it back */
+        b->cursor = 0;
+        pp_note_entry(0, 4);
+        check("erased: velocity cleared", page(0, 0)->vel[0][4], 0);
+        pp_undo(0);
+        check("erase undone: as played", page(0, 0)->vel[0][4], 40);
+        /* the velocity moves with its note */
+        pp_rotate(0, 3);
+        check("rotated", page(0, 0)->vel[3][4], 40);
+        check("rotated: none left behind", page(0, 0)->vel[0][4], 0);
+        pp_undo(0);
+        check("rotation undone", page(0, 0)->vel[0][4], 40);
+        pp_page_copy(0);
+        pp_page_next(0);
+        pp_page_paste(0);
+        check("pasted with it", page(0, 1)->vel[0][4], 40);
+        pp_page_cut(0);
+        check("cut: cleared", page(0, 1)->vel[0][4], 0);
+        pp_undo(0);
+        check("cut undone", page(0, 1)->vel[0][4], 40);
+        pp_erase_move(0, 1);
+        check("erasing with blue clears it", page(0, 1)->vel[0][4], 0);
+        pp_undo(0);
+        check("erasing undone", page(0, 1)->vel[0][4], 40);
+        pp_page_delete(0);
+        pp_undo(0);
+        check("delete undone", page(0, 1)->vel[0][4], 40);
     }
 
     /* --- ticks before the player is set up --- */

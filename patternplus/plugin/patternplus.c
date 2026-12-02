@@ -4,6 +4,7 @@
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
 #pragma GCC optimize("no-tree-loop-distribute-patterns")      /* the firmware has no memcpy / memset */
 #include "op1_feature_seq.h"
+#include "op1_feature_midi.h"
 #include "op1_synth.h"
 #include "seq/seq_text.h"
 #include "pp_player.h"
@@ -51,6 +52,24 @@ int pp_out_on(int mode, int key, int transpose, int vel)
 }
 void pp_out_off(int id) { op1_seq_note_off(id); }
 
+/* ---- velocity: R246 offers a key to the sequencer before it plays it (KeyHandler 0x019AC2C0, then the note record
+ * 0x019AC288 where Hundekraft's keyvel sets the velocity), and USB MIDI note-ons the same way. So the note just entered
+ * gets its velocity from the next note the keyboard or MIDI plays, seen by the note input observer. ---- */
+static volatile int8_t pp_vel_mode = -1;                  /* a note waits for its velocity; -1: none */
+static volatile uint8_t pp_vel_page, pp_vel_col, pp_vel_key;
+static void pp_note_in(const op1_note *n, int param)
+{
+    (void)param;
+    int m = pp_vel_mode, src = OP1_SRC_KIND(op1_note_source());
+    if (m < 0 || (src != OP1_SRC_KEYS && src != OP1_SRC_MIDI)) return;
+    pp_vel_mode = -1;
+    if (pp_bank[m].pages[pp_vel_page].notes[pp_vel_col] >> pp_vel_key & 1) {
+        pp_note_velocity(m, pp_vel_page, pp_vel_col, pp_vel_key, n->velocity);
+        pp_changed();
+    }
+}
+static const op1_note_input pp_note_input = { pp_note_in, 0 };
+
 /* ---- player (vtable layout: op1_feature_seq.h) ---- */
 static int pp_nop(void *self) { (void)self; return 0; }
 static int pp_pkey_down(void *self, int key)
@@ -58,11 +77,20 @@ static int pp_pkey_down(void *self, int key)
     (void)self;
     if (key < 0 || key > 23) return 0;
     int m = PP_MODE(), shown = PP_SCREEN() == PP_SCREEN_ID;
+    pp_vel_mode = -1;
     if (shown) {                                          /* as stock: the key sounds and the arrow moves */
         if (PP_SHIFT() && !pp_bank[m].view) {             /* never onto a grid out of sight */
             int col = pp_edit_col(m), page = pp_bank[m].sel;
             if (pp_note_entry(m, key)) pp_refuse(m, page, col, key);   /* the column is full: a red dot, nothing saved */
-            else pp_changed();
+            else {
+                if (pp_bank[m].pages[page].notes[col] >> key & 1) {     /* added, not erased: its velocity comes next */
+                    pp_vel_page = (uint8_t)page;
+                    pp_vel_col = (uint8_t)col;
+                    pp_vel_key = (uint8_t)key;
+                    pp_vel_mode = (int8_t)m;
+                }
+                pp_changed();
+            }
         }
         else pp_set_pitch(m, key);
         return 0;
@@ -113,7 +141,7 @@ static int pp_store_parse(int pos, const char *s, int len)
     }
     return r;
 }
-static char pp_sql[2048];                                 /* the INSERT around the longest save text */
+static char pp_sql[PP_STORE_MAX + 64];                    /* the INSERT around the longest save text */
 static sq_store_t pp_store = { .name = "patternplus", .ser = pp_store_ser, .parse = pp_store_parse,
                                .sql = pp_sql, .cap = sizeof pp_sql, .maxlen = PP_STORE_MAX + 1 };
 static void pp_changed(void) { pp_kept_try[0] = pp_kept_try[1] = 1; sq_store_dirty(&pp_store); }
@@ -674,4 +702,5 @@ static const op1_seq_type_t pp_type = {
     .key = pp_key_ev, .press = pp_press_ev, .turn = pp_turn_ev, .shift_wants = pp_shift_wants,
     .midi_start = pp_midi_start };
 const op1_feature_t FEATURE_patternplus = {
-    .api = OP1_FEATURE_API, .priority = 1000, .name = PP_NAME, .seq = &pp_type, .input = pp_input, .event = pp_event };
+    .api = OP1_FEATURE_API, .priority = 1000, .name = PP_NAME, .seq = &pp_type, .input = pp_input, .event = pp_event,
+    .note_in = &pp_note_input };

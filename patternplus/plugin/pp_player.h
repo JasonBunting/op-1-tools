@@ -10,11 +10,12 @@
 #define PP_KEYS       24
 #define PP_PAGES      16
 #define PP_CHAIN_MAX  32
-#define PP_STORE_MAX  1743                  /* the longest save text: 16 pages and a full chain */
+#define PP_STORE_MAX  7887                  /* the longest save text: 16 pages, a full chain, and a velocity for
+                                               every note when each column holds PP_VOICES_DRUM */
 enum { PP_VIEW_GRID, PP_VIEW_CHAIN, PP_VIEW_SAVED, PP_VIEWS };
 #define PP_PAIR_TICKS 48                    /* two 1/16 steps at 96 ticks per beat: swing divides this. As stock, steps
                                                alternate long and short in the order played, whatever their columns */
-#define PP_VELOCITY   127                   /* stock R246 Pattern plays every note at 0x7F */
+#define PP_VELOCITY   127                   /* stock R246 Pattern plays every note at 0x7F: a note with no velocity */
 #define PP_SWING_MIN  20                    /* stock's range, read from the device */
 #define PP_SWING_MAX  80
 #define PP_SWING_NONE 50
@@ -23,10 +24,13 @@ enum { PP_DIR_FORWARD, PP_DIR_CYCLE, PP_DIR_REVERSE, PP_DIRS };
 
 typedef struct {
     volatile uint32_t notes[PP_COLS];       /* bit per key */
+    volatile uint8_t vel[PP_COLS][PP_KEYS]; /* 1..127 as entered; 0: none given, plays PP_VELOCITY. Always 0 where
+                                               there is no note, so a page is its notes, settings and their velocities */
     volatile uint8_t start, len, swing, dir;
 } pp_page_t;
 
-#define PP_HISTORY 4096                     /* bytes of undo history per mode: a note is 5, a page change 71 */
+#define PP_HISTORY 8192                     /* bytes of undo history per mode: a note is 9, a page change about
+                                               110 plus 2 per note on the page */
 
 typedef struct {
     pp_page_t pages[PP_PAGES];
@@ -46,7 +50,7 @@ typedef struct {
     pp_page_t clip;                         /* the copied page; not saved, so it lasts until a load, a clear or power off */
     uint8_t has_clip;
     uint16_t hist_top, hist_end;            /* undo takes the record before top; redo the one at top, up to end */
-    uint8_t hist[PP_HISTORY];               /* edits, oldest first: [size, kind, ..., size] */
+    uint8_t hist[PP_HISTORY];               /* edits, oldest first: [size (2), kind, ..., size (2)] */
 } pp_bank_t;
 
 extern pp_bank_t pp_bank[2];                /* 0 synth, 1 drum; .bss is zero until pp_init */
@@ -66,7 +70,11 @@ int pp_edit_col(int mode);                  /* where a note goes: the playhead w
 #define PP_VOICES_DRUM  12
 int pp_note_entry(int mode, int key);       /* at the playhead, or at the cursor, which then moves on. A note already
                                                there is erased instead. -> 0, or -1 refused: the column already holds
-                                               as many notes as the mode has voices (nothing changes) */
+                                               as many notes as the mode has voices (nothing changes). A new note has no
+                                               velocity until pp_note_velocity gives it one */
+void pp_note_velocity(int mode, int page, int col, int key, int vel);   /* the note just entered there was played at
+                                               vel (1..127), which comes after the entry: the core plays the key once
+                                               the sequencer has seen it. Undo keeps it */
 void pp_set_pitch(int mode, int key);       /* the keyboard-position arrow */
 void pp_move_cursor(int mode, int delta);   /* not on the playhead. In the chain, past a section's end goes on to the
                                                next occurrence's page, wrapping; the single-page key keeps it on one page */

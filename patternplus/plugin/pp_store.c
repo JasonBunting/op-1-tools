@@ -1,9 +1,12 @@
 /* See pp_player.h: one mode's pages and chain as checked, versioned text. Never raw structs: a build with a different
  * layout must still read old saves or refuse them. Text is hex only, so it is safe inside the SQL the saver builds.
  * Layout, every number two hex digits except as noted:
- *   "PP1" count sel pitch_key chain_len chain[chain_len]
- *   then for each page: start len swing dir notes[16] (six digits each)
+ *   "PP2" count sel pitch_key chain_len chain[chain_len]
+ *   then for each page: start len swing dir notes[16] (six digits each), then a velocity for each of its notes, by
+ *   column, then key, lowest first (00: none given)
  *   then the sum of all the characters before it, four digits.
+ * "PP1" (0.6.4 and older) is the same without the velocities, and still loads.
+ * A column holds at most PP_VOICES_DRUM notes (Pattern+ never enters more), which bounds the text at PP_STORE_MAX.
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
 #pragma GCC optimize("no-tree-loop-distribute-patterns")      /* the firmware has no memcpy / memset */
 #include "pp_player.h"
@@ -38,14 +41,22 @@ static uint32_t sum_chars(const char *s, int n)
     for (int i = 0; i < n; i++) sum += (uint8_t)s[i];
     return sum & 0xFFFF;
 }
+static int bits(uint32_t v)
+{
+    int n = 0;
+    for (; v; v &= v - 1) n++;
+    return n;
+}
 
 int pp_serialize(int mode, char *out, int cap)
 {
     const pp_bank_t *b = &pp_bank[mode & 1];
-    int count = b->count, chain_len = b->chain_len;
-    if (cap < PP_HEADER + chain_len * 2 + count * PP_PAGE_CHARS + PP_CHECK_CHARS) return 0;
+    int count = b->count, chain_len = b->chain_len, notes = 0;
+    for (int i = 0; i < count; i++)
+        for (int c = 0; c < PP_COLS; c++) notes += bits(b->pages[i].notes[c]);
+    if (cap < PP_HEADER + chain_len * 2 + count * PP_PAGE_CHARS + notes * 2 + PP_CHECK_CHARS) return 0;
     char *p = out;
-    *p++ = 'P'; *p++ = 'P'; *p++ = '1';
+    *p++ = 'P'; *p++ = 'P'; *p++ = '2';
     p = put_hex(p, (uint32_t)count, 2);
     p = put_hex(p, b->sel, 2);
     p = put_hex(p, b->pitch_key, 2);
@@ -58,41 +69,56 @@ int pp_serialize(int mode, char *out, int cap)
         p = put_hex(p, g->swing, 2);
         p = put_hex(p, g->dir, 2);
         for (int c = 0; c < PP_COLS; c++) p = put_hex(p, g->notes[c], 6);
+        for (int c = 0; c < PP_COLS; c++) {
+            uint32_t n = g->notes[c];
+            for (int k = 0; n; k++, n >>= 1) if (n & 1) p = put_hex(p, g->vel[c][k], 2);
+        }
     }
     p = put_hex(p, sum_chars(out, (int)(p - out)), PP_CHECK_CHARS);
     return (int)(p - out);
 }
 
-/* Everything is checked before anything changes: a rejected save leaves the current work alone. */
+/* the save's version, 1 or 2, once everything in it is checked; 0 if it isn't a good save. Nothing changes here, so
+ * a rejected save leaves the current work alone. */
 static int valid(const char *s, int len)
 {
-    if (len < PP_HEADER + PP_CHECK_CHARS || s[0] != 'P' || s[1] != 'P' || s[2] != '1') return 0;
+    if (len < PP_HEADER + PP_CHECK_CHARS || s[0] != 'P' || s[1] != 'P' || (s[2] != '1' && s[2] != '2')) return 0;
+    int version = s[2] - '0';
     int count = get_hex(s + 3, 2), sel = get_hex(s + 5, 2), pitch = get_hex(s + 7, 2), chain_len = get_hex(s + 9, 2);
     if (count < 1 || count > PP_PAGES || sel < 0 || sel >= count || pitch < 0 || pitch >= PP_KEYS) return 0;
     if (chain_len < 0 || chain_len > PP_CHAIN_MAX) return 0;
-    if (len != PP_HEADER + chain_len * 2 + count * PP_PAGE_CHARS + PP_CHECK_CHARS) return 0;
+    if (len < PP_HEADER + chain_len * 2 + count * PP_PAGE_CHARS + PP_CHECK_CHARS) return 0;
     if (get_hex(s + len - PP_CHECK_CHARS, PP_CHECK_CHARS) != (int32_t)sum_chars(s, len - PP_CHECK_CHARS)) return 0;
-    const char *p = s + PP_HEADER;
+    const char *p = s + PP_HEADER, *end = s + len - PP_CHECK_CHARS;
     for (int i = 0; i < chain_len; i++, p += 2) {
         int page = get_hex(p, 2);
         if (page < 0 || page >= count) return 0;
     }
     for (int i = 0; i < count; i++) {
-        int start = get_hex(p, 2), n = get_hex(p + 2, 2), swing = get_hex(p + 4, 2), dir = get_hex(p + 6, 2);
+        if (end - p < PP_PAGE_CHARS) return 0;
+        int start = get_hex(p, 2), n = get_hex(p + 2, 2), swing = get_hex(p + 4, 2), dir = get_hex(p + 6, 2), notes = 0;
         p += 8;
         if (start < 0 || n < 1 || start + n > PP_COLS) return 0;
         if (swing < PP_SWING_MIN || swing > PP_SWING_MAX || dir < 0 || dir >= PP_DIRS) return 0;
         for (int c = 0; c < PP_COLS; c++, p += 6) {
-            int32_t notes = get_hex(p, 6);
-            if (notes < 0 || notes >= 1L << PP_KEYS) return 0;
+            int32_t col = get_hex(p, 6);
+            if (col < 0 || col >= 1L << PP_KEYS || bits((uint32_t)col) > PP_VOICES_DRUM) return 0;
+            notes += bits((uint32_t)col);
+        }
+        if (version < 2) continue;
+        if (end - p < notes * 2) return 0;
+        for (int v = 0; v < notes; v++, p += 2) {
+            int vel = get_hex(p, 2);
+            if (vel < 0 || vel > 127) return 0;
         }
     }
-    return 1;
+    return p == end ? version : 0;
 }
 
 int pp_parse(int mode, const char *s, int len)
 {
-    if (!s || !valid(s, len)) return -1;
+    int version = s ? valid(s, len) : 0;
+    if (!version) return -1;
     pp_clear(mode);
     pp_bank_t *b = &pp_bank[mode & 1];
     int count = get_hex(s + 3, 2), chain_len = get_hex(s + 9, 2);
@@ -106,6 +132,11 @@ int pp_parse(int mode, const char *s, int len)
         g->dir = (uint8_t)get_hex(p + 6, 2);
         p += 8;
         for (int c = 0; c < PP_COLS; c++, p += 6) g->notes[c] = (uint32_t)get_hex(p, 6);
+        if (version < 2) continue;                          /* PP1: no velocities, so none given (pp_clear's 0) */
+        for (int c = 0; c < PP_COLS; c++) {
+            uint32_t n = g->notes[c];
+            for (int k = 0; n; k++, n >>= 1) if (n & 1) { g->vel[c][k] = (uint8_t)get_hex(p, 2); p += 2; }
+        }
     }
     b->count = (uint8_t)count;
     b->sel = (uint8_t)get_hex(s + 5, 2);

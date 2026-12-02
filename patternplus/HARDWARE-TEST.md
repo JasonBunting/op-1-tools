@@ -1,6 +1,6 @@
 # Pattern+ couch sheet and tests
 
-0.6.4 visits repeated chain pages once when walking the cursor, and starts HOLD from the underlined entry in the chain view. 0.6.3 adds Shift + scissors to delete a page. 0.6.2 puts `NEW` at the top of the saved view and goes back to the grid after loading or saving. 0.6.1 moves staying on one page from holding Help to pushing orange, and gives Help back to the core. 0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
+0.6.5 gives each entered note its velocity, from the keyboard (with Hundekraft's keyvel) or a MIDI keyboard. 0.6.4 visits repeated chain pages once when walking the cursor, and starts HOLD from the underlined entry in the chain view. 0.6.3 adds Shift + scissors to delete a page. 0.6.2 puts `NEW` at the top of the saved view and goes back to the grid after loading or saving. 0.6.1 moves staying on one page from holding Help to pushing orange, and gives Help back to the core. 0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
 
 ## Before you trust it with a good idea
 
@@ -29,7 +29,7 @@ Open the Hundekraft workshop, go to **Your plugins**, add `build/patternplus.knl
 | Control | Action | Source |
 | --- | --- | --- |
 | Note key | Sounds the note and moves the left arrow | Stock |
-| Shift + note key | Adds a note. Stopped: at the cursor, then the cursor moves on. Playing: at the playhead. If that note is already there, erases it and the cursor stays | Stock, except erasing |
+| Shift + note key | Adds a note. Stopped: at the cursor, then the cursor moves on. Playing: at the playhead. If that note is already there, erases it and the cursor stays. The note keeps the velocity it was played with | Stock, except erasing and velocity |
 | Left / right, or blue turn | Moves the cursor while stopped. With a chain, going past the end of a page's section moves on to the next page in the chain, and past its start back to the previous one, wrapping around. Repeats in a row are visited once | Stock, except the chain |
 | Shift + left / right, while playing | Live edit: the cursor leaves the playhead and moves one step. After that, left / right, blue, Shift + note key and Shift + blue work at the cursor while the pattern plays. With a chain, the grid stays on this page and `FREE` shows | Stock |
 | Orange push | With a chain: keeps the cursor on this page and makes HOLD loop just one page. Shows `PAGE`. Push again to return to the chain. Without one: `NO CHAIN` | New |
@@ -91,6 +91,7 @@ On the Synth, Drum, Tape and Mixer screens, holding a note key plays the page tr
 3. **Shift + blue while playing** does nothing until you start live edit.
 4. **Font:** the swing, HOLD and page labels use Hundekraft's stroke font, so they won't match stock exactly.
 5. **Notes per step:** a step holds at most 6 notes in Synth and 12 in Drum, the OP-1's voice counts. A further Shift + note key shows a red dot for a second and adds nothing.
+6. **Velocity:** each note plays at the velocity it was entered with; stock plays every note at full velocity.
 
 ## Chain behavior, provisional
 
@@ -160,6 +161,25 @@ Not yet tried on the device. In Synth mode, select `patternplus`, with nothing p
 4. Open the chain view, move the underline to the first `C`, and turn orange right. Expected: the box starts on that `C`, and the chain carries on from there: C, C, B, A, A, D, then round to A. Turn orange left.
 5. Go back to the grid and turn orange right. Expected: it starts from the first `A`, as before. Turn orange left.
 6. In the chain view, move the underline past the last entry, to the empty slot, and turn orange right. Expected: it starts from the first `A`.
+
+## Velocity test (0.6.5)
+
+Not yet tried on the device. Saves from older builds load, with their notes at full velocity; after loading one, check that your old patterns are all still there. In Synth mode, select `patternplus`, with an empty page and nothing playing, and a sound that changes clearly with velocity (Dimension worked for keyvel).
+
+**OP-1 keys, with keyvel.** Install and turn on Hundekraft's keyvel plugin first.
+
+1. Hold Shift and press a note key very softly, then the same key hard, then softly again, so three notes go on the first three steps.
+2. Turn orange right. Expected: soft, loud, soft. Turn orange left.
+3. Press Shift + orange push to undo the third note, then push blue to redo it. Turn orange right. Expected: still soft, loud, soft.
+4. Turn the OP-1 off and on and play it again. Expected: the same.
+
+**OP-1 keys, without keyvel.** Turn keyvel off.
+
+5. Enter two more notes, one soft and one hard. Expected: both play at full velocity, like stock.
+
+**MIDI keyboard.** Plug a MIDI keyboard into the OP-1.
+
+6. Hold the OP-1's Shift and play a note softly on the MIDI keyboard, then another hard. Expected: two notes go on the grid, at the cursor, and play back soft and loud. If nothing goes on the grid, try notes in the middle of the MIDI keyboard: only the 24 notes the OP-1's keyboard covers can be entered.
 
 ## Review fixes test
 

@@ -18,9 +18,14 @@ static void page_defaults(pp_page_t *p)
     p->swing = PP_SWING_NONE;
     p->dir = PP_DIR_FORWARD;
 }
+static void clear_col(pp_page_t *p, int c)
+{
+    p->notes[c] = 0;
+    for (int k = 0; k < PP_KEYS; k++) p->vel[c][k] = 0;
+}
 static void blank_page(pp_page_t *p)
 {
-    for (int c = 0; c < PP_COLS; c++) p->notes[c] = 0;
+    for (int c = 0; c < PP_COLS; c++) clear_col(p, c);
     page_defaults(p);
 }
 void pp_init(int mode)
@@ -165,7 +170,8 @@ void pp_tick(int mode)
         uint32_t notes = p->notes[at];
         for (int k = 0; notes && k < PP_KEYS; k++, notes >>= 1) {
             if (!(notes & 1)) continue;
-            int id = pp_out_on(mode, k, b->transpose, PP_VELOCITY);
+            int v = p->vel[at][k];
+            int id = pp_out_on(mode, k, b->transpose, v ? v : PP_VELOCITY);
             if (id >= 0) { b->ids[k] = (int16_t)(id + 1); b->sounding = 1; }
         }
         /* Swing moves the middle of each pair of steps, either way. Pairs go by the order played, not by column, and
@@ -236,30 +242,50 @@ void pp_silence_all(int mode)
     if (b->init) place_first(b);
 }
 
-/* ---- history: records are [size, kind, payload, size], so it walks either way. A record holds the other state of
- * what its edit changed (before, while it can be undone; after, once undone), and undo and redo swap that with what is
- * there now; a note is a toggle either way. Strictly last in, first out, so each record finds things as it left them.
- * Undo and redo run stopped only, so the tick never sees a page count or chain they change. ---- */
+/* ---- history: records are [size (2 bytes), kind, payload, size (2 bytes)], so it walks either way. Strictly last in,
+ * first out, so each record finds things as it left them. A page record holds the page before and after; a chain
+ * record holds the other chain, swapped with the current one either way; a note is a toggle. Undo and redo run stopped
+ * only, so the tick never sees a page count or chain they change. ---- */
 enum { H_NOTE = 1, H_PAGE, H_ADD, H_CHAIN, H_DEL };
 /* what a page or chain edit was: turns of one knob in a row are one edit. G_ONCE never joins another */
 enum { G_ONCE, G_SWING, G_ROTATE, G_LENGTH, G_SECTION, G_DIR, G_ERASE, G_PICK };
-#define PAGE_BYTES  (PP_COLS * 4 + 4)
+#define STATE_FIXED (4 + PP_COLS * 3)                       /* a page in a record: settings and notes, */
+#define STATE_MAX   (STATE_FIXED + PP_COLS * PP_KEYS)       /* then a velocity per note */
 #define CHAIN_BYTES (1 + PP_CHAIN_MAX)
 static void settle(pp_bank_t *b);
 static void copy_page(pp_page_t *d, const pp_page_t *s);
 
-static void put_page(uint8_t *d, const pp_page_t *p)
+static int put_state(uint8_t *d, const pp_page_t *p)        /* -> bytes */
 {
+    uint8_t *s = d;
+    *d++ = p->start; *d++ = p->len; *d++ = p->swing; *d++ = p->dir;
+    for (int c = 0; c < PP_COLS; c++, d += 3) {
+        uint32_t n = p->notes[c];
+        d[0] = (uint8_t)n; d[1] = (uint8_t)(n >> 8); d[2] = (uint8_t)(n >> 16);
+    }
     for (int c = 0; c < PP_COLS; c++) {
         uint32_t n = p->notes[c];
-        for (int i = 0; i < 4; i++, n >>= 8) *d++ = (uint8_t)n;
+        for (int k = 0; n; k++, n >>= 1) if (n & 1) *d++ = p->vel[c][k];
     }
-    d[0] = p->start; d[1] = p->len; d[2] = p->swing; d[3] = p->dir;
+    return (int)(d - s);
 }
-static void get_page(pp_page_t *p, const uint8_t *s)
+static int state_size(const uint8_t *s)
 {
-    for (int c = 0; c < PP_COLS; c++, s += 4) p->notes[c] = s[0] | s[1] << 8 | (uint32_t)s[2] << 16 | (uint32_t)s[3] << 24;
+    int n = STATE_FIXED;
+    for (int c = 0; c < PP_COLS * 3; c++)
+        for (uint32_t v = s[4 + c]; v; v &= v - 1) n++;
+    return n;
+}
+static void get_state(pp_page_t *p, const uint8_t *s)
+{
     p->start = s[0]; p->len = s[1]; p->swing = s[2]; p->dir = s[3];
+    const uint8_t *v = s + STATE_FIXED;
+    for (int c = 0; c < PP_COLS; c++) {
+        const uint8_t *q = s + 4 + c * 3;
+        uint32_t n = q[0] | q[1] << 8 | (uint32_t)q[2] << 16;
+        p->notes[c] = n;
+        for (int k = 0; k < PP_KEYS; k++, n >>= 1) p->vel[c][k] = n & 1 ? *v++ : 0;
+    }
 }
 static void put_chain(uint8_t *d, const pp_bank_t *b)
 {
@@ -276,64 +302,71 @@ static int same(const uint8_t *a, const uint8_t *b, int n)
     for (int i = 0; i < n; i++) if (a[i] != b[i]) return 0;
     return 1;
 }
-static void swap_page(uint8_t *s, pp_page_t *p)
-{
-    uint8_t t[PAGE_BYTES];
-    put_page(t, p);
-    get_page(p, s);
-    for (int i = 0; i < PAGE_BYTES; i++) s[i] = t[i];
-}
+static void copy_bytes(uint8_t *d, const uint8_t *s, int n) { for (int i = 0; i < n; i++) d[i] = s[i]; }
 static void swap_chain(uint8_t *s, pp_bank_t *b)
 {
     uint8_t t[CHAIN_BYTES];
     put_chain(t, b);
     get_chain(b, s);
-    for (int i = 0; i < CHAIN_BYTES; i++) s[i] = t[i];
+    copy_bytes(s, t, CHAIN_BYTES);
 }
+static int rec_size(const uint8_t *p) { return p[0] | p[1] << 8; }
 /* a new record of n payload bytes, once what was undone is forgotten and, until it fits, the oldest. -> its payload */
 static uint8_t *hist_push(pp_bank_t *b, int kind, int n)
 {
-    int size = n + 3, top = b->hist_top;
+    int size = n + 5, top = b->hist_top;
     while (top + size > PP_HISTORY) {
-        int drop = b->hist[0];
+        int drop = rec_size(b->hist);
         for (int i = drop; i < top; i++) b->hist[i - drop] = b->hist[i];
         top -= drop;
     }
     uint8_t *r = b->hist + top;
-    r[0] = r[size - 1] = (uint8_t)size;
-    r[1] = (uint8_t)kind;
+    r[0] = r[size - 2] = (uint8_t)size;
+    r[1] = r[size - 1] = (uint8_t)(size >> 8);
+    r[2] = (uint8_t)kind;
     b->hist_top = b->hist_end = (uint16_t)(top + size);
-    return r + 2;
+    return r + 3;
 }
-static void hist_pop(pp_bank_t *b) { b->hist_top = b->hist_end = (uint16_t)(b->hist_top - b->hist[b->hist_top - 1]); }
+static uint8_t *last_rec(pp_bank_t *b) { return b->hist + b->hist_top - rec_size(b->hist + b->hist_top - 2); }
+static void hist_pop(pp_bank_t *b) { b->hist_top = b->hist_end = (uint16_t)(last_rec(b) - b->hist); }
 /* the last edit's payload, when it is of this kind and nothing has been undone since */
 static uint8_t *hist_last(pp_bank_t *b, int kind)
 {
     if (!b->hist_top || b->hist_end != b->hist_top) return 0;
-    uint8_t *r = b->hist + b->hist_top - b->hist[b->hist_top - 1];
-    return r[1] == kind ? r + 2 : 0;
+    uint8_t *r = last_rec(b);
+    return r[2] == kind ? r + 3 : 0;
 }
-static void note_done(pp_bank_t *b, int page, int col, int key)
+static void note_done(pp_bank_t *b, int page, int col, int key, int vel)
 {
-    uint8_t *r = hist_push(b, H_NOTE, 3);
-    r[0] = (uint8_t)page; r[1] = (uint8_t)col; r[2] = (uint8_t)key;
+    uint8_t *r = hist_push(b, H_NOTE, 4);
+    r[0] = (uint8_t)page; r[1] = (uint8_t)col; r[2] = (uint8_t)key; r[3] = (uint8_t)vel;
 }
-/* Before a change to one page's pattern; it joins the last edit when that was the same gesture on the same page. */
+/* A page edit: page_before, the change, page_after. Edits come from the KeyHandler thread, one at a time. */
+static uint8_t edit_before[STATE_MAX], edit_after[STATE_MAX];
+static int edit_n;
+static uint8_t edit_page, edit_gesture;
+/* It joins the last edit when that was the same gesture on the same page: that edit's before stays. */
 static void page_before(pp_bank_t *b, int page, int gesture)
 {
     uint8_t *r = hist_last(b, H_PAGE);
-    if (gesture != G_ONCE && r && r[0] == gesture && r[1] == page) return;
-    r = hist_push(b, H_PAGE, 2 + PAGE_BYTES);
-    r[0] = (uint8_t)gesture; r[1] = (uint8_t)page;
-    put_page(r + 2, &b->pages[page]);
+    edit_page = (uint8_t)page;
+    edit_gesture = (uint8_t)gesture;
+    if (gesture != G_ONCE && r && r[0] == gesture && r[1] == page) {
+        edit_n = state_size(r + 2);
+        copy_bytes(edit_before, r + 2, edit_n);
+        hist_pop(b);
+    } else edit_n = put_state(edit_before, &b->pages[page]);
 }
-/* After it: an edit that leaves the page as it was is no edit (a knob at its end, or turned back). */
+/* An edit that leaves the page as it was is no edit (a knob at its end, or turned back). */
 static void page_after(pp_bank_t *b)
 {
-    uint8_t *r = hist_last(b, H_PAGE), t[PAGE_BYTES];
-    if (!r) return;
-    put_page(t, &b->pages[r[1]]);
-    if (same(t, r + 2, PAGE_BYTES)) hist_pop(b);
+    int n = put_state(edit_after, &b->pages[edit_page]);
+    if (n == edit_n && same(edit_before, edit_after, n)) return;
+    uint8_t *r = hist_push(b, H_PAGE, 2 + edit_n + n);
+    r[0] = edit_gesture;
+    r[1] = edit_page;
+    copy_bytes(r + 2, edit_before, edit_n);
+    copy_bytes(r + 2 + edit_n, edit_after, n);
 }
 static void chain_before(pp_bank_t *b, int gesture)
 {
@@ -353,9 +386,10 @@ static void chain_after(pp_bank_t *b)
 /* a page made at the end (blank, or pasted), which was made while prev was selected */
 static void page_added(pp_bank_t *b, int index, int prev)
 {
-    uint8_t *r = hist_push(b, H_ADD, 2 + PAGE_BYTES);
+    int n = put_state(edit_after, &b->pages[index]);
+    uint8_t *r = hist_push(b, H_ADD, 2 + n);
     r[0] = (uint8_t)index; r[1] = (uint8_t)prev;
-    put_page(r + 2, &b->pages[index]);
+    copy_bytes(r + 2, edit_after, n);
 }
 /* Takes a page out: later pages move down a letter, the chain loses its entries and follows the rest. */
 static void delete_page(pp_bank_t *b, int index)
@@ -377,30 +411,34 @@ static void delete_page(pp_bank_t *b, int index)
 static void hist_apply(pp_bank_t *b, uint8_t *r, int undo)     /* r: the payload */
 {
     switch (r[-1]) {
-    case H_DEL:                             /* [index, page, chain]: undone, the page is back where it was */
+    case H_DEL:                             /* [index, chain, page]: undone, the page is back where it was */
         if (undo) {
             for (int i = b->count; i > r[0]; i--) copy_page(&b->pages[i], &b->pages[i - 1]);
-            get_page(&b->pages[r[0]], r + 1);
+            get_state(&b->pages[r[0]], r + 1 + CHAIN_BYTES);
             b->count++;
-            get_chain(b, r + 1 + PAGE_BYTES);
+            get_chain(b, r + 1);
             b->chain_pos = 0;
         } else delete_page(b, r[0]);
         b->sel = r[0];
         break;
-    case H_NOTE:
-        b->pages[r[0]].notes[r[1]] ^= 1u << r[2];
+    case H_NOTE: {                          /* [page, col, key, velocity] */
+        pp_page_t *p = &b->pages[r[0]];
+        uint32_t bit = 1u << r[2];
+        if (p->notes[r[1]] & bit) { p->notes[r[1]] &= ~bit; p->vel[r[1]][r[2]] = 0; }
+        else { p->notes[r[1]] |= bit; p->vel[r[1]][r[2]] = r[3]; }
         b->sel = r[0];
         b->cursor = r[1];
         break;
-    case H_PAGE:
-        swap_page(r + 2, &b->pages[r[1]]);
+    }
+    case H_PAGE:                            /* [gesture, page, before, after] */
+        get_state(&b->pages[r[1]], undo ? r + 2 : r + 2 + state_size(r + 2));
         b->sel = r[1];
         break;
-    case H_ADD:                                             /* the page is the last one again */
-        if (undo) { put_page(r + 2, &b->pages[r[0]]); blank_page(&b->pages[r[0]]); b->count = r[0]; b->sel = r[1]; }
-        else { get_page(&b->pages[r[0]], r + 2); b->count = (uint8_t)(r[0] + 1); b->sel = r[0]; }
+    case H_ADD:                             /* [index, selected before, page]: the page is the last one again */
+        if (undo) { blank_page(&b->pages[r[0]]); b->count = r[0]; b->sel = r[1]; }
+        else { get_state(&b->pages[r[0]], r + 2); b->count = (uint8_t)(r[0] + 1); b->sel = r[0]; }
         break;
-    case H_CHAIN: {
+    case H_CHAIN: {                         /* [gesture, cursor, the other chain] */
         swap_chain(r + 2, b);
         int last = b->chain_len < PP_CHAIN_MAX ? b->chain_len : PP_CHAIN_MAX - 1;
         b->chain_cursor = (uint8_t)clamp(r[1], 0, last);
@@ -441,16 +479,29 @@ int pp_note_entry(int mode, int key)
     b->pitch_key = (uint8_t)key;
     int at = pp_edit_col(mode);
     volatile uint32_t *col = &sel_page(b)->notes[at];
+    volatile uint8_t *vel = &sel_page(b)->vel[at][key];
     if (*col >> key & 1) {                  /* already there: erase it, and the cursor stays */
+        note_done(b, b->sel, at, key, *vel);
         *col &= ~(1u << key);
-        note_done(b, b->sel, at, key);
+        *vel = 0;
         return 0;
     }
     if (note_count(*col) >= (mode & 1 ? PP_VOICES_DRUM : PP_VOICES_SYNTH)) return -1;   /* more than can sound */
     *col |= 1u << key;
-    note_done(b, b->sel, at, key);
+    note_done(b, b->sel, at, key, 0);
     if (!on_playhead(b)) b->cursor = (uint8_t)((b->cursor + 1) % PP_COLS);
     return 0;
+}
+void pp_note_velocity(int mode, int page, int col, int key, int vel)
+{
+    pp_bank_t *b = bank(mode);
+    if (page < 0 || page >= b->count || col < 0 || col >= PP_COLS || key < 0 || key >= PP_KEYS) return;
+    if (vel < 1 || vel > 127) return;
+    pp_page_t *p = &b->pages[page];
+    if (!(p->notes[col] >> key & 1)) return;
+    p->vel[col][key] = (uint8_t)vel;
+    uint8_t *r = hist_last(b, H_NOTE);      /* the entry's record, so redo brings the note back as played */
+    if (r && r[0] == page && r[1] == col && r[2] == key) r[3] = (uint8_t)vel;
 }
 /* one step along the chain: past the section's end, the next occurrence's first step; before its start, the previous
  * occurrence's last. Steps outside the section still move within the grid. */
@@ -507,7 +558,7 @@ void pp_erase_move(int mode, int delta)
     int step = delta < 0 ? -1 : 1;
     page_before(b, b->sel, G_ERASE);
     for (int i = delta < 0 ? -delta : delta; i > 0; i--) {
-        sel_page(b)->notes[b->cursor] = 0;
+        clear_col(sel_page(b), b->cursor);
         b->cursor = (uint8_t)((b->cursor + step + PP_COLS) % PP_COLS);
     }
     page_after(b);
@@ -521,18 +572,36 @@ void pp_add_swing(int mode, int delta)
     p->swing = (uint8_t)clamp(p->swing + delta, PP_SWING_MIN, PP_SWING_MAX);
     page_after(b);
 }
+/* a column's notes and velocities, moved as one */
+typedef struct { uint32_t notes; uint8_t vel[PP_KEYS]; } col_t;
+static void col_get(col_t *t, const pp_page_t *p, int c)
+{
+    t->notes = p->notes[c];
+    for (int k = 0; k < PP_KEYS; k++) t->vel[k] = p->vel[c][k];
+}
+static void col_put(pp_page_t *p, int c, const col_t *t)
+{
+    p->notes[c] = t->notes;
+    for (int k = 0; k < PP_KEYS; k++) p->vel[c][k] = t->vel[k];
+}
+static void col_move(pp_page_t *p, int d, int s)
+{
+    p->notes[d] = p->notes[s];
+    for (int k = 0; k < PP_KEYS; k++) p->vel[d][k] = p->vel[s][k];
+}
 static void rotate(pp_page_t *p, int delta)
 {
     int s = p->start, n = p->len, step = delta < 0 ? -1 : 1;
+    col_t t;
     for (int i = delta < 0 ? -delta : delta; i > 0; i--) {
         if (step > 0) {
-            uint32_t last = p->notes[s + n - 1];
-            for (int c = s + n - 1; c > s; c--) p->notes[c] = p->notes[c - 1];
-            p->notes[s] = last;
+            col_get(&t, p, s + n - 1);
+            for (int c = s + n - 1; c > s; c--) col_move(p, c, c - 1);
+            col_put(p, s, &t);
         } else {
-            uint32_t first = p->notes[s];
-            for (int c = s; c < s + n - 1; c++) p->notes[c] = p->notes[c + 1];
-            p->notes[s + n - 1] = first;
+            col_get(&t, p, s);
+            for (int c = s; c < s + n - 1; c++) col_move(p, c, c + 1);
+            col_put(p, s + n - 1, &t);
         }
     }
 }
@@ -622,7 +691,10 @@ void pp_clear(int mode)
 /* ---- page operations: only while stopped, so the tick never sees a page move or go ---- */
 static void copy_page(pp_page_t *d, const pp_page_t *s)     /* by hand: a struct copy could call memcpy */
 {
-    for (int c = 0; c < PP_COLS; c++) d->notes[c] = s->notes[c];
+    for (int c = 0; c < PP_COLS; c++) {
+        d->notes[c] = s->notes[c];
+        for (int k = 0; k < PP_KEYS; k++) d->vel[c][k] = s->vel[c][k];
+    }
     d->start = s->start;
     d->len = s->len;
     d->swing = s->swing;
@@ -696,10 +768,11 @@ int pp_page_delete(int mode)
     if (is_running(b)) return PP_OP_RUNNING;
     if (b->count < 2) return PP_OP_EMPTY;
     int at = b->sel;
-    uint8_t *r = hist_push(b, H_DEL, 1 + PAGE_BYTES + CHAIN_BYTES);
+    int n = put_state(edit_after, &b->pages[at]);
+    uint8_t *r = hist_push(b, H_DEL, 1 + CHAIN_BYTES + n);
     r[0] = (uint8_t)at;
-    put_page(r + 1, &b->pages[at]);
-    put_chain(r + 1 + PAGE_BYTES, b);
+    put_chain(r + 1, b);
+    copy_bytes(r + 1 + CHAIN_BYTES, edit_after, n);
     delete_page(b, at);
     settle(b);
     return PP_OP_OK;
@@ -710,8 +783,9 @@ int pp_undo(int mode)
     pp_init(mode);
     if (is_running(b)) return PP_OP_RUNNING;
     if (!b->hist_top) return PP_OP_EMPTY;
-    b->hist_top = (uint16_t)(b->hist_top - b->hist[b->hist_top - 1]);
-    hist_apply(b, b->hist + b->hist_top + 2, 1);
+    uint8_t *r = last_rec(b);
+    b->hist_top = (uint16_t)(r - b->hist);
+    hist_apply(b, r + 3, 1);
     return PP_OP_OK;
 }
 int pp_redo(int mode)
@@ -721,8 +795,8 @@ int pp_redo(int mode)
     if (is_running(b)) return PP_OP_RUNNING;
     if (b->hist_top == b->hist_end) return PP_OP_EMPTY;
     uint8_t *r = b->hist + b->hist_top;
-    b->hist_top = (uint16_t)(b->hist_top + r[0]);
-    hist_apply(b, r + 2, 0);
+    b->hist_top = (uint16_t)(b->hist_top + rec_size(r));
+    hist_apply(b, r + 3, 0);
     return PP_OP_OK;
 }
 
