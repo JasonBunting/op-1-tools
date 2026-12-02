@@ -20,7 +20,6 @@
 #define PP_SEQ_NAME   ((const char *(*)(int))0x01A422EC)
 #define PP_KEY_LEFT   0x24
 #define PP_KEY_RIGHT  0x25
-#define PP_KEY_HELP   0x00
 enum { PP_BLUE, PP_GREEN, PP_WHITE, PP_ORANGE };
 #define PP_FLASH_MS   1000
 
@@ -309,28 +308,10 @@ static int pp_is_shown(void)
     while (*a && *a == *b) { a++; b++; }
     return *a == *b;
 }
-/* Help, held on the Pattern+ screen, is the single-page key (#8): the cursor and HOLD stay on one page. Shift + help is
- * left to the core. The release is ours wherever the press went on to, and lets go in both modes. */
-static volatile uint8_t pp_help_taken;
-static int pp_help(int pressed)
-{
-    if (pressed) {
-        if (!pp_is_shown() || PP_SHIFT()) return 0;
-        pp_help_taken = 1;
-        pp_set_solo(PP_MODE(), 1);
-        return 1;
-    }
-    if (!pp_help_taken) return 0;
-    pp_help_taken = 0;
-    pp_set_solo(0, 0);
-    pp_set_solo(1, 0);
-    return 1;
-}
 /* The core keeps left / right for the keyboard octave on sequencer screens; this filter runs before it, and stock
  * Pattern moves its cursor with them. */
 static int pp_input(const op1_input *in)
 {
-    if (in->type == OP1_IN_KEY && in->code == PP_KEY_HELP) return pp_help(in->pressed);
     if (in->type != OP1_IN_KEY || (in->code != PP_KEY_LEFT && in->code != PP_KEY_RIGHT)) return 0;
     int i = in->code == PP_KEY_RIGHT;
     if (in->pressed) {
@@ -409,6 +390,10 @@ static void pp_press_ev(int mode, int knob, int shift)
     }
     if (chain_view == PP_VIEW_SAVED) { pp_saved_press(mode & 1, knob, shift); return; }
     if (pp_ask == PP_ASK_PASTE) { pp_page_answer(mode & 1, knob); return; }
+    if (!shift && knob == PP_ORANGE) {                    /* one page: the cursor and HOLD stay on it, or the chain again */
+        if (!pp_bank[mode & 1].chain_len) pp_say("NO CHAIN");
+        else pp_set_solo(mode, !pp_bank[mode & 1].solo);
+    }
     if (!shift && knob == PP_BLUE) {                      /* redo, stopped */
         int r = pp_redo(mode);
         save = r == PP_OP_OK;
@@ -585,6 +570,7 @@ static void pp_draw_chain(void *r, const pp_bank_t *b, int running)
     int len = b->chain_len, cur = b->chain_cursor;
     sq_text(r, OP1_Q10(24), OP1_Q10(10), OP1_Q10(1.5), "CHAIN", 0x400, pp_c_grey);
     sq_text(r, OP1_Q10(263), OP1_Q10(10), OP1_Q10(1.3), "HOLD", 0x400, b->hold ? pp_c_red : pp_c_red_dim);
+    if (b->solo && len) sq_text(r, OP1_Q10(215), OP1_Q10(10), OP1_Q10(1.3), "PAGE", 0x400, pp_c_white);
     int playing = running && len ? b->chain_pos : -1;
     for (int i = 0; i < len; i++) {
         int32_t x = PP_CELL_X(i), y = PP_CELL_Y(i);

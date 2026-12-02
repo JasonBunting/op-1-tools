@@ -73,6 +73,8 @@
 <tr><td data-label="Control"><span class="enc enc-g">green</span> push</td><td data-label="Does">Adds the picked page at the underline</td></tr>
 <tr><td data-label="Control"><span class="enc enc-w">white</span> push</td><td data-label="Does">Removes the entry at the underline</td></tr>
 <tr><td data-label="Control"><span class="enc enc-o">orange</span> turn</td><td data-label="Does">HOLD, as in the grid</td></tr>
+<tr><td data-label="Control"><span class="enc enc-o">orange</span> push</td><td data-label="Does"><a href="#one-page">Stay on one page</a>, as in the grid</td></tr>
+<tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-o">orange</span> push / <span class="enc enc-b">blue</span> push</td><td data-label="Does">Stopped: <a href="#undo">undo / redo</a></td></tr>
 </tbody></table></div>
 <p>Pages with no notes on them show in red.</p>
 <figure class="screen small"><div class="shot" role="img" aria-label="Screenshot to come: the chain with blank pages in red"><b>img/chain-blank.png</b><span>The same chain after cutting D: every D in red.</span></div><figcaption><b>Fig. 3</b> D has been cut, so every D shows red. It plays a bar of silence.</figcaption></figure>
@@ -89,11 +91,11 @@
 </div>
 <div class="sub">
 <h3 id="one-page">Stay on one page</h3>
-<p>Hold <img class="okey" src="keys/help.png" alt="help" title="help"> to keep the cursor, and HOLD, on the page on screen. With a chain, <span class="lcd">PAGE</span> shows under the page letter.</p>
+<p>Push <span class="enc enc-o">orange</span> to keep the cursor, and HOLD, on the page on screen. <span class="lcd">PAGE</span> shows under the page letter, and in the chain view next to HOLD. Push it again to go back to the chain. Without a chain there's nothing to stay out of: <span class="lcd">NO CHAIN</span>.</p>
 <ol>
 <li>While stopped, the cursor wraps within the page instead of moving along the chain.</li>
-<li>While a chain plays, the playing page repeats for as long as you hold. Let go and the chain carries on from there.</li>
-<li>Hold it as you start HOLD to begin from the page on screen instead of the chain's first entry.</li>
+<li>While a chain plays, the playing page repeats until you push <span class="enc enc-o">orange</span> again. Then the chain carries on from there.</li>
+<li>Turn it on before you start HOLD to begin from the page on screen instead of the chain's first entry.</li>
 </ol>
 </div>
 </section>
@@ -152,7 +154,6 @@
 <p>With one page, Pattern+ should behave exactly like stock Pattern. These are the known exceptions:</p>
 <ol>
 <li><img class="okey" src="keys/lift.png" alt="lift" title="lift">, <img class="okey" src="keys/drop.png" alt="drop" title="drop"> and <img class="okey" src="keys/scissors.png" alt="scissors" title="scissors"> <a href="#clipboard">cut, copy and paste patterns</a>.</li>
-<li><img class="okey" src="keys/help.png" alt="help" title="help"> is the <a href="#one-page">stay-on-one-page</a> key, so stock's help text doesn't show on the Pattern+ screen. <span class="okey okey-text">Shift</span> + <img class="okey" src="keys/help.png" alt="help" title="help"> still works.</li>
 <li><span class="okey okey-text">Shift</span> + a note key on a step that already has that note erases it.</li>
 <li>A step holds no more notes than can sound at once: 6 in Synth, 12 in Drum. The OP-1 has 6 synth voices and 12 drum voices, so on stock any further note takes over one already playing. On a full step, <span class="okey okey-text">Shift</span> + a new note key adds nothing and shows a red dot where it would have gone for a second. Erase a note to make room.</li>
 <li>While playing, <img class="okey" src="keys/left.png" alt="left" title="left"> <img class="okey" src="keys/right.png" alt="right" title="right">, <span class="enc enc-b">blue</span> and <span class="okey okey-text">Shift</span> + <span class="enc enc-b">blue</span> do nothing until you start live edit. Stock moves a cursor that fights the playhead.</li>
@@ -179,7 +180,7 @@
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-w">white</span> push</td><td data-label="Does">Next view: grid, chain, saved</td></tr>
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-o">orange</span> push</td><td data-label="Does">Playing: follow the chain again and end live edit. Stopped: <a href="#undo">undo</a></td></tr>
 <tr><td data-label="Control"><span class="enc enc-b">blue</span> push</td><td data-label="Does">Stopped: <a href="#undo">redo</a></td></tr>
-<tr><td data-label="Control"><img class="okey" src="keys/help.png" alt="help" title="help"> held</td><td data-label="Does">Stay on this page</td></tr>
+<tr><td data-label="Control"><span class="enc enc-o">orange</span> push</td><td data-label="Does"><a href="#one-page">Stay on this page</a>, or follow the chain again</td></tr>
 <tr><td data-label="Control"><img class="okey" src="keys/lift.png" alt="lift" title="lift"></td><td data-label="Does">Copy</td></tr>
 <tr><td data-label="Control"><img class="okey" src="keys/scissors.png" alt="scissors" title="scissors"></td><td data-label="Does">Cut</td></tr>
 <tr><td data-label="Control"><img class="okey" src="keys/drop.png" alt="drop" title="drop"></td><td data-label="Does">Paste here</td></tr>

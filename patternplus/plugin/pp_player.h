@@ -71,7 +71,7 @@ void pp_move_cursor(int mode, int delta);   /* not on the playhead. In the chain
                                                next occurrence's page, wrapping; the single-page key keeps it on one page */
 void pp_live_move(int mode, int delta);     /* stock's Shift + arrow: on the playhead, frees the cursor from it (and the
                                                grid from the chain) first; then as pp_move_cursor */
-void pp_set_solo(int mode, int on);         /* the single-page key: held, the cursor and HOLD stay on one page */
+void pp_set_solo(int mode, int on);         /* one page (orange push): the cursor and HOLD stay on one page */
 void pp_erase_move(int mode, int delta);    /* not on the playhead: clears each column the cursor leaves */
 void pp_add_swing(int mode, int delta);
 void pp_rotate(int mode, int delta);        /* within the section, wrapping */
