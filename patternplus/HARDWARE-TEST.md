@@ -1,6 +1,6 @@
 # Pattern+ couch sheet and tests
 
-0.6.1 moves staying on one page from holding Help to pushing orange, and gives Help back to the core. 0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
+0.6.2 puts `NEW` at the top of the saved view and goes back to the grid after loading or saving. 0.6.1 moves staying on one page from holding Help to pushing orange, and gives Help back to the core. 0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
 
 ## Before you trust it with a good idea
 
@@ -69,10 +69,9 @@ In the saved view:
 
 | Control | Action |
 | --- | --- |
-| Blue turn, or left / right | Moves the arrow along slots 1 to 8 |
-| White push | Saves all pages and the chain to this slot, then asks for a name. Blue and green pick a letter, white push adds it, left deletes, orange push finishes. Pressing a mode key cancels |
-| Green push | Asks before loading this slot, which replaces your current work and stops playback |
-| Shift + green push | Asks before clearing your work: one empty page, no chain. Saved slots are untouched |
+| Blue turn, or left / right | Moves the arrow along `NEW` and slots 1 to 8. An unused slot shows `-` |
+| White push | Saves all pages and the chain to this slot, then asks for a name. Blue and green pick a letter, white push adds it, left deletes, orange push finishes, and the grid comes back. Pressing a mode key cancels |
+| Green push | Asks before loading this slot, which replaces your current work and stops playback, then shows the grid. On `NEW`, the same, with an empty pattern: one empty page, no chain. Saved slots are untouched |
 | Green push / orange push, while asked | Green confirms, orange cancels. The question stays until you answer, move the arrow or leave the view |
 | Orange turn | Does nothing. Anything playing keeps playing |
 
@@ -218,11 +217,11 @@ Not yet tried on the device. In Synth mode, select `patternplus`, with one page,
 
 **Collections**
 
-4. Press Shift + white push twice to reach `SAVED`. Slots read `EMPTY`.
-5. Press white on slot 1, enter a name, and push orange to finish. `SAVED` shows and the name appears in green.
-6. Press Shift + green push. `CLEAR ALL? GREEN YES ORANGE NO` appears and stays. Push orange: `CANCELLED`, and your work is untouched. Press Shift + green push again, then push green: `NEW`, and your work clears. Press Shift + white push once to see the empty grid.
+4. Press Shift + white push twice to reach `SAVED`. The top line reads `NEW`, and unused slots read `-`.
+5. Turn blue to slot 1, push white, enter a name, and push orange to finish. Expected: the grid comes back with `SAVED` under it. Go back to the saved view: the name is in green.
+6. Turn blue to `NEW` and push green. `REPLACE WORK? GREEN YES ORANGE NO` appears and stays. Push orange: `CANCELLED`, and your work is untouched. Push green twice: the empty grid comes back with `NEW` under it.
 7. Enter different notes. Back in `SAVED`, turn blue to slot 2 and save it under another name.
-8. Turn blue to slot 1, push green, and read the question: `REPLACE WORK? GREEN YES ORANGE NO`. Push green. Check the grid: slot 1's work is back. Do the same for slot 2.
+8. Turn blue to slot 1, push green, and read the question: `REPLACE WORK? GREEN YES ORANGE NO`. Push green. Expected: the grid comes back with `LOADED`, showing slot 1's work. Do the same for slot 2.
 9. Turn the OP-1 off and on. Both names are still there, and each loads correctly.
 10. Start a save, then press a mode key instead of finishing the name. Nothing changes.
 11. Load a slot while a pattern plays. It stops with no stuck notes.

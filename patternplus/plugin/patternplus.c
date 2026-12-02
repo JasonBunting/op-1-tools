@@ -195,6 +195,7 @@ static void pp_do_load(int mode, int slot)
     if (len <= 0 || pp_parse(mode, pp_file_buf + len + 1, n - len - 1)) { pp_say("NOT LOADED  FILE UNREADABLE"); return; }
     pp_let_go(mode);
     pp_loaded[mode] = (int8_t)slot;
+    pp_bank[mode & 1].view = PP_VIEW_GRID;               /* to the work just loaded */
     pp_say("LOADED");
     pp_changed();
 }
@@ -214,6 +215,7 @@ static void pp_save_done(const char *text, int ok)        /* main loop */
     if (wrote != total) { pp_say("SAVE FAILED"); pp_want_scan[mode & 1] = 1; return; }
     pp_set_name(mode, slot, text, n);
     pp_loaded[mode] = (int8_t)slot;
+    pp_bank[mode & 1].view = PP_VIEW_GRID;               /* back to work */
     pp_say("SAVED");
 }
 static op1_text_entry_t pp_entry = { "COLLECTION NAME", 0, 0, PP_NAME_MAX, 0, pp_save_done, 0 };
@@ -245,16 +247,17 @@ static void pp_event(int id, int32_t arg)
         if (pp_want_scan[m]) { pp_want_scan[m] = 0; pp_do_scan(m); }
     if (pp_want_load) { pp_want_load = 0; pp_do_load(pp_load_mode, pp_load_slot); }
 }
+/* The saved view's lines: NEW (an empty pattern, loaded like a slot), then slots 1 to PP_SLOTS. */
 static void pp_slot_move(int mode, int delta)
 {
     int at = pp_slot_at[mode] + delta;
-    pp_slot_at[mode] = (uint8_t)(at < 0 ? 0 : at >= PP_SLOTS ? PP_SLOTS - 1 : at);
+    pp_slot_at[mode] = (uint8_t)(at < 0 ? 0 : at > PP_SLOTS ? PP_SLOTS : at);
     pp_ask = PP_ASK_NONE;
     pp_msg_ms = 0;
 }
 static void pp_saved_press(int mode, int knob, int shift)
 {
-    int slot = pp_slot_at[mode];
+    int slot = pp_slot_at[mode] - 1;                      /* -1: NEW */
     if (pp_ask != PP_ASK_NONE) {                          /* a question is up: green push confirms, orange cancels */
         int ask = pp_ask;
         if (knob == PP_ORANGE) { pp_ask = PP_ASK_NONE; pp_say("CANCELLED"); }
@@ -265,18 +268,18 @@ static void pp_saved_press(int mode, int knob, int shift)
             pp_clear(mode);
             pp_let_go(mode);
             pp_loaded[mode] = -1;
+            pp_bank[mode].view = PP_VIEW_GRID;
             pp_say("NEW");
             pp_changed();
         } else { pp_load_mode = (uint8_t)mode; pp_load_slot = (uint8_t)slot; pp_want_load = 1; }
         return;
     }
-    if (shift) {
-        if (knob != PP_GREEN) return;
-        pp_ask_for(mode, PP_ASK_NEW, "CLEAR ALL? GREEN YES ORANGE NO");
-    } else if (knob == PP_GREEN) {
-        if (!pp_slot_name[mode][slot][0]) { pp_say("EMPTY"); return; }
-        pp_ask_for(mode, PP_ASK_LOAD, "REPLACE WORK? GREEN YES ORANGE NO");
+    if (shift) return;
+    if (knob == PP_GREEN) {
+        if (slot >= 0 && !pp_slot_name[mode][slot][0]) { pp_say("NOTHING SAVED HERE"); return; }
+        pp_ask_for(mode, slot < 0 ? PP_ASK_NEW : PP_ASK_LOAD, "REPLACE WORK? GREEN YES ORANGE NO");
     } else if (knob == PP_WHITE) {
+        if (slot < 0) { pp_say("PICK A SLOT TO SAVE"); return; }
         pp_ask = PP_ASK_NONE;
         pp_save_mode = (uint8_t)mode;
         pp_save_slot = (uint8_t)slot;
@@ -608,16 +611,15 @@ static void pp_draw_saved(void *r, int m)
 {
     char t[PP_NAME_MAX + 3];
     sq_text(r, OP1_Q10(24), OP1_Q10(10), OP1_Q10(1.5), "SAVED", 0x400, pp_c_grey);
-    for (int s = 0; s < PP_SLOTS; s++) {
-        int32_t y = OP1_Q10(28 + s * 12);
-        const char *name = pp_slot_name[m][s];
+    for (int row = 0; row <= PP_SLOTS; row++) {           /* NEW, then the slots */
+        int32_t y = OP1_Q10(24 + row * 11);
+        int s = row - 1, at = row == pp_slot_at[m];
+        const char *name = s < 0 ? "NEW" : pp_slot_name[m][s];
         char *e = t;
-        *e++ = (char)('1' + s);
-        *e++ = ' ';
-        sq_cat(e, name[0] ? name : "EMPTY");
-        int at = s == pp_slot_at[m];
+        if (s >= 0) { *e++ = (char)('1' + s); *e++ = ' '; }
+        sq_cat(e, name[0] ? name : "-");
         sq_text(r, OP1_Q10(24), y, OP1_Q10(1.3), t, 0x400,
-                s == pp_loaded[m] ? pp_c_dot : at ? pp_c_white : name[0] ? pp_c_grey : pp_c_minor);
+                s >= 0 && s == pp_loaded[m] ? pp_c_dot : at ? pp_c_white : name[0] ? pp_c_grey : pp_c_minor);
         if (at) pp_draw_arrow(r, OP1_Q10(8), OP1_Q10(19), y + OP1_Q10(5), OP1_Q10(4), pp_c_cursor);
     }
     if (!pp_draw_msg(r, PP_LOW_Y)) sq_text(r, OP1_Q10(24), OP1_Q10(PP_LOW_Y), OP1_Q10(1.1), "PUSH GREEN LOAD   PUSH WHITE SAVE", 0x300, pp_c_grey);
