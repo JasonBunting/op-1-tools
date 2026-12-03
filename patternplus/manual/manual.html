@@ -119,7 +119,7 @@
 <tr><td data-label="Key"><img class="okey" src="keys/drop.png" alt="drop" title="drop"></td><td data-label="Does">Pastes onto this page. A blank page takes it straight away; a page with notes asks first</td></tr>
 <tr><td data-label="Key"><span class="okey okey-text">Shift</span> + <img class="okey" src="keys/drop.png" alt="drop" title="drop"></td><td data-label="Does">Pastes onto a new last page and goes there. <span class="lcd red">FULL</span> when all 16 pages are in use</td></tr>
 </tbody></table></div>
-<figure class="screen small"><div class="shot" role="img" aria-label="Screenshot to come: the paste question"><b>img/ask-paste.png</b><span>PASTE OVER B? GREEN YES ORANGE NO on the message line.</span></div><figcaption><b>Fig. 5</b> Push <span class="enc enc-g">green</span> to paste, <span class="enc enc-o">orange</span> to cancel. The question stays until you answer.</figcaption></figure>
+<figure class="screen small"><div class="shot" role="img" aria-label="Screenshot to come: the paste question"><b>img/ask-paste.png</b><span>The question screen: PASTE OVER B? in large letters, ITS NOTES ARE REPLACED and UNDO BRINGS THEM BACK under it, and a green YES and an orange NO at the bottom.</span></div><figcaption><b>Fig. 5</b> A question fills the screen. Push <span class="enc enc-g">green</span> to paste, <span class="enc enc-o">orange</span> to cancel.</figcaption></figure>
 <p>The clipboard lasts until you load a save, start over, or turn the OP-1 off.</p>
 <div class="sub">
 <h3 id="undo">Undo and redo</h3>
@@ -140,21 +140,22 @@
 </div>
 <div class="sub">
 <h3 id="saved-view">Saved collections</h3>
-<p>The saved view holds 8 named slots per mode. Each saves every page and the chain. <span class="okey okey-text">Shift</span> + <span class="enc enc-w">white</span> push twice from the grid to get there.</p>
+<p>The saved view holds 8 numbered slots per mode. Each saves every page and the chain. A slot is known by its number: the name is only a label, and two slots can have the same name, so check the number before you load or save over one. <span class="okey okey-text">Shift</span> + <span class="enc enc-w">white</span> push twice from the grid to get there.</p>
 <figure class="screen side"><div class="shot" role="img" aria-label="Screenshot to come: the saved view"><b>img/saved.png</b><span>Saved view with two named slots, the last-loaded one in green, the arrow on slot 2, NEW at the top, unused slots shown as -.</span></div><figcaption><b>Fig. 6</b> The saved view.</figcaption><ol class="legend"><li><i class="dot dot-b">1</i><span>The arrow, moved with <span class="enc enc-b">blue</span></span></li><li><i class="dot dot-n">2</i><span>Green: the slot you last loaded or saved</span></li></ol></figure>
 <div class="table"><table><thead><tr><th scope="col">Control</th><th scope="col">Does</th></tr></thead><tbody>
 <tr><td data-label="Control"><span class="enc enc-b">blue</span> turn, or <img class="okey" src="keys/left.png" alt="left" title="left"> <img class="okey" src="keys/right.png" alt="right" title="right"></td><td data-label="Does">Moves the arrow along <span class="lcd">NEW</span> and slots 1 to 8. An unused slot shows <span class="lcd">-</span></td></tr>
-<tr><td data-label="Control"><span class="enc enc-w">white</span> push</td><td data-label="Does">Asks for a name, then saves to this slot and goes back to the grid</td></tr>
-<tr><td data-label="Control"><span class="enc enc-g">green</span> push</td><td data-label="Does">Loads this slot after asking <span class="lcd">REPLACE WORK?</span>, then goes back to the grid. Stops playback. On <span class="lcd">NEW</span>, loads an empty pattern the same way: one empty page, no chain. Slots are untouched</td></tr>
+<tr><td data-label="Control"><span class="enc enc-w">white</span> push</td><td data-label="Does">On a used slot, asks <span class="lcd">OVERWRITE SLOT 3?</span> first. Then asks for a name, saves to this slot and goes back to the grid</td></tr>
+<tr><td data-label="Control"><span class="enc enc-g">green</span> push</td><td data-label="Does">Loads this slot after asking <span class="lcd">LOAD SLOT 3?</span>, then goes back to the grid. Stops playback. On <span class="lcd">NEW</span>, asks <span class="lcd">START NEW?</span> and loads an empty pattern the same way: one empty page, no chain. Slots are untouched</td></tr>
+<tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-g">green</span> push</td><td data-label="Does">Restores this slot's backup after asking <span class="lcd">RESTORE SLOT 3?</span>. The backup is what the slot held before its last save. The two swap, so doing it again brings back the newer save. <span class="lcd">NO BACKUP</span> if the slot has never been saved over</td></tr>
 <tr><td data-label="Control"><span class="enc enc-o">orange</span> turn</td><td data-label="Does">HOLD, as in the grid</td></tr>
 </tbody></table></div>
-<p>Every question is answered the same way: <span class="enc enc-g">green</span> push for yes, <span class="enc enc-o">orange</span> push for no.</p>
+<p>Every question fills the screen until you answer it: <span class="enc enc-g">green</span> push for yes, <span class="enc enc-o">orange</span> push for no. Nothing else works meanwhile, and leaving Pattern+ with a mode key answers no.</p>
 <h4 id="naming">Name a save</h4>
 <figure class="screen small"><div class="shot" role="img" aria-label="Screenshot to come: naming a save"><b>img/saved-name.png</b><span>Entering a name: a few letters typed, the next letter being picked.</span></div><figcaption><b>Fig. 7</b> Naming a save.</figcaption></figure>
 <ol>
 <li>Turn <span class="enc enc-b">blue</span> and <span class="enc enc-g">green</span> to pick a letter.</li>
 <li>Push <span class="enc enc-w">white</span> to add it. <img class="okey" src="keys/left.png" alt="left" title="left"> deletes the last one.</li>
-<li>Push <span class="enc enc-o">orange</span> to finish. Saving onto a used slot replaces it only now.</li>
+<li>Push <span class="enc enc-o">orange</span> to finish. You already said yes to overwriting a used slot; it is replaced only now.</li>
 <li>Press a mode key instead to cancel. Nothing is saved.</li>
 </ol>
 </div>
@@ -178,7 +179,7 @@
 <ol>
 <li>16 pages per mode, A to P.</li>
 <li>32 chain entries, one chain per mode.</li>
-<li>8 saved slots per mode.</li>
+<li>8 saved slots per mode, each with one backup: the save before its last. Names can repeat; the slot number is what tells them apart.</li>
 <li>Undo history per mode: several hundred notes, or about 50 page-sized edits such as paste.</li>
 </ol>
 </section>

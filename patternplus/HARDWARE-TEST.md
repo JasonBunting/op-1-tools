@@ -1,6 +1,6 @@
 # Pattern+ couch sheet and tests
 
-0.6.5 gives each entered note its velocity, from the keyboard (with Hundekraft's keyvel) or a MIDI keyboard. 0.6.4 visits repeated chain pages once when walking the cursor, and starts HOLD from the underlined entry in the chain view. 0.6.3 adds Shift + scissors to delete a page. 0.6.2 puts `NEW` at the top of the saved view and goes back to the grid after loading or saving. 0.6.1 moves staying on one page from holding Help to pushing orange, and gives Help back to the core. 0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
+0.6.7 keeps a backup of each slot from before its last save; Shift + green push in the saved view restores it. 0.6.6 asks before saving over a used slot, and every question (load, start new, paste over, overwrite) now fills the screen. 0.6.5 gives each entered note its velocity, from the keyboard (with Hundekraft's keyvel) or a MIDI keyboard. 0.6.4 visits repeated chain pages once when walking the cursor, and starts HOLD from the underlined entry in the chain view. 0.6.3 adds Shift + scissors to delete a page. 0.6.2 puts `NEW` at the top of the saved view and goes back to the grid after loading or saving. 0.6.1 moves staying on one page from holding Help to pushing orange, and gives Help back to the core. 0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
 
 ## Before you trust it with a good idea
 
@@ -71,12 +71,13 @@ In the saved view:
 | Control | Action |
 | --- | --- |
 | Blue turn, or left / right | Moves the arrow along `NEW` and slots 1 to 8. An unused slot shows `-` |
-| White push | Saves all pages and the chain to this slot, then asks for a name. Blue and green pick a letter, white push adds it, left deletes, orange push finishes, and the grid comes back. Pressing a mode key cancels |
+| White push | On a used slot, asks `OVERWRITE SLOT 3?` first. Saves all pages and the chain to this slot, then asks for a name. Blue and green pick a letter, white push adds it, left deletes, orange push finishes, and the grid comes back. Pressing a mode key cancels |
+| Shift + green push | Restores this slot's backup (what it held before its last save) after asking `RESTORE SLOT 3?`. The two swap. `NO BACKUP` if it has none |
 | Green push | Asks before loading this slot, which replaces your current work and stops playback, then shows the grid. On `NEW`, the same, with an empty pattern: one empty page, no chain. Saved slots are untouched |
 | Green push / orange push, while asked | Green confirms, orange cancels. The question stays until you answer, move the arrow or leave the view |
 | Orange turn | Does nothing. Anything playing keeps playing |
 
-Saving onto a used slot replaces it after you finish the name. Synth and Drum each have their own 8 slots. Green text marks the slot you last loaded or saved.
+Saving onto a used slot asks first, and replaces it after you finish the name. Two slots can have the same name; the number tells them apart. Synth and Drum each have their own 8 slots. Green text marks the slot you last loaded or saved.
 
 If the automatic save can't be read at power on, `Pattern+ save unreadable, copy kept` appears, and Pattern+ starts with an empty page. The unreadable save is copied to `patternplus/unreadable-s.txt` (Synth) or `unreadable-d.txt` (Drum) before anything is saved over it. If that copy can't be written, `Pattern+ autosave off, save to slot` appears after your next few changes: your work isn't being saved automatically until the copy succeeds, so save it to a slot. You can't easily cause this on purpose, so there's no test step for it.
 
@@ -204,8 +205,8 @@ Not yet tried on the device. These cover fixes from a code review. Each step say
 
 **The paste question belongs to its page.** Still stopped, with the chain `A > B` from step 7.
 
-9. On A, press lift, then press drop. `PASTE OVER A? GREEN YES ORANGE NO` shows.
-10. Turn blue right until the cursor passes A's last step and the grid shows B. Expected: the question disappears. Push green. Expected: nothing is pasted and B's notes are unchanged. Older builds kept the question up and pasted over B.
+9. On A, press lift, then press drop. The question screen shows `PASTE OVER A?`.
+10. Turn blue right, press left and right, and press lift. Expected: nothing happens and the question stays. Push orange: the grid comes back on A with `CANCELLED`, A unchanged.
 
 **Undo goes back one edit at a time.** (0.6.0 changed this: older builds undid only cut and paste.)
 
@@ -263,12 +264,24 @@ Not yet tried on the device. In Synth mode, select `patternplus`, with one page,
 
 4. Press Shift + white push twice to reach `SAVED`. The top line reads `NEW`, and unused slots read `-`.
 5. Turn blue to slot 1, push white, enter a name, and push orange to finish. Expected: the grid comes back with `SAVED` under it. Go back to the saved view: the name is in green.
-6. Turn blue to `NEW` and push green. `REPLACE WORK? GREEN YES ORANGE NO` appears and stays. Push orange: `CANCELLED`, and your work is untouched. Push green twice: the empty grid comes back with `NEW` under it.
+6. Turn blue to `NEW` and push green. The screen changes to a question: `START NEW?` in large letters, a green `YES` and an orange `NO` at the bottom. Push orange: the saved view comes back with `CANCELLED`, and your work is untouched. Push green twice: the empty grid comes back with `NEW` under it.
 7. Enter different notes. Back in `SAVED`, turn blue to slot 2 and save it under another name.
-8. Turn blue to slot 1, push green, and read the question: `REPLACE WORK? GREEN YES ORANGE NO`. Push green. Expected: the grid comes back with `LOADED`, showing slot 1's work. Do the same for slot 2.
+8. Turn blue to slot 1, push green, and read the question: `LOAD SLOT 1?` with slot 1's name under it. Push green. Expected: the grid comes back with `LOADED`, showing slot 1's work. Do the same for slot 2.
 9. Turn the OP-1 off and on. Both names are still there, and each loads correctly.
 10. Start a save, then press a mode key instead of finishing the name. Nothing changes.
 11. Load a slot while a pattern plays. It stops with no stuck notes.
+12. Turn blue to slot 1 and push white. Expected: `OVERWRITE SLOT 1?` fills the screen, with slot 1's name under it. Push orange: `CANCELLED`, and no name entry opens. Push white, then green: name entry opens with slot 1's name. Finish with orange: `SAVED`.
+13. Push white on slot 1 again, and while the question shows, press the Synth key, then come back to `patternplus`. Expected: no question; slot 1 is unchanged.
+14. Push white on an unused slot. Expected: name entry opens straight away, with no question.
+15. Save slot 3 under the same name as slot 1. Expected: both slots show that name; loading each brings back its own work.
+
+**Backup (0.6.7)**
+
+16. Turn blue to an unused slot, save it as `FIRST` with a few notes, then press Shift + green push on it. Expected: `NO BACKUP`.
+17. Change the notes, push white on that slot, push green, and save it as `SECOND`. Then press Shift + green push on it. Expected: `RESTORE SLOT n?` fills the screen with `FIRST` under it. Push green: `RESTORED`, and the slot reads `FIRST`, no longer green.
+18. Push green to load it. Expected: the first notes.
+19. Press Shift + green push again and say yes. Expected: the slot reads `SECOND` again, and loading it brings the changed notes.
+20. Turn the OP-1 off and on, and do step 19 once more. Expected: it still swaps.
 
 ## Cut, copy and paste test
 
@@ -277,7 +290,7 @@ In Drum mode, select `patternplus`, with nothing playing. The message line is un
 1. Make pages A, B, C and D with Shift + green push. Give each a different beat, and give D a shorter section and a different swing.
 2. Build the chain `A > B > C > D > C > B > A` in the chain view, then come back to the grid.
 3. On D, press scissors. `CUT D` shows and D's grid is empty. Open the chain view: every D is red, and the chain is otherwise unchanged. Come back to the grid.
-4. Go to B with Shift + blue push and press drop. `PASTE OVER B? GREEN YES ORANGE NO` shows and stays. Push orange: `CANCELLED`, and B is unchanged.
+4. Go to B with Shift + blue push and press drop. The question screen shows `PASTE OVER B?` and stays. Push orange: `CANCELLED`, and B is unchanged.
 5. Press drop again and push green: `PASTED ON B`. B now has D's old beat, section and swing. C is unchanged.
 6. Go to D and press drop. It pastes straight away, with no question, because D was blank. The chain view's Ds are no longer red.
 7. Press Shift + orange push three times: `UNDONE` each time. D is blank again, then B's own beat is back, then D's beat is back.

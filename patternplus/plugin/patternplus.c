@@ -147,25 +147,28 @@ static sq_store_t pp_store = { .name = "patternplus", .ser = pp_store_ser, .pars
 static void pp_changed(void) { pp_kept_try[0] = pp_kept_try[1] = 1; sq_store_dirty(&pp_store); }
 static void pp_let_go(int mode) { pp_kept_len[mode & 1] = 0; }   /* the user replaced the work on purpose */
 
-enum { PP_ASK_NONE, PP_ASK_LOAD, PP_ASK_NEW, PP_ASK_PASTE };
+enum { PP_ASK_NONE, PP_ASK_LOAD, PP_ASK_NEW, PP_ASK_PASTE, PP_ASK_OVERWRITE, PP_ASK_RESTORE };
 static char pp_slot_name[2][PP_SLOTS][PP_NAME_MAX + 1];   /* upper case; empty: nothing in the slot */
-static char pp_file_buf[PP_NAME_MAX + 1 + PP_STORE_MAX];
+static char pp_bak_name[2][PP_SLOTS][PP_NAME_MAX + 1];    /* the slot's backup (what it held before its last save) */
+static char pp_file_buf[PP_NAME_MAX + 1 + PP_STORE_MAX], pp_bak_buf[PP_NAME_MAX + 1 + PP_STORE_MAX];
 static int8_t pp_loaded[2] = { -1, -1 };
 /* work for the main loop: each has its own flag, so asking for one never loses another */
-static volatile uint8_t pp_want_scan[2], pp_want_load, pp_load_mode, pp_load_slot;
+static volatile uint8_t pp_want_scan[2], pp_want_load, pp_load_mode, pp_load_slot, pp_want_restore;
 static volatile uint8_t pp_slot_at[2], pp_ask, pp_ask_mode, pp_ask_page, pp_save_mode, pp_save_slot;
 static const char *volatile pp_msg;
 static volatile int16_t pp_msg_ms;
 #define PP_MSG_MS 3000
 static void pp_say(const char *m) { pp_msg = m; pp_msg_ms = PP_MSG_MS; }
-/* A question waits for green (yes) or orange (no) and belongs to the mode that asked it, and to the page shown then. */
-static void pp_ask_for(int mode, int ask, const char *m)
+/* A question fills the screen (pp_draw_ask) and waits for green (yes) or orange (no); nothing else works meanwhile. It
+ * belongs to the mode that asked it, and to the page shown then; leaving the screen cancels it. */
+static void pp_ask_for(int mode, int ask)
 {
     pp_ask_mode = (uint8_t)(mode & 1);
     pp_ask_page = pp_bank[mode & 1].sel;
     pp_ask = (uint8_t)ask;
-    pp_say(m);
+    pp_msg_ms = 0;
 }
+static int pp_asking(int mode) { return pp_ask != PP_ASK_NONE && pp_ask_mode == (mode & 1); }
 /* The paste question names a page: once another page is shown (the cursor walked along the chain), it is withdrawn. */
 static void pp_ask_check(void)
 {
@@ -182,20 +185,38 @@ static const char *pp_page_msg(const char *before, int page, const char *after)
     return pp_msg_buf;
 }
 
-static void pp_slot_path(char *p, int mode, int slot)
+/* s3.txt is Synth's slot 3; s3.bak is its backup, written just before a save replaces it */
+static void pp_slot_path(char *p, int mode, int slot, int bak)
 {
     p = sq_cat(p, PP_DIR "/");
     *p++ = mode ? 'd' : 's';
     *p++ = (char)('1' + slot);
-    sq_cat(p, ".txt");
+    sq_cat(p, bak ? ".bak" : ".txt");
 }
-static void pp_set_name(int mode, int slot, const char *s, int n)
+static int pp_read(int mode, int slot, int bak, char *buf, int cap)   /* bytes read, or -1 */
 {
-    char *d = pp_slot_name[mode][slot];
+    char path[48];
+    pp_slot_path(path, mode, slot, bak);
+    int fd = op1_file_open(path, OP1_FILE_READ), n = -1;
+    if (fd >= 0) { n = op1_file_read(fd, buf, cap); op1_file_close(fd); }
+    return n;
+}
+static int pp_write(int mode, int slot, int bak, const char *buf, int n)   /* 1 if all written */
+{
+    char path[48];
+    op1_file_mkdir(PP_DIR);
+    pp_slot_path(path, mode, slot, bak);
+    int fd = op1_file_open(path, OP1_FILE_WRITE | OP1_FILE_CREATE | OP1_FILE_TRUNC), wrote = -1;
+    if (fd >= 0) { wrote = op1_file_write(fd, buf, n); op1_file_close(fd); }
+    return wrote == n;
+}
+static void pp_set_name_in(char *d, const char *s, int n)
+{
     int i = 0;
     for (; i < n && i < PP_NAME_MAX; i++) d[i] = s[i] >= 'a' && s[i] <= 'z' ? (char)(s[i] - 32) : s[i];
     d[i] = 0;
 }
+static void pp_set_name(int mode, int slot, const char *s, int n) { pp_set_name_in(pp_slot_name[mode][slot], s, n); }
 /* the slot's name line from its file's start; -1 if the file isn't a slot's */
 static int pp_name_len(const char *buf, int n)
 {
@@ -204,21 +225,16 @@ static int pp_name_len(const char *buf, int n)
 }
 static void pp_do_scan(int mode)
 {
-    char path[48];
-    for (int s = 0; s < PP_SLOTS; s++) {
-        pp_slot_path(path, mode, s);
-        int fd = op1_file_open(path, OP1_FILE_READ), n = -1;
-        if (fd >= 0) { n = op1_file_read(fd, pp_file_buf, PP_NAME_MAX + 1); op1_file_close(fd); }
-        int len = n > 0 ? pp_name_len(pp_file_buf, n) : -1;
-        pp_set_name(mode, s, pp_file_buf, len > 0 ? len : 0);
-    }
+    for (int s = 0; s < PP_SLOTS; s++)
+        for (int bak = 0; bak < 2; bak++) {
+            int n = pp_read(mode, s, bak, pp_file_buf, PP_NAME_MAX + 1);
+            int len = n > 0 ? pp_name_len(pp_file_buf, n) : -1;
+            pp_set_name_in(bak ? pp_bak_name[mode][s] : pp_slot_name[mode][s], pp_file_buf, len > 0 ? len : 0);
+        }
 }
 static void pp_do_load(int mode, int slot)
 {
-    char path[48];
-    pp_slot_path(path, mode, slot);
-    int fd = op1_file_open(path, OP1_FILE_READ), n = -1;
-    if (fd >= 0) { n = op1_file_read(fd, pp_file_buf, sizeof pp_file_buf); op1_file_close(fd); }
+    int n = pp_read(mode, slot, 0, pp_file_buf, sizeof pp_file_buf);
     int len = n > 0 ? pp_name_len(pp_file_buf, n) : -1;
     if (len <= 0 || pp_parse(mode, pp_file_buf + len + 1, n - len - 1)) { pp_say("NOT LOADED  FILE UNREADABLE"); return; }
     pp_let_go(mode);
@@ -231,20 +247,41 @@ static void pp_save_done(const char *text, int ok)        /* main loop */
 {
     if (!ok) return;
     int mode = pp_save_mode, slot = pp_save_slot, n = 0;
-    char path[48];
+    if (pp_slot_name[mode][slot][0]) {                    /* what the slot holds becomes its backup, or nothing is saved */
+        int old = pp_read(mode, slot, 0, pp_bak_buf, sizeof pp_bak_buf);
+        int len = old > 0 ? pp_name_len(pp_bak_buf, old) : -1;
+        if (len > 0) {
+            if (!pp_write(mode, slot, 1, pp_bak_buf, old)) { pp_say("NOT SAVED  BACKUP FAILED"); pp_want_scan[mode & 1] = 1; return; }
+            pp_set_name_in(pp_bak_name[mode][slot], pp_bak_buf, len);
+        }
+    }
     if (!text || !text[0]) text = "UNTITLED";
     while (text[n] && n < PP_NAME_MAX) { pp_file_buf[n] = text[n]; n++; }
     pp_file_buf[n] = '\n';
     int total = n + 1 + pp_serialize(mode, pp_file_buf + n + 1, PP_STORE_MAX);
-    op1_file_mkdir(PP_DIR);
-    pp_slot_path(path, mode, slot);
-    int fd = op1_file_open(path, OP1_FILE_WRITE | OP1_FILE_CREATE | OP1_FILE_TRUNC), wrote = -1;
-    if (fd >= 0) { wrote = op1_file_write(fd, pp_file_buf, total); op1_file_close(fd); }
-    if (wrote != total) { pp_say("SAVE FAILED"); pp_want_scan[mode & 1] = 1; return; }
+    if (!pp_write(mode, slot, 0, pp_file_buf, total)) { pp_say("SAVE FAILED"); pp_want_scan[mode & 1] = 1; return; }
     pp_set_name(mode, slot, text, n);
     pp_loaded[mode] = (int8_t)slot;
     pp_bank[mode & 1].view = PP_VIEW_GRID;               /* back to work */
     pp_say("SAVED");
+}
+/* The slot and its backup swap, so restoring again brings back what was there. */
+static void pp_do_restore(int mode, int slot)            /* main loop */
+{
+    int now = pp_read(mode, slot, 0, pp_bak_buf, sizeof pp_bak_buf);
+    int was = pp_read(mode, slot, 1, pp_file_buf, sizeof pp_file_buf);
+    int now_len = now > 0 ? pp_name_len(pp_bak_buf, now) : -1, was_len = was > 0 ? pp_name_len(pp_file_buf, was) : -1;
+    if (was_len <= 0) { pp_say("BACKUP UNREADABLE"); pp_want_scan[mode & 1] = 1; return; }
+    if (now_len > 0 && !pp_write(mode, slot, 1, pp_bak_buf, now)) { pp_say("NOT RESTORED"); pp_want_scan[mode & 1] = 1; return; }
+    if (!pp_write(mode, slot, 0, pp_file_buf, was)) {    /* the slot's own save is safe in the backup */
+        pp_say("RESTORE FAILED  SEE BACKUP");
+        pp_want_scan[mode & 1] = 1;
+        return;
+    }
+    pp_set_name(mode, slot, pp_file_buf, was_len);
+    pp_set_name_in(pp_bak_name[mode][slot], pp_bak_buf, now_len > 0 ? now_len : 0);
+    if (pp_loaded[mode] == slot) pp_loaded[mode] = -1;  /* the work no longer matches it */
+    pp_say("RESTORED");
 }
 static op1_text_entry_t pp_entry = { "COLLECTION NAME", 0, 0, PP_NAME_MAX, 0, pp_save_done, 0 };
 static void pp_keep_unreadable(void)                      /* main loop */
@@ -266,22 +303,31 @@ static void pp_keep_unreadable(void)                      /* main loop */
         pp_changed();
     }
 }
+static int pp_is_shown(void);
 static void pp_event(int id, int32_t arg)
 {
     (void)arg;
     if (id != OP1_EV_SERVICE) return;
     pp_keep_unreadable();
-    for (int m = 0; m < 2; m++)                           /* flags clear first: a request made meanwhile is kept */
+    if (pp_ask != PP_ASK_NONE && !pp_is_shown()) pp_ask = PP_ASK_NONE;   /* left with a mode key: no */
+    for (int m = 0; m < 2; m++)                          /* flags clear first: a request made meanwhile is kept */
         if (pp_want_scan[m]) { pp_want_scan[m] = 0; pp_do_scan(m); }
     if (pp_want_load) { pp_want_load = 0; pp_do_load(pp_load_mode, pp_load_slot); }
+    if (pp_want_restore) { pp_want_restore = 0; pp_do_restore(pp_load_mode, pp_load_slot); }
 }
 /* The saved view's lines: NEW (an empty pattern, loaded like a slot), then slots 1 to PP_SLOTS. */
 static void pp_slot_move(int mode, int delta)
 {
     int at = pp_slot_at[mode] + delta;
     pp_slot_at[mode] = (uint8_t)(at < 0 ? 0 : at > PP_SLOTS ? PP_SLOTS : at);
-    pp_ask = PP_ASK_NONE;
     pp_msg_ms = 0;
+}
+static void pp_name_entry(int mode, int slot)
+{
+    pp_save_mode = (uint8_t)mode;
+    pp_save_slot = (uint8_t)slot;
+    pp_entry.initial = pp_slot_name[mode][slot][0] ? pp_slot_name[mode][slot] : 0;
+    if (op1_text_entry(&pp_entry)) pp_say("SAVE FAILED");
 }
 static void pp_saved_press(int mode, int knob, int shift)
 {
@@ -292,7 +338,9 @@ static void pp_saved_press(int mode, int knob, int shift)
         if (knob != PP_GREEN) return;
         pp_ask = PP_ASK_NONE;
         pp_msg_ms = 0;
-        if (ask == PP_ASK_NEW) {
+        if (ask == PP_ASK_OVERWRITE) pp_name_entry(mode, slot);
+        else if (ask == PP_ASK_RESTORE) { pp_load_mode = (uint8_t)mode; pp_load_slot = (uint8_t)slot; pp_want_restore = 1; }
+        else if (ask == PP_ASK_NEW) {
             pp_clear(mode);
             pp_let_go(mode);
             pp_loaded[mode] = -1;
@@ -302,17 +350,19 @@ static void pp_saved_press(int mode, int knob, int shift)
         } else { pp_load_mode = (uint8_t)mode; pp_load_slot = (uint8_t)slot; pp_want_load = 1; }
         return;
     }
-    if (shift) return;
+    if (shift) {                                          /* Shift + green: the slot's backup */
+        if (knob != PP_GREEN || slot < 0) return;
+        if (!pp_bak_name[mode][slot][0]) { pp_say("NO BACKUP"); return; }
+        pp_ask_for(mode, PP_ASK_RESTORE);
+        return;
+    }
     if (knob == PP_GREEN) {
         if (slot >= 0 && !pp_slot_name[mode][slot][0]) { pp_say("NOTHING SAVED HERE"); return; }
-        pp_ask_for(mode, slot < 0 ? PP_ASK_NEW : PP_ASK_LOAD, "REPLACE WORK? GREEN YES ORANGE NO");
+        pp_ask_for(mode, slot < 0 ? PP_ASK_NEW : PP_ASK_LOAD);
     } else if (knob == PP_WHITE) {
         if (slot < 0) { pp_say("PICK A SLOT TO SAVE"); return; }
-        pp_ask = PP_ASK_NONE;
-        pp_save_mode = (uint8_t)mode;
-        pp_save_slot = (uint8_t)slot;
-        pp_entry.initial = pp_slot_name[mode][slot][0] ? pp_slot_name[mode][slot] : 0;
-        if (op1_text_entry(&pp_entry)) pp_say("SAVE FAILED");
+        if (pp_slot_name[mode][slot][0]) pp_ask_for(mode, PP_ASK_OVERWRITE);   /* a used slot asks first */
+        else pp_name_entry(mode, slot);
     }
 }
 
@@ -348,6 +398,7 @@ static int pp_input(const op1_input *in)
     if (in->pressed) {
         if (!pp_is_shown()) return 0;
         pp_arrow_taken[i] = 1;
+        if (pp_asking(PP_MODE())) return 1;               /* the question screen takes only its answer */
         if (pp_bank[PP_MODE()].view == PP_VIEW_SAVED) pp_slot_move(PP_MODE(), i ? 1 : -1);
         else if (pp_bank[PP_MODE()].view) pp_chain_move(PP_MODE(), i ? 1 : -1);
         else if (PP_SHIFT()) pp_live_move(PP_MODE(), i ? 1 : -1);   /* as stock: frees the cursor from the playhead */
@@ -376,8 +427,7 @@ static int pp_key_ev(int mode, int code, int pressed, int shift)
     if (code < PP_KEY_LIFT || code > PP_KEY_SCISSORS) return 0;
     mode &= 1;
     const pp_bank_t *b = &pp_bank[mode];
-    if (!pressed || b->view != PP_VIEW_GRID) return 1;
-    pp_ask = PP_ASK_NONE;                                 /* a new operation replaces any question */
+    if (!pressed || b->view != PP_VIEW_GRID || pp_asking(mode)) return 1;
     if (pp_running(mode)) { pp_say("STOP FIRST"); return 1; }
     if (code == PP_KEY_LIFT) {
         pp_page_copy(mode);
@@ -400,7 +450,7 @@ static int pp_key_ev(int mode, int code, int pressed, int shift)
     } else if (pp_page_blank(mode, b->sel)) {
         pp_pasted(mode);
     } else {
-        pp_ask_for(mode, PP_ASK_PASTE, pp_page_msg("PASTE OVER ", b->sel, "? GREEN YES ORANGE NO"));
+        pp_ask_for(mode, PP_ASK_PASTE);
     }
     return 1;
 }
@@ -418,9 +468,9 @@ static void pp_press_ev(int mode, int knob, int shift)
     int chain_view = pp_bank[mode & 1].view, save = 0;    /* save: something that is saved changed */
     if (pp_ask && pp_ask_mode != (mode & 1)) { pp_ask = PP_ASK_NONE; pp_msg_ms = 0; }   /* asked in the other mode */
     pp_ask_check();
+    if (pp_asking(mode) && knob != PP_GREEN && knob != PP_ORANGE) return;   /* only the answer */
     if (shift && knob == PP_WHITE) {
         pp_view_toggle(mode);
-        pp_ask = PP_ASK_NONE;
         pp_msg_ms = 0;
         if (pp_bank[mode & 1].view == PP_VIEW_SAVED) pp_want_scan[mode & 1] = 1;
         return;
@@ -458,6 +508,7 @@ static void pp_press_ev(int mode, int knob, int shift)
 }
 static void pp_turn_ev(int mode, int knob, int delta, int shift)
 {
+    if (pp_asking(mode)) return;
     int32_t *acc = &pp_acc[mode & 1][knob & 3];
     if ((*acc > 0 && delta < 0) || (*acc < 0 && delta > 0)) *acc = 0;
     *acc += delta;
@@ -631,15 +682,54 @@ static void pp_draw_chain(void *r, const pp_bank_t *b, int running)
     else if (pp_draw_msg(r, PP_LOW_Y)) return;
     else if (!len) sq_text(r, OP1_Q10(24), OP1_Q10(PP_LOW_Y), OP1_Q10(1.3), "NO CHAIN  PAGE LOOPS", 0x400, pp_c_grey);
 }
-/* The message line under the grid or the slots: a question stays until answered; anything else fades. 1 if drawn */
+/* The message line under the grid or the slots, fading. 1 if drawn */
 static int pp_draw_msg(void *r, int y)
 {
     const char *m = pp_msg;
-    if (!m) return 0;
-    if (pp_ask != PP_ASK_NONE) sq_text(r, OP1_Q10(24), OP1_Q10(y), OP1_Q10(1.1), m, 0x300, pp_c_white);
-    else if (pp_msg_ms > 0) sq_text(r, OP1_Q10(24), OP1_Q10(y), OP1_Q10(1.3), m, 0x400, pp_c_white);
-    else return 0;
+    if (!m || pp_msg_ms <= 0) return 0;
+    sq_text(r, OP1_Q10(24), OP1_Q10(y), OP1_Q10(1.3), m, 0x400, pp_c_white);
     return 1;
+}
+/* A question has the whole screen: what is asked, what it does, and the two answers in their encoders' colours. */
+static const uint8_t pp_c_orange[4] = { 255, 120, 30, 255 };
+static void pp_draw_ask(void *r, int m)
+{
+    char title[24], *e;
+    const char *what = "", *lost = "UNSAVED WORK IS LOST";
+    int slot = pp_slot_at[m] - 1;
+    switch (pp_ask) {
+    case PP_ASK_OVERWRITE:
+    case PP_ASK_LOAD:
+        e = sq_cat(title, pp_ask == PP_ASK_LOAD ? "LOAD SLOT " : "OVERWRITE SLOT ");
+        *e++ = (char)('1' + slot);
+        sq_cat(e, "?");
+        what = pp_slot_name[m][slot];                     /* the name only labels it: two slots can share one */
+        if (pp_ask == PP_ASK_OVERWRITE) lost = "WHAT IS SAVED THERE IS LOST";
+        break;
+    case PP_ASK_RESTORE:
+        e = sq_cat(title, "RESTORE SLOT ");
+        *e++ = (char)('1' + slot);
+        sq_cat(e, "?");
+        what = pp_bak_name[m][slot];
+        lost = "SWAPS WITH THE SAVE THERE";
+        break;
+    case PP_ASK_PASTE:
+        sq_cat(title, pp_page_msg("PASTE OVER ", pp_ask_page, "?"));
+        what = "ITS NOTES ARE REPLACED";
+        lost = "UNDO BRINGS THEM BACK";
+        break;
+    default:                                              /* PP_ASK_NEW */
+        sq_cat(title, "START NEW?");
+        what = "AN EMPTY PATTERN";
+        break;
+    }
+    sq_text(r, OP1_Q10(24), OP1_Q10(22), OP1_Q10(2), title, 0x500, pp_c_white);
+    sq_text(r, OP1_Q10(24), OP1_Q10(60), OP1_Q10(1.3), what, 0x400, pp_c_white);
+    sq_text(r, OP1_Q10(24), OP1_Q10(78), OP1_Q10(1.3), lost, 0x400, pp_c_grey);
+    sq_dot(r, OP1_Q10(32), OP1_Q10(PP_LOW_Y - 8), OP1_Q10(6), pp_c_dot);
+    sq_text(r, OP1_Q10(44), OP1_Q10(PP_LOW_Y - 14), OP1_Q10(1.5), "YES", 0x400, pp_c_white);
+    sq_dot(r, OP1_Q10(152), OP1_Q10(PP_LOW_Y - 8), OP1_Q10(6), pp_c_orange);
+    sq_text(r, OP1_Q10(164), OP1_Q10(PP_LOW_Y - 14), OP1_Q10(1.5), "NO", 0x400, pp_c_white);
 }
 static void pp_draw_saved(void *r, int m)
 {
@@ -676,7 +766,8 @@ static void pp_scr_update(void *scr, int dt)
     pp_flash_down(&pp_full_flash, dt);
     pp_flash_down(&pp_refused_flash, dt);
     pp_ask_check();
-    if (pp_msg_ms > 0 && pp_ask == PP_ASK_NONE) pp_msg_ms = (int16_t)(pp_msg_ms > dt ? pp_msg_ms - dt : 0);  /* a question waits for its answer */
+    if (pp_msg_ms > 0) pp_msg_ms = (int16_t)(pp_msg_ms > dt ? pp_msg_ms - dt : 0);
+    if (pp_asking(m)) { pp_draw_ask(r, m); return; }
     if (b->view == PP_VIEW_SAVED) { pp_draw_saved(r, m); return; }
     if (b->view) { pp_draw_chain(r, b, running); return; }
 
