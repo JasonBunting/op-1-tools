@@ -1,0 +1,16 @@
+{
+  "name": "blendprobe",
+  "kind": "synth",
+  "order": 0,
+  "symbol": "ENGINE_blendprobe",
+  "author": "Jason Bunting",
+  "version": "0.1.1",
+  "sources": ["blendprobe.c"],
+  "defaults": [0, 0, 0, 0],
+  "screen": {"svg": "blendprobe.svg", "symbol": "SCREEN_blendprobe"},
+  "engine_input": true,
+  "service": true,
+  "bigbuf": "bp_buf",
+  "loadable": true,
+  "claims": []
+}

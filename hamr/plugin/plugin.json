@@ -1,0 +1,16 @@
+{
+  "name": "hamr",
+  "kind": "synth",
+  "order": 0,
+  "symbol": "ENGINE_hamr",
+  "author": "Jason Bunting",
+  "version": "0.1.0",
+  "sources": ["hamr.c"],
+  "defaults": [16384, 0, 16384, 0],
+  "screen": {"svg": "hamr.svg", "symbol": "SCREEN_hamr"},
+  "engine_input": true,
+  "service": true,
+  "bigbuf": "hm_buf",
+  "loadable": true,
+  "claims": []
+}
