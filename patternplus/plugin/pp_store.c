@@ -1,11 +1,13 @@
 /* See pp_player.h: one mode's pages and chain as checked, versioned text. Never raw structs: a build with a different
  * layout must still read old saves or refuse them. Text is hex only, so it is safe inside the SQL the saver builds.
  * Layout, every number two hex digits except as noted:
- *   "PP2" count sel pitch_key chain_len chain[chain_len]
+ *   "PP3" count sel pitch_key chain_len chain[chain_len]
  *   then for each page: start len swing dir notes[16] (six digits each), then a velocity for each of its notes, by
  *   column, then key, lowest first (00: none given)
+ *   then the rhythm: pattern rotation mode
  *   then the sum of all the characters before it, four digits.
- * "PP1" (0.6.4 and older) is the same without the velocities, and still loads.
+ * "PP2" (0.6.5 to 0.6.7) is the same without the rhythm, and "PP1" (0.6.4 and older) also without the velocities; both
+ * still load, with no rhythm.
  * A column holds at most PP_VOICES_DRUM notes (Pattern+ never enters more), which bounds the text at PP_STORE_MAX.
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
 #pragma GCC optimize("no-tree-loop-distribute-patterns")      /* the firmware has no memcpy / memset */
@@ -14,6 +16,7 @@
 #define PP_HEADER 11
 #define PP_PAGE_CHARS (8 + PP_COLS * 6)
 #define PP_CHECK_CHARS 4
+#define PP_TRIG_CHARS  6
 
 static char *put_hex(char *p, uint32_t v, int digits)
 {
@@ -54,9 +57,9 @@ int pp_serialize(int mode, char *out, int cap)
     int count = b->count, chain_len = b->chain_len, notes = 0;
     for (int i = 0; i < count; i++)
         for (int c = 0; c < PP_COLS; c++) notes += bits(b->pages[i].notes[c]);
-    if (cap < PP_HEADER + chain_len * 2 + count * PP_PAGE_CHARS + notes * 2 + PP_CHECK_CHARS) return 0;
+    if (cap < PP_HEADER + chain_len * 2 + count * PP_PAGE_CHARS + notes * 2 + PP_TRIG_CHARS + PP_CHECK_CHARS) return 0;
     char *p = out;
-    *p++ = 'P'; *p++ = 'P'; *p++ = '2';
+    *p++ = 'P'; *p++ = 'P'; *p++ = '3';
     p = put_hex(p, (uint32_t)count, 2);
     p = put_hex(p, b->sel, 2);
     p = put_hex(p, b->pitch_key, 2);
@@ -74,15 +77,18 @@ int pp_serialize(int mode, char *out, int cap)
             for (int k = 0; n; k++, n >>= 1) if (n & 1) p = put_hex(p, g->vel[c][k], 2);
         }
     }
+    p = put_hex(p, b->trig, 2);
+    p = put_hex(p, b->trig_rot, 2);
+    p = put_hex(p, b->trig_mode, 2);
     p = put_hex(p, sum_chars(out, (int)(p - out)), PP_CHECK_CHARS);
     return (int)(p - out);
 }
 
-/* the save's version, 1 or 2, once everything in it is checked; 0 if it isn't a good save. Nothing changes here, so
+/* the save's version, 1 to 3, once everything in it is checked; 0 if it isn't a good save. Nothing changes here, so
  * a rejected save leaves the current work alone. */
 static int valid(const char *s, int len)
 {
-    if (len < PP_HEADER + PP_CHECK_CHARS || s[0] != 'P' || s[1] != 'P' || (s[2] != '1' && s[2] != '2')) return 0;
+    if (len < PP_HEADER + PP_CHECK_CHARS || s[0] != 'P' || s[1] != 'P' || s[2] < '1' || s[2] > '3') return 0;
     int version = s[2] - '0';
     int count = get_hex(s + 3, 2), sel = get_hex(s + 5, 2), pitch = get_hex(s + 7, 2), chain_len = get_hex(s + 9, 2);
     if (count < 1 || count > PP_PAGES || sel < 0 || sel >= count || pitch < 0 || pitch >= PP_KEYS) return 0;
@@ -112,6 +118,12 @@ static int valid(const char *s, int len)
             if (vel < 0 || vel > 127) return 0;
         }
     }
+    if (version >= 3) {
+        if (end - p != PP_TRIG_CHARS) return 0;
+        int t = get_hex(p, 2), rot = get_hex(p + 2, 2), m = get_hex(p + 4, 2);
+        if (t < 0 || t >= PP_TRIGS || rot < 0 || rot >= pp_trig_len(t) || m < 0 || m >= PP_TRIG_MODES) return 0;
+        p += PP_TRIG_CHARS;
+    }
     return p == end ? version : 0;
 }
 
@@ -137,6 +149,11 @@ int pp_parse(int mode, const char *s, int len)
             uint32_t n = g->notes[c];
             for (int k = 0; n; k++, n >>= 1) if (n & 1) { g->vel[c][k] = (uint8_t)get_hex(p, 2); p += 2; }
         }
+    }
+    if (version >= 3) {                                     /* older: pp_clear left no rhythm */
+        b->trig = (uint8_t)get_hex(p, 2);
+        b->trig_rot = (uint8_t)get_hex(p + 2, 2);
+        b->trig_mode = (uint8_t)get_hex(p + 4, 2);
     }
     b->count = (uint8_t)count;
     b->sel = (uint8_t)get_hex(s + 5, 2);

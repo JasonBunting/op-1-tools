@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pattern+ Manual</title>
-<meta name="description" content="How Pattern+ differs from the OP-1's stock Pattern sequencer: pages, chains, cut, copy and paste, and saving.">
+<meta name="description" content="How Pattern+ differs from the OP-1's stock Pattern sequencer: pages, chains, rhythms, cut, copy and paste, and saving.">
 <link rel="stylesheet" href="manual.css">
 </head>
 <body>
-<header><a href="manual.html" class="wordmark">Pattern+ <span>a sequencer for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · HUNDEKRAFT 3.3.2 · PATTERN+ 0.5.4</span></header>
+<header><a href="manual.html" class="wordmark">Pattern+ <span>a sequencer for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · HUNDEKRAFT 3.3.2 · PATTERN+ 0.7.0</span></header>
 <main>
-<section class="intro"><div class="eyebrow">PATTERN+ / MANUAL</div><h1>Pattern, with pages.</h1><p>Pattern+ plays like the OP-1's own Pattern sequencer and adds pages, chains, cut, copy and paste, and saving. This manual covers only what is different.</p><div class="manual-actions"><a href="#pages">Pages ↓</a><a href="#chains">Chains ↓</a><a href="#differences">Where it differs ↓</a></div></section>
+<section class="intro"><div class="eyebrow">PATTERN+ / MANUAL</div><h1>Pattern, with pages.</h1><p>Pattern+ plays like the OP-1's own Pattern sequencer and adds pages, chains, rhythms, cut, copy and paste, and saving. This manual covers only what is different.</p><div class="manual-actions"><a href="#pages">Pages ↓</a><a href="#chains">Chains ↓</a><a href="#rhythm">Rhythm ↓</a><a href="#differences">Where it differs ↓</a></div></section>
 <div class="manual-grid">
 <details class="toc" open><summary>Contents</summary><ol>
 <li><a href="#about">About this manual</a><ol><li><a href="#notation">How to read the controls</a></li></ol></li>
 <li><a href="#start">Get started</a></li>
 <li><a href="#pages">Pages</a><ol><li><a href="#velocity">Velocity</a></li></ol></li>
 <li><a href="#chains">Chains</a><ol><li><a href="#chain-view">Build a chain</a></li><li><a href="#chain-play">Play a chain</a></li><li><a href="#one-page">Stay on one page</a></li></ol></li>
+<li><a href="#rhythm">Rhythm</a><ol><li><a href="#rhythm-write">Write it into the page</a></li></ol></li>
 <li><a href="#clipboard">Cut, copy and paste</a><ol><li><a href="#undo">Undo and redo</a></li></ol></li>
 <li><a href="#saving">Saving</a><ol><li><a href="#autosave">Automatic</a></li><li><a href="#saved-view">Saved collections</a></li></ol></li>
 <li><a href="#differences">Where it differs from stock</a></li>
@@ -110,6 +111,37 @@
 </div>
 </section>
 
+<section class="chapter" id="rhythm"><h2>Rhythm</h2>
+<p>A rhythm is a pattern of dots and rests laid over whatever plays, to hear your notes with steps dropped or pushed back. It borrows the trigger patterns from stock Endless: 48 of them, from 3 to 34 steps. Your notes don't change unless you <a href="#rhythm-write">write the rhythm in</a>.</p>
+<p>Push <span class="enc enc-w">white</span> on the grid to open the rhythm view, and again to go back.</p>
+<figure class="screen side"><div class="shot" role="img" aria-label="Screenshot to come: the rhythm view"><b>img/rhythm.png</b><span>The rhythm view: RHYTHM at the top left, HOLD at the top right, rows of white dots and small dim rests with the step playing in green, and NO 10, 7 STEPS, TURN 0 and MUTE down the right.</span></div><figcaption><b>Fig. 8</b> The rhythm view.</figcaption><ol class="legend"><li><i class="dot dot-n">1</i><span>Green: the step playing</span></li><li><i class="dot dot-b">2</i><span>Small and dim: a rest</span></li></ol></figure>
+<div class="table"><table><thead><tr><th scope="col">Control</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Control"><span class="enc enc-w">white</span> turn</td><td data-label="Does">Picks the pattern. All the way down is <span class="lcd">OFF</span>: the single dot, which plays as written</td></tr>
+<tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-w">white</span> turn</td><td data-label="Does">Rotates it: every dot moves a step later, or earlier. <span class="lcd">TURN 2</span></td></tr>
+<tr><td data-label="Control"><span class="enc enc-g">green</span> turn</td><td data-label="Does"><span class="lcd">MUTE</span> or <span class="lcd">DELAY</span> (below)</td></tr>
+<tr><td data-label="Control"><span class="enc enc-o">orange</span> turn</td><td data-label="Does">HOLD, as in the grid</td></tr>
+<tr><td data-label="Control"><span class="enc enc-w">white</span> push</td><td data-label="Does">Back to the grid</td></tr>
+<tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-g">green</span> push</td><td data-label="Does"><a href="#rhythm-write">Writes the rhythm into the page</a></td></tr>
+</tbody></table></div>
+<p>A rest is a step of silence. What happens to the note that would have played there depends on the mode:</p>
+<ol>
+<li><span class="lcd">MUTE</span>: the note is skipped and the grid moves on, so the page keeps its length and some notes don't play. C E G B with <code>o.</code> plays C, rest, G, rest.</li>
+<li><span class="lcd">DELAY</span>: the note waits for the next dot, so the page gets longer. C E G B with <code>o.</code> plays C, rest, E, rest, G, rest, B, rest. This is what stock Endless does.</li>
+</ol>
+<p>The rhythm covers what HOLD plays: the page, or the whole chain. It loops on its own, whatever the page's length: a 7-step rhythm over a 16-step page lines up again only after 112 steps, so you hear the same notes in shifting places. It starts from its first dot whenever playback starts. Changes take effect from the next step, so you can turn through patterns while it plays.</p>
+<p>The grid shows <span class="lcd">MUTE</span> or <span class="lcd">DELAY</span> under the page letter while a rhythm is on. Each mode, Synth and Drum, has its own rhythm, and it is saved with your work and with collections.</p>
+<div class="sub">
+<h3 id="rhythm-write">Write it into the page</h3>
+<p>When you like what a rhythm does, make it part of the page: <span class="okey okey-text">Shift</span> + <span class="enc enc-g">green</span> push asks <span class="lcd">WRITE INTO B?</span> about the page on screen. Yes clears the steps the rhythm mutes, as the page plays once from the rhythm's first dot in its own direction, and turns the rhythm off. <a href="#undo">Undo</a> brings the notes back; turn the rhythm on again yourself.</p>
+<ol>
+<li>Stopped only: <span class="lcd">STOP FIRST</span>.</li>
+<li><span class="lcd">MUTE</span> only. <span class="lcd">DELAY</span> mutes nothing, so there's nothing to clear.</li>
+<li>Only the page on screen, and only its section. In a chain the rhythm runs across pages, so another page's mutes fall wherever the rhythm happens to be; write in the page you are looking at, as if it played alone.</li>
+<li>With a there-and-back direction a step is cleared only if every visit to it falls on a rest.</li>
+</ol>
+</div>
+</section>
+
 <section class="chapter" id="clipboard"><h2>Cut, copy and paste</h2>
 <p>The tape-edit keys move a page's pattern (its notes, section, swing and direction) between pages. Cut, copy and paste never move a page, so the chain is never touched; only deleting a page does. They work in the grid view while stopped. While playing, <span class="lcd">STOP FIRST</span> shows. In the chain and saved views they do nothing.</p>
 <div class="table"><table><thead><tr><th scope="col">Key</th><th scope="col">Does</th></tr></thead><tbody>
@@ -123,7 +155,7 @@
 <p>The clipboard lasts until you load a save, start over, or turn the OP-1 off.</p>
 <div class="sub">
 <h3 id="undo">Undo and redo</h3>
-<p>Every edit can be taken back: notes, erasing, swing, the section, direction, rotation, cut and paste, new pages and the chain. Undo and redo work while stopped, in the grid or chain view, and go to the page the edit was on.</p>
+<p>Every edit can be taken back: notes, erasing, swing, the section, direction, rotation, cut and paste, new pages and the chain. Undo and redo work while stopped, in the grid, chain or rhythm view, and go to the page the edit was on.</p>
 <div class="table"><table><thead><tr><th scope="col">Control</th><th scope="col">Does</th></tr></thead><tbody>
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-o">orange</span> push</td><td data-label="Does">Undo. <span class="lcd">UNDONE</span>, or <span class="lcd">NOTHING TO UNDO</span></td></tr>
 <tr><td data-label="Control"><span class="enc enc-b">blue</span> push</td><td data-label="Does">Redo. <span class="lcd">REDONE</span>, or <span class="lcd">NOTHING TO REDO</span></td></tr>
@@ -170,6 +202,7 @@
 <li>A step holds no more notes than can sound at once: 6 in Synth, 12 in Drum. The OP-1 has 6 synth voices and 12 drum voices, so on stock any further note takes over one already playing. On a full step, <span class="okey okey-text">Shift</span> + a new note key adds nothing and shows a red dot where it would have gone for a second. Erase a note to make room.</li>
 <li>While playing, <img class="okey" src="keys/left.png" alt="left" title="left"> <img class="okey" src="keys/right.png" alt="right" title="right">, <span class="enc enc-b">blue</span> and <span class="okey okey-text">Shift</span> + <span class="enc enc-b">blue</span> do nothing until you start live edit. Stock moves a cursor that fights the playhead.</li>
 <li>Live edit starts as on stock: <span class="okey okey-text">Shift</span> + <img class="okey" src="keys/left.png" alt="left" title="left"> or <img class="okey" src="keys/right.png" alt="right" title="right"> while playing takes the cursor off the playhead, so you can move it, add notes and erase while the pattern plays. The way back is Pattern+'s own: <span class="okey okey-text">Shift</span> + <span class="enc enc-o">orange</span> push, or starting again, puts the cursor back on the playhead. With a chain, the grid also stays on its page and <span class="lcd">FREE</span> shows.</li>
+<li>The <a href="#rhythm">rhythm</a> is stock Endless's trigger patterns, which stock Pattern doesn't have. Stock's 31st pattern is all rests; Pattern+ plays 4 evenly spread dots in 15 steps instead.</li>
 <li>The swing, HOLD and page labels use Hundekraft's font, so they look slightly different.</li>
 </ol>
 <p>Anything else that doesn't match stock with a single page is a bug.</p>
@@ -180,6 +213,7 @@
 <li>16 pages per mode, A to P.</li>
 <li>32 chain entries, one chain per mode.</li>
 <li>8 saved slots per mode, each with one backup: the save before its last. Names can repeat; the slot number is what tells them apart.</li>
+<li>One rhythm per mode, from 48 patterns.</li>
 <li>Undo history per mode: several hundred notes, or about 50 page-sized edits such as paste.</li>
 </ol>
 </section>
@@ -192,6 +226,7 @@
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-w">white</span> push</td><td data-label="Does">Next view: grid, chain, saved</td></tr>
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-o">orange</span> push</td><td data-label="Does">Playing: follow the chain again and end live edit. Stopped: <a href="#undo">undo</a></td></tr>
 <tr><td data-label="Control"><span class="enc enc-b">blue</span> push</td><td data-label="Does">Stopped: <a href="#undo">redo</a></td></tr>
+<tr><td data-label="Control"><span class="enc enc-w">white</span> push</td><td data-label="Does">The <a href="#rhythm">rhythm view</a>, and back</td></tr>
 <tr><td data-label="Control"><span class="enc enc-o">orange</span> push</td><td data-label="Does"><a href="#one-page">Stay on this page</a>, or follow the chain again</td></tr>
 <tr><td data-label="Control"><img class="okey" src="keys/lift.png" alt="lift" title="lift"></td><td data-label="Does">Copy</td></tr>
 <tr><td data-label="Control"><img class="okey" src="keys/scissors.png" alt="scissors" title="scissors"></td><td data-label="Does">Cut</td></tr>

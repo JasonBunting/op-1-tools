@@ -9,6 +9,7 @@
 
 static int failures, ons, offs, sounding, last_key, last_transpose, last_vel, next_id, tick_of_last_on, now;
 static int open_ids[1024];
+static int played[256], nplayed;                            /* keys played, in order, since fresh() */
 
 int pp_out_on(int mode, int key, int transpose, int vel)
 {
@@ -17,6 +18,7 @@ int pp_out_on(int mode, int key, int transpose, int vel)
     int id = next_id++ % 1024;
     open_ids[id] = 1;
     ons++; sounding++; last_key = key; last_transpose = transpose; tick_of_last_on = now;
+    if (nplayed < 256) played[nplayed++] = key;
     return id;
 }
 void pp_out_off(int id)
@@ -33,7 +35,7 @@ static void fresh(void)
 {
     memset(pp_bank, 0, sizeof pp_bank);
     memset(open_ids, 0, sizeof open_ids);
-    ons = offs = sounding = last_key = last_transpose = next_id = tick_of_last_on = now = 0;
+    ons = offs = sounding = last_key = last_transpose = next_id = tick_of_last_on = now = nplayed = 0;
     pp_init(0);
     pp_init(1);
 }
@@ -722,7 +724,7 @@ int main(void)
         check("PP1 notes", (int)pp_bank[1].pages[0].notes[3], 0x81);
         check("PP1 swing", pp_bank[1].pages[0].swing, 50);
         check("PP1: no velocity", pp_bank[1].pages[0].vel[3][0] | pp_bank[1].pages[0].vel[3][7], 0);
-        check("saved again as PP2", pp_serialize(1, again, sizeof again) > 0 && again[2] == '2', 1); }
+        check("saved again as PP3", pp_serialize(1, again, sizeof again) > 0 && again[2] == '3', 1); }
       /* a smaller collection leaves nothing of the larger one behind */
       fresh();
       pp_note_entry(0, 2);
@@ -749,7 +751,9 @@ int main(void)
       check("truncated", pp_parse(0, text, n - 1), -1);
       check("too long", pp_parse(0, text, n + 1), -1);
       memcpy(bad, text, n); bad[0] = 'X'; fix_sum(bad, n); REFUSED("wrong format");
-      memcpy(bad, text, n); bad[2] = '3'; fix_sum(bad, n); REFUSED("newer version");
+      memcpy(bad, text, n); bad[2] = '4'; fix_sum(bad, n); REFUSED("newer version");
+      memcpy(bad, text, n); bad[n - 10] = '3'; bad[n - 9] = '0'; fix_sum(bad, n); REFUSED("no such rhythm");
+      memcpy(bad, text, n); bad[n - 6] = '0'; bad[n - 5] = '2'; fix_sum(bad, n); REFUSED("no such rhythm mode");
       memcpy(bad, text, n); bad[n - 1] = bad[n - 1] == '0' ? '1' : '0'; REFUSED("bad check");
       memcpy(bad, text, n); bad[40] = bad[40] == '0' ? '1' : '0'; REFUSED("one changed character");
       memcpy(bad, text, n); bad[3] = '1'; bad[4] = '1'; fix_sum(bad, n); REFUSED("too many pages");
@@ -1100,6 +1104,146 @@ int main(void)
         pp_page_delete(0);
         pp_undo(0);
         check("delete undone", page(0, 1)->vel[0][4], 40);
+    }
+
+    /* --- the rhythm --- */
+    {
+        pp_bank_t *b = &pp_bank[0];
+        /* the table: 48 patterns, the single dot first, by length; stock's all-rest 31st replaced */
+        check("single dot", pp_trig_len(0), 1);
+        int rising = 1;
+        for (int t = 1; t < PP_TRIGS; t++) if (pp_trig_len(t) < pp_trig_len(t - 1) || pp_trig_len(t) > PP_TRIG_MAX) rising = 0;
+        check("by length, within the limit", rising, 1);
+        check("the longest", pp_trig_len(PP_TRIGS - 1), PP_TRIG_MAX);
+        fresh();
+        b->trig = 31;
+        check("31 has 15 steps", pp_trig_len(31), 15);
+        int dots = 0;
+        for (int i = 0; i < 15; i++) dots += pp_trig_dot(0, i);
+        check("31 plays: 4 in 15", dots, 4);
+        check("31 starts on a dot", pp_trig_dot(0, 0), 1);
+
+        /* each column holds its own key, so what plays says which columns played */
+        #define RHYTHM(t, rot, m, steps) do { fresh(); for (int c = 0; c < PP_COLS; c++) page(0, 0)->notes[c] = 1u << c; \
+            b->trig = (t); b->trig_rot = (rot); b->trig_mode = (m); pp_set_hold(0, 1); ticks(0, 24 * (steps) - 1); pp_set_hold(0, 0); } while (0)
+        #define PLAYED(what, ...) do { int w[] = { __VA_ARGS__ }, n = (int)(sizeof w / sizeof *w); check(what " count", nplayed, n); \
+            for (int i = 0; i < n && i < nplayed; i++) check(what, played[i], w[i]); } while (0)
+        RHYTHM(0, 0, PP_TRIG_MUTE, 4);
+        PLAYED("no rhythm: as written", 0, 1, 2, 3);
+        RHYTHM(2, 0, PP_TRIG_MUTE, 8);                       /* o.o. */
+        PLAYED("mute: the grid moves on", 0, 2, 4, 6);
+        RHYTHM(2, 0, PP_TRIG_DELAY, 8);
+        PLAYED("delay: the grid waits", 0, 1, 2, 3);
+        RHYTHM(2, 1, PP_TRIG_MUTE, 8);                       /* rotated: .o.o */
+        PLAYED("rotated", 1, 3, 5, 7);
+        RHYTHM(1, 0, PP_TRIG_MUTE, 20);                      /* oo. over 16 columns: the rhythm loops on its own */
+        PLAYED("loops on its own", 0, 1, 3, 4, 6, 7, 9, 10, 12, 13, 15, 0, 2, 3);
+        RHYTHM(1, 0, PP_TRIG_DELAY, 6);
+        PLAYED("delay: oo.", 0, 1, 2, 3);
+        check("rests release what played", offs, ons);
+        /* starting again starts the rhythm again */
+        pp_set_hold(0, 1);
+        nplayed = 0;
+        ticks(0, 24 * 3 - 1);
+        pp_set_hold(0, 0);
+        PLAYED("starts over", 0, 1);
+        /* a delay over a page end: the next page waits too (a chain A > B, one column each) */
+        fresh();
+        pp_add_length(0, -15);
+        page(0, 0)->notes[0] = 1 << 5;
+        pp_page_next(0);
+        pp_add_length(0, -15);
+        page(0, 1)->notes[0] = 1 << 9;
+        b->chain[0] = 0; b->chain[1] = 1; b->chain_len = 2;
+        b->trig = 2; b->trig_mode = PP_TRIG_DELAY;
+        pp_set_hold(0, 1);
+        ticks(0, 24 * 8 - 1);
+        pp_set_hold(0, 0);
+        PLAYED("chain: delay", 5, 9, 5, 9);
+        b->trig_mode = PP_TRIG_MUTE;
+        nplayed = 0;
+        pp_set_hold(0, 1);
+        ticks(0, 24 * 8 - 1);
+        pp_set_hold(0, 0);
+        PLAYED("chain: mute", 5, 5, 5, 5);
+        /* settings: rotation stays inside the pattern; the pattern stops at its ends */
+        fresh();
+        pp_trig_pick(0, 2);
+        pp_trig_rotate(0, -1);
+        check("rotation wraps", b->trig_rot, 3);
+        pp_trig_pick(0, -1);
+        check("rotation inside the new length", b->trig_rot, 0);
+        pp_trig_pick(0, -9);
+        check("pattern stops at none", b->trig, 0);
+        pp_trig_pick(0, 99);
+        check("pattern stops at the last", b->trig, PP_TRIGS - 1);
+        pp_trig_set_mode(0, 5);
+        check("mode stops at delay", b->trig_mode, PP_TRIG_DELAY);
+        /* the rhythm view is not in Shift + white's round */
+        pp_rhythm_view(0, 1);
+        check("rhythm view", b->view, PP_VIEW_RHYTHM);
+        pp_view_toggle(0);
+        check("from the rhythm view: the chain", b->view, PP_VIEW_CHAIN);
+        pp_rhythm_view(0, 0);
+        check("back to the grid", b->view, PP_VIEW_GRID);
+
+        /* writing it in: the muted columns go, the rhythm goes off, undo brings the notes back */
+        fresh();
+        for (int c = 0; c < PP_COLS; c++) page(0, 0)->notes[c] = 1u << c;
+        check("nothing to write", pp_trig_bake(0), PP_OP_EMPTY);
+        b->trig = 2; b->trig_mode = PP_TRIG_DELAY;
+        check("delay writes nothing", pp_trig_bake(0), PP_OP_FULL);
+        b->trig_mode = PP_TRIG_MUTE;
+        pp_set_hold(0, 1);
+        check("not while playing", pp_trig_bake(0), PP_OP_RUNNING);
+        pp_set_hold(0, 0);
+        check("written", pp_trig_bake(0), PP_OP_OK);
+        int kept = 0;
+        for (int c = 0; c < PP_COLS; c++) kept |= (page(0, 0)->notes[c] != 0) << c;
+        check("muted columns cleared", kept, 0x5555);
+        check("rhythm off", b->trig, 0);
+        pp_undo(0);
+        check("undo brings them back", (int)page(0, 0)->notes[1], 1 << 1);
+        /* only the section, in its direction: reverse from its end; cycle clears only what every visit mutes */
+        fresh();
+        for (int c = 0; c < PP_COLS; c++) page(0, 0)->notes[c] = 1u << c;
+        pp_move_section(0, 0); pp_add_length(0, -11);            /* columns 0..4 */
+        page(0, 0)->dir = PP_DIR_REVERSE;
+        b->trig = 2;
+        pp_trig_bake(0);
+        kept = 0;
+        for (int c = 0; c < PP_COLS; c++) kept |= (page(0, 0)->notes[c] != 0) << c;
+        check("reverse: from the end", kept, 0xFFE0 | 1 << 4 | 1 << 2 | 1 << 0);
+        fresh();
+        for (int c = 0; c < PP_COLS; c++) page(0, 0)->notes[c] = 1u << c;
+        pp_add_length(0, -12);                                   /* columns 0..3: visits 0 1 2 3 2 1 */
+        page(0, 0)->dir = PP_DIR_CYCLE;
+        b->trig = 2;                                             /* o.o.o.: plays 0, 2, 2 */
+        pp_trig_bake(0);
+        kept = 0;
+        for (int c = 0; c < PP_COLS; c++) kept |= (page(0, 0)->notes[c] != 0) << c;
+        check("cycle", kept, 0xFFF0 | 1 << 0 | 1 << 2);
+
+        /* saved and loaded; older saves load with none */
+        { static char text[PP_STORE_MAX + 8];
+          fresh();
+          page(0, 0)->notes[0] = 1;
+          b->trig = 23; b->trig_rot = 4; b->trig_mode = PP_TRIG_DELAY;
+          int n = pp_serialize(0, text, sizeof text);
+          check("rhythm saved", pp_parse(1, text, n), 0);
+          check("pattern back", pp_bank[1].trig, 23);
+          check("rotation back", pp_bank[1].trig_rot, 4);
+          check("mode back", pp_bank[1].trig_mode, PP_TRIG_DELAY);
+          text[2] = '2';                                         /* the same as a PP2 save: no rhythm at the end */
+          memmove(text + n - 10, text + n - 4, 4);
+          n -= 6;
+          fix_sum(text, n);
+          check("PP2 loads", pp_parse(1, text, n), 0);
+          check("PP2: no rhythm", pp_bank[1].trig, 0);
+          check("PP2: its note", (int)pp_bank[1].pages[0].notes[0], 1);
+          text[2] = '3';
+          fix_sum(text, n);
+          check("PP3 without a rhythm refused", pp_parse(1, text, n), -1); }
     }
 
     /* --- ticks before the player is set up --- */

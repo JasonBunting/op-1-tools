@@ -95,9 +95,58 @@ static int cursor_occ(const pp_bank_t *b)
     if (pos >= 0 && pos < len && b->chain[pos] == b->sel) return pos;
     return find_occ(b, b->sel);
 }
+/* ---- the rhythm: stock Endless's 48 trigger patterns as R246 has them (o plays, . rests), in its order: by length,
+ * then by plays. All but three are Euclidean. Stock's 31st is all rests; here it is Euclidean 4 in 15. ---- */
+static const char trig_steps[PP_TRIGS][PP_TRIG_MAX + 1] = {
+    "o", "oo.", "o.o.", "o.o.o",
+    "oo..o", "oooo.", "oo..oo", "o..o...",
+    "o.o.o..", "o.o.o.o", "o.oo.oo", "oooooo.",
+    "o..o..o.", "o.oo.oo.", "ooooooo.", "o.o.o.o..",
+    "o.o.o.o.o", "o.ooo.ooo", "o..o..o...", "o.oo.oo.oo",
+    "o...o...o..", "o..o..o..o.", "o.o.o.o.o..", "o..o.o..o.o.",
+    "o.oo.o.oo.o.", "ooooooooooo.", "o..o.o..o.o..", "o.o.o.o.o.o..",
+    "o.oo.oo.oo.oo", "o....o....o...", "o.oo.oo.oo.o..", "o...o...o...o..",
+    "o.o.o.o.o.o.o..", "o..o..o..o..o...", "o..o.o.o..o.o.o.", "o.oo.o.o.oo.o.o.",
+    "o..o.o..o.o..o.o.", "o.o.o.o.o.o.o.o..", "o..o.o..o.o..o.o..", "o..o.o.o..o.o.o..o.",
+    "o..o.o.o.o..o.o.o.o.", "o.oo.o.o.o.oo.o.o.o.", "o..o.o..o.o..o.o..o.o.", "o..o.o..o.o..o.o..o.o..",
+    "o..o.o.o.o.o..o.o.o.o.o.", "o.oo.o.o.o.o.oo.o.o.o.o.", "o.oo.o.oo.oo.oo.o.oo.oo.oo.o.o", "o..o.o.o.o..o.o.o.o..o.o.o.o..o.o.",
+};
+int pp_trig_len(int t)
+{
+    if (t < 0 || t >= PP_TRIGS) return 1;
+    int n = 0;
+    while (trig_steps[t][n]) n++;
+    return n;
+}
+static int trig_dot(int t, int rot, int i)     /* rotating by one moves every dot one step later */
+{
+    int n = pp_trig_len(t);
+    return trig_steps[t][((i - rot) % n + n) % n] == 'o';
+}
+int pp_trig_dot(int mode, int i)
+{
+    const pp_bank_t *b = bank(mode);
+    return trig_dot(b->trig, b->trig_rot, i);
+}
+/* the rhythm's step for the step about to start: 1 plays. Its position goes on, wrapping at the pattern's length */
+static int trig_next(pp_bank_t *b)
+{
+    int t = b->trig, n = pp_trig_len(t), at = b->trig_pos % n;
+    b->trig_at = (uint8_t)at;
+    b->trig_pos = (uint8_t)((at + 1) % n);
+    return !t || trig_dot(t, b->trig_rot, at);
+}
+static void trig_restart(pp_bank_t *b)
+{
+    b->trig_pos = 0;
+    b->trig_at = 0;
+    b->held = 0;
+}
+
 static void begin(pp_bank_t *b)
 {
     silence(b);
+    trig_restart(b);
     b->follow = 1;
     b->live = 0;
     b->chain_pos = 0;
@@ -152,7 +201,7 @@ void pp_tick(int mode)
     pp_bank_t *b = bank(mode), *o = bank(!(mode & 1));
     /* Ticks only reach the current mode's player: a note left in the other mode would never get its note-off. A step
      * cut short there plays again, whole, once its mode is back. */
-    if (o->started) { o->started = 0; o->elapsed = 0; o->odd ^= 1; }
+    if (o->started) { o->started = 0; o->elapsed = 0; o->odd ^= 1; o->trig_pos = o->trig_at; o->held = 0; }
     silence(o);
     if (!b->init || !is_running(b)) { silence(b); return; }
     if (b->started) {
@@ -161,13 +210,14 @@ void pp_tick(int mode)
             silence(b);
             b->elapsed = 0;
             b->started = 0;
-            advance(b);
+            if (!b->held) advance(b);           /* a delaying rest: the same step plays next */
         }
     }
     if (!b->started) {
         const pp_page_t *p = &b->pages[b->play_page];
-        int at = b->pos & (PP_COLS - 1);
-        uint32_t notes = p->notes[at];
+        int at = b->pos & (PP_COLS - 1), plays = trig_next(b);
+        b->held = (uint8_t)(!plays && b->trig_mode == PP_TRIG_DELAY);
+        uint32_t notes = plays ? p->notes[at] : 0;     /* a rest: silence for this step, either way */
         for (int k = 0; notes && k < PP_KEYS; k++, notes >>= 1) {
             if (!(notes & 1)) continue;
             int v = p->vel[at][k];
@@ -225,6 +275,7 @@ void pp_rewind(int mode)
     if (!b->init) return;
     if (is_running(b)) { begin(b); return; }
     silence(b);                             /* stopped: begin would move the page shown to the chain's first */
+    trig_restart(b);
     b->elapsed = 0;
     b->started = 0;
     b->odd = 0;
@@ -236,6 +287,7 @@ void pp_silence_all(int mode)
     b->down = 0;
     b->hold = 0;
     ended(b);
+    trig_restart(b);
     b->elapsed = 0;
     b->started = 0;
     b->odd = 0;
@@ -685,7 +737,71 @@ void pp_clear(int mode)
     for (int i = 0; i < PP_PAGES; i++) blank_page(&b->pages[i]);
     b->has_clip = 0;
     b->hist_top = b->hist_end = 0;
+    b->trig = b->trig_rot = b->trig_mode = 0;
+    trig_restart(b);
     place_first(b);
+}
+
+/* ---- the rhythm's settings: a change while playing takes effect from the next step ---- */
+void pp_trig_pick(int mode, int delta)
+{
+    pp_bank_t *b = bank(mode);
+    pp_init(mode);
+    b->trig = (uint8_t)clamp(b->trig + delta, 0, PP_TRIGS - 1);
+    int n = pp_trig_len(b->trig);
+    b->trig_rot = (uint8_t)(b->trig_rot % n);
+    b->trig_pos = (uint8_t)(b->trig_pos % n);
+}
+void pp_trig_rotate(int mode, int delta)
+{
+    pp_bank_t *b = bank(mode);
+    pp_init(mode);
+    int n = pp_trig_len(b->trig);
+    b->trig_rot = (uint8_t)(((b->trig_rot + delta) % n + n) % n);
+}
+void pp_trig_set_mode(int mode, int delta)
+{
+    pp_bank_t *b = bank(mode);
+    pp_init(mode);
+    b->trig_mode = (uint8_t)clamp(b->trig_mode + delta, 0, PP_TRIG_MODES - 1);
+}
+void pp_rhythm_view(int mode, int on)
+{
+    pp_bank_t *b = bank(mode);
+    pp_init(mode);
+    b->view = on ? PP_VIEW_RHYTHM : PP_VIEW_GRID;
+}
+/* The page shown, played once on its own from the rhythm's first step, in its direction: a column whose every visit
+ * falls on a rest is cleared. */
+int pp_trig_bake(int mode)
+{
+    pp_bank_t *b = bank(mode);
+    pp_init(mode);
+    if (is_running(b)) return PP_OP_RUNNING;
+    if (!b->trig) return PP_OP_EMPTY;
+    if (b->trig_mode != PP_TRIG_MUTE) return PP_OP_FULL;
+    pp_page_t *p = sel_page(b);
+    int s = p->start, e = s + p->len, step = 0;
+    uint32_t visited = 0, played = 0;
+    int at = p->dir == PP_DIR_REVERSE ? e - 1 : s, back = 0;
+    for (;;) {                              /* as advance() walks one cycle */
+        visited |= 1u << at;
+        if (trig_dot(b->trig, b->trig_rot, step++)) played |= 1u << at;
+        if (p->dir == PP_DIR_REVERSE) { if (at - 1 < s) break; at--; }
+        else if (p->dir == PP_DIR_CYCLE) {
+            if (!back && at + 1 < e) { at++; continue; }
+            back = 1;
+            if (at - 1 <= s) break;
+            at--;
+        } else { if (at + 1 >= e) break; at++; }
+    }
+    page_before(b, b->sel, G_ONCE);
+    for (int c = 0; c < PP_COLS; c++)
+        if ((visited & ~played) >> c & 1) clear_col(p, c);
+    page_after(b);
+    b->trig = 0;                            /* written in: playing it through the rhythm too would mute it twice */
+    b->trig_rot = 0;
+    return PP_OP_OK;
 }
 
 /* ---- page operations: only while stopped, so the tick never sees a page move or go ---- */
@@ -806,7 +922,7 @@ void pp_view_toggle(int mode)
 {
     pp_bank_t *b = bank(mode);
     pp_init(mode);
-    b->view = (uint8_t)((b->view + 1) % PP_VIEWS);
+    b->view = (uint8_t)(b->view >= PP_VIEWS ? PP_VIEW_CHAIN : (b->view + 1) % PP_VIEWS);   /* the rhythm view: as the grid */
     if (b->view == PP_VIEW_CHAIN) b->chain_pick = b->chain_cursor < b->chain_len ? b->chain[b->chain_cursor] : b->sel;
 }
 void pp_chain_move(int mode, int delta)

@@ -147,7 +147,7 @@ static sq_store_t pp_store = { .name = "patternplus", .ser = pp_store_ser, .pars
 static void pp_changed(void) { pp_kept_try[0] = pp_kept_try[1] = 1; sq_store_dirty(&pp_store); }
 static void pp_let_go(int mode) { pp_kept_len[mode & 1] = 0; }   /* the user replaced the work on purpose */
 
-enum { PP_ASK_NONE, PP_ASK_LOAD, PP_ASK_NEW, PP_ASK_PASTE, PP_ASK_OVERWRITE, PP_ASK_RESTORE };
+enum { PP_ASK_NONE, PP_ASK_LOAD, PP_ASK_NEW, PP_ASK_PASTE, PP_ASK_OVERWRITE, PP_ASK_RESTORE, PP_ASK_BAKE };
 static char pp_slot_name[2][PP_SLOTS][PP_NAME_MAX + 1];   /* upper case; empty: nothing in the slot */
 static char pp_bak_name[2][PP_SLOTS][PP_NAME_MAX + 1];    /* the slot's backup (what it held before its last save) */
 static char pp_file_buf[PP_NAME_MAX + 1 + PP_STORE_MAX], pp_bak_buf[PP_NAME_MAX + 1 + PP_STORE_MAX];
@@ -169,10 +169,14 @@ static void pp_ask_for(int mode, int ask)
     pp_msg_ms = 0;
 }
 static int pp_asking(int mode) { return pp_ask != PP_ASK_NONE && pp_ask_mode == (mode & 1); }
-/* The paste question names a page: once another page is shown (the cursor walked along the chain), it is withdrawn. */
+/* The paste and write questions name a page: once another page is shown (the cursor walked along the chain), they are
+ * withdrawn. */
 static void pp_ask_check(void)
 {
-    if (pp_ask == PP_ASK_PASTE && pp_bank[pp_ask_mode].sel != pp_ask_page) { pp_ask = PP_ASK_NONE; pp_msg_ms = 0; }
+    if ((pp_ask == PP_ASK_PASTE || pp_ask == PP_ASK_BAKE) && pp_bank[pp_ask_mode].sel != pp_ask_page) {
+        pp_ask = PP_ASK_NONE;
+        pp_msg_ms = 0;
+    }
 }
 /* "<before><page letter><after>": one buffer, as only one message shows at a time */
 static char pp_msg_buf[40];
@@ -400,6 +404,7 @@ static int pp_input(const op1_input *in)
         pp_arrow_taken[i] = 1;
         if (pp_asking(PP_MODE())) return 1;               /* the question screen takes only its answer */
         if (pp_bank[PP_MODE()].view == PP_VIEW_SAVED) pp_slot_move(PP_MODE(), i ? 1 : -1);
+        else if (pp_bank[PP_MODE()].view == PP_VIEW_RHYTHM) return 1;   /* nothing to move here */
         else if (pp_bank[PP_MODE()].view) pp_chain_move(PP_MODE(), i ? 1 : -1);
         else if (PP_SHIFT()) pp_live_move(PP_MODE(), i ? 1 : -1);   /* as stock: frees the cursor from the playhead */
         else pp_move_cursor(PP_MODE(), i ? 1 : -1);
@@ -463,6 +468,30 @@ static void pp_page_answer(int mode, int knob)            /* the paste question 
     if (pp_running(mode)) { pp_say("STOP FIRST"); return; }
     pp_pasted(mode);
 }
+/* The rhythm view: white push goes back to the grid; Shift + green push writes the rhythm into the page shown. Blue and
+ * orange pushes work as on the grid (redo, one page, undo or follow again). */
+static int pp_rhythm_press(int mode, int knob, int shift)   /* 1: handled */
+{
+    const pp_bank_t *b = &pp_bank[mode & 1];
+    if (knob == PP_WHITE && !shift) { pp_rhythm_view(mode, 0); pp_msg_ms = 0; return 1; }
+    if (knob != PP_GREEN) return knob == PP_WHITE;
+    if (!shift) return 1;
+    if (pp_running(mode)) pp_say("STOP FIRST");
+    else if (!b->trig) pp_say("NO RHYTHM");
+    else if (b->trig_mode != PP_TRIG_MUTE) pp_say("DELAY MUTES NOTHING  USE MUTE");
+    else pp_ask_for(mode, PP_ASK_BAKE);
+    return 1;
+}
+static void pp_bake_answer(int mode, int knob)            /* the write question is up */
+{
+    if (knob == PP_ORANGE) { pp_ask = PP_ASK_NONE; pp_say("CANCELLED"); }
+    if (knob != PP_GREEN) return;
+    pp_ask = PP_ASK_NONE;
+    pp_msg_ms = 0;
+    if (pp_trig_bake(mode) == PP_OP_RUNNING) { pp_say("STOP FIRST"); return; }
+    pp_say(pp_page_msg("WRITTEN INTO ", pp_bank[mode].sel, "  RHYTHM OFF"));
+    pp_changed();
+}
 static void pp_press_ev(int mode, int knob, int shift)
 {
     int chain_view = pp_bank[mode & 1].view, save = 0;    /* save: something that is saved changed */
@@ -477,6 +506,13 @@ static void pp_press_ev(int mode, int knob, int shift)
     }
     if (chain_view == PP_VIEW_SAVED) { pp_saved_press(mode & 1, knob, shift); return; }
     if (pp_ask == PP_ASK_PASTE) { pp_page_answer(mode & 1, knob); return; }
+    if (pp_ask == PP_ASK_BAKE) { pp_bake_answer(mode & 1, knob); return; }
+    if (chain_view == PP_VIEW_RHYTHM && pp_rhythm_press(mode, knob, shift)) return;
+    if (chain_view == PP_VIEW_GRID && knob == PP_WHITE && !shift) {   /* the rhythm view */
+        pp_rhythm_view(mode, 1);
+        pp_msg_ms = 0;
+        return;
+    }
     if (!shift && knob == PP_ORANGE) {                    /* one page: the cursor and HOLD stay on it, or the chain again */
         if (!pp_bank[mode & 1].chain_len) pp_say("NO CHAIN");
         else pp_set_solo(mode, !pp_bank[mode & 1].solo);
@@ -515,6 +551,12 @@ static void pp_turn_ev(int mode, int knob, int delta, int shift)
     int st = *acc / 1024;
     if (!st) return;
     *acc -= st * 1024;
+    if (pp_bank[mode & 1].view == PP_VIEW_RHYTHM) {       /* white: pattern (Shift: rotate); green: mute / delay */
+        if (knob == PP_WHITE) { if (shift) pp_trig_rotate(mode, st); else pp_trig_pick(mode, st); pp_changed(); }
+        if (knob == PP_GREEN && !shift) { pp_trig_set_mode(mode, st); pp_changed(); }
+        if (knob == PP_ORANGE && !shift) pp_set_hold(mode, st > 0);
+        return;
+    }
     if (pp_bank[mode & 1].view) {                         /* the grid's own settings don't change out of sight */
         if (pp_bank[mode & 1].view == PP_VIEW_SAVED) {    /* orange does nothing here: playback carries on as it was */
             if (knob == PP_BLUE && !shift) pp_slot_move(mode & 1, st);
@@ -645,6 +687,8 @@ static void pp_draw_side(void *r, const pp_bank_t *b, const pp_page_t *p, int ru
     sq_text(r, OP1_Q10(276), OP1_Q10(113), OP1_Q10(1.5), t, 0x400, pp_c_grey);
     if (b->chain_len && b->solo) sq_text(r, OP1_Q10(258), OP1_Q10(128), OP1_Q10(1.3), "PAGE", 0x400, pp_c_white);
     else if (b->chain_len && !b->follow) sq_text(r, OP1_Q10(258), OP1_Q10(128), OP1_Q10(1.3), "FREE", 0x400, pp_c_grey);
+    if (b->trig)                                          /* a rhythm is on: some steps won't play as written */
+        sq_text(r, OP1_Q10(258), OP1_Q10(140), OP1_Q10(1.3), b->trig_mode == PP_TRIG_DELAY ? "DELAY" : "MUTE", 0x400, pp_c_swing);
 }
 /* The chain as A > B > B > C: eight to a row. The occurrence playing is boxed, so repeats of a page stay apart. */
 #define PP_CELL_X(i) OP1_Q10(24 + ((i) % 8) * 36)
@@ -713,6 +757,11 @@ static void pp_draw_ask(void *r, int m)
         what = pp_bak_name[m][slot];
         lost = "SWAPS WITH THE SAVE THERE";
         break;
+    case PP_ASK_BAKE:
+        sq_cat(title, pp_page_msg("WRITE INTO ", pp_ask_page, "?"));
+        what = "MUTED STEPS ARE CLEARED";
+        lost = "THEN RHYTHM OFF  UNDO UNDOES IT";
+        break;
     case PP_ASK_PASTE:
         sq_cat(title, pp_page_msg("PASTE OVER ", pp_ask_page, "?"));
         what = "ITS NOTES ARE REPLACED";
@@ -748,6 +797,33 @@ static void pp_draw_saved(void *r, int m)
     }
     if (!pp_draw_msg(r, PP_LOW_Y)) sq_text(r, OP1_Q10(24), OP1_Q10(PP_LOW_Y), OP1_Q10(1.1), "PUSH GREEN LOAD   PUSH WHITE SAVE", 0x300, pp_c_grey);
 }
+/* The rhythm view: the pattern's dots in rows of eight, the step playing lit, and its settings at the side. */
+static void pp_draw_rhythm(void *r, const pp_bank_t *b, int running)
+{
+    char t[16], *e;
+    int n = pp_trig_len(b->trig), m = (int)(b - pp_bank), lit = running && b->trig ? b->trig_at : -1;
+    sq_text(r, OP1_Q10(24), OP1_Q10(10), OP1_Q10(1.5), "RHYTHM", 0x400, pp_c_grey);
+    sq_text(r, OP1_Q10(263), OP1_Q10(10), OP1_Q10(1.3), "HOLD", 0x400, b->hold ? pp_c_red : pp_c_red_dim);
+    for (int i = 0; i < n; i++) {
+        int32_t x = OP1_Q10(32 + (i % 8) * 24), y = OP1_Q10(40 + (i / 8) * 20);
+        int dot = pp_trig_dot(m, i);
+        sq_dot(r, x, y, OP1_Q10(dot ? 6 : 3), i == lit ? pp_c_dot : dot ? pp_c_white : pp_c_minor);
+    }
+    if (b->trig) {
+        e = sq_cat(t, "NO ");
+        sq_num(e, b->trig, 1);
+        sq_text(r, OP1_Q10(232), OP1_Q10(40), OP1_Q10(1.5), t, 0x400, pp_c_white);
+        e = sq_num(t, (uint32_t)n, 1);
+        sq_cat(e, " STEPS");
+        sq_text(r, OP1_Q10(232), OP1_Q10(60), OP1_Q10(1.3), t, 0x400, pp_c_grey);
+        e = sq_cat(t, "TURN ");
+        sq_num(e, b->trig_rot, 1);
+        sq_text(r, OP1_Q10(232), OP1_Q10(78), OP1_Q10(1.3), t, 0x400, pp_c_grey);
+        sq_text(r, OP1_Q10(232), OP1_Q10(100), OP1_Q10(1.5), b->trig_mode == PP_TRIG_DELAY ? "DELAY" : "MUTE", 0x400, pp_c_swing);
+    } else sq_text(r, OP1_Q10(232), OP1_Q10(40), OP1_Q10(1.5), "OFF", 0x400, pp_c_grey);
+    if (!pp_draw_msg(r, PP_LOW_Y))
+        sq_text(r, OP1_Q10(24), OP1_Q10(PP_LOW_Y), OP1_Q10(1.1), b->trig ? "SHIFT + GREEN PUSH WRITES IT IN" : "TURN WHITE FOR A RHYTHM", 0x300, pp_c_grey);
+}
 static void pp_scr_init(void *scr) { (void)scr; }
 static void pp_scr_update(void *scr, int dt)
 {
@@ -769,6 +845,7 @@ static void pp_scr_update(void *scr, int dt)
     if (pp_msg_ms > 0) pp_msg_ms = (int16_t)(pp_msg_ms > dt ? pp_msg_ms - dt : 0);
     if (pp_asking(m)) { pp_draw_ask(r, m); return; }
     if (b->view == PP_VIEW_SAVED) { pp_draw_saved(r, m); return; }
+    if (b->view == PP_VIEW_RHYTHM) { pp_draw_rhythm(r, b, running); return; }
     if (b->view) { pp_draw_chain(r, b, running); return; }
 
     pp_draw_grid(r, p);

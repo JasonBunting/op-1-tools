@@ -10,9 +10,16 @@
 #define PP_KEYS       24
 #define PP_PAGES      16
 #define PP_CHAIN_MAX  32
-#define PP_STORE_MAX  7887                  /* the longest save text: 16 pages, a full chain, and a velocity for
-                                               every note when each column holds PP_VOICES_DRUM */
-enum { PP_VIEW_GRID, PP_VIEW_CHAIN, PP_VIEW_SAVED, PP_VIEWS };
+#define PP_STORE_MAX  7893                  /* the longest save text: 16 pages, a full chain, a velocity for every
+                                               note when each column holds PP_VOICES_DRUM, and the rhythm */
+enum { PP_VIEW_GRID, PP_VIEW_CHAIN, PP_VIEW_SAVED, PP_VIEWS,
+       PP_VIEW_RHYTHM = PP_VIEWS };         /* opened from the grid only: not in Shift + white's round */
+/* The rhythm: stock Endless's trigger patterns over whatever plays (the page, or the chain), looping on its own and
+ * starting over only when playback starts. A dot plays its step; a rest either mutes the step (the grid moves on) or
+ * delays it (the grid waits, as stock Endless does). Pattern 0 is the single dot: no rhythm. */
+#define PP_TRIGS      48
+#define PP_TRIG_MAX   34                    /* the longest pattern's steps */
+enum { PP_TRIG_MUTE, PP_TRIG_DELAY, PP_TRIG_MODES };
 #define PP_PAIR_TICKS 48                    /* two 1/16 steps at 96 ticks per beat: swing divides this. As stock, steps
                                                alternate long and short in the order played, whatever their columns */
 #define PP_VELOCITY   127                   /* stock R246 Pattern plays every note at 0x7F: a note with no velocity */
@@ -47,6 +54,9 @@ typedef struct {
     volatile uint8_t solo;                  /* one page is on: the cursor and HOLD stay on one page */
     volatile uint8_t start_from;            /* entry + 1 to start playing from, while starting; 0: the usual */
     volatile uint8_t live;                  /* live edit: the cursor is free of the playhead until playback restarts */
+    volatile uint8_t trig, trig_rot, trig_mode;   /* the rhythm: pattern (0: none), rotation, PP_TRIG_MUTE / DELAY */
+    volatile uint8_t trig_pos, trig_at, held;     /* the rhythm's next step, the step playing, and whether that step
+                                                     is a delaying rest (the grid stays where it is) */
     pp_page_t clip;                         /* the copied page; not saved, so it lasts until a load, a clear or power off */
     uint8_t has_clip;
     uint16_t hist_top, hist_end;            /* undo takes the record before top; redo the one at top, up to end */
@@ -107,6 +117,18 @@ int pp_page_blank(int mode, int page);      /* no notes anywhere on it */
  * a new pattern forgets it all. */
 int pp_undo(int mode);                      /* EMPTY: nothing to undo */
 int pp_redo(int mode);                      /* EMPTY: nothing to redo */
+
+/* the rhythm (saved with the work, not undone: it changes how pages play, not what is on them) */
+int pp_trig_len(int t);                     /* a pattern's steps */
+int pp_trig_dot(int mode, int i);           /* step i of this mode's rhythm as shown, rotation applied: 1 plays */
+void pp_trig_pick(int mode, int delta);     /* the pattern; the rotation stays within its length */
+void pp_trig_rotate(int mode, int delta);
+void pp_trig_set_mode(int mode, int delta); /* mute / delay */
+int pp_trig_bake(int mode);                 /* Mute only, stopped only: clears the page shown's columns the rhythm mutes
+                                               as the page plays once from the rhythm's first step, then turns the
+                                               rhythm off. Undo brings the notes back. EMPTY: no rhythm; FULL: in Delay
+                                               (nothing to clear); RUNNING */
+void pp_rhythm_view(int mode, int on);      /* from the grid to the rhythm view and back */
 
 /* chain */
 void pp_view_toggle(int mode);              /* grid, chain, saved, grid: playback is not touched */

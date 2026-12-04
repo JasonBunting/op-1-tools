@@ -1,6 +1,6 @@
 # Pattern+ couch sheet and tests
 
-0.6.7 keeps a backup of each slot from before its last save; Shift + green push in the saved view restores it. 0.6.6 asks before saving over a used slot, and every question (load, start new, paste over, overwrite) now fills the screen. 0.6.5 gives each entered note its velocity, from the keyboard (with Hundekraft's keyvel) or a MIDI keyboard. 0.6.4 visits repeated chain pages once when walking the cursor, and starts HOLD from the underlined entry in the chain view. 0.6.3 adds Shift + scissors to delete a page. 0.6.2 puts `NEW` at the top of the saved view and goes back to the grid after loading or saving. 0.6.1 moves staying on one page from holding Help to pushing orange, and gives Help back to the core. 0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
+0.7.0 adds rhythms: white push on the grid opens a view with stock Endless's 48 trigger patterns, which drop (Mute) or push back (Delay) the notes that land on a rest; see the rhythm test below. 0.6.7 keeps a backup of each slot from before its last save; Shift + green push in the saved view restores it. 0.6.6 asks before saving over a used slot, and every question (load, start new, paste over, overwrite) now fills the screen. 0.6.5 gives each entered note its velocity, from the keyboard (with Hundekraft's keyvel) or a MIDI keyboard. 0.6.4 visits repeated chain pages once when walking the cursor, and starts HOLD from the underlined entry in the chain view. 0.6.3 adds Shift + scissors to delete a page. 0.6.2 puts `NEW` at the top of the saved view and goes back to the grid after loading or saving. 0.6.1 moves staying on one page from holding Help to pushing orange, and gives Help back to the core. 0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
 
 ## Before you trust it with a good idea
 
@@ -43,6 +43,7 @@ Open the Hundekraft workshop, go to **Your plugins**, add `build/patternplus.knl
 | Shift + blue push | Previous page | New |
 | Shift + green push | Next page, or a new blank page after the last one | New |
 | Shift + white push | Next view: grid, chain, saved, then grid again. Playback isn't disturbed | New |
+| White push | Opens the rhythm view (below) | New |
 | Shift + orange push | Playing: makes the grid follow the playing page again and ends live edit. Stopped: undoes the last edit | New |
 | Blue push | Stopped: redoes the last edit undone | New |
 | Lift | Stopped: copies this page's pattern: its notes, section, swing and direction | New |
@@ -65,6 +66,18 @@ In the chain view:
 | Orange turn | HOLD, as in the grid, but starting from the underlined entry |
 | Orange push | Stay on one page, as in the grid. `PAGE` shows next to HOLD |
 | Shift + orange push / blue push | Stopped: undo / redo, as in the grid |
+
+In the rhythm view:
+
+| Control | Action |
+| --- | --- |
+| White turn | Picks the rhythm. All the way left is `OFF` (a single dot: plays as written) |
+| Shift + white turn | Rotates the rhythm one step at a time. `TURN 2` |
+| Green turn | `MUTE` (a rest skips that step's notes) or `DELAY` (a rest makes the notes wait, as stock Endless) |
+| Orange turn | HOLD, as in the grid |
+| White push | Back to the grid |
+| Shift + green push | Stopped, in Mute: asks `WRITE INTO A?`, then clears the steps the rhythm mutes on the page on screen and turns the rhythm off |
+| Orange push, Shift + orange push, blue push | As in the grid |
 
 In the saved view:
 
@@ -93,6 +106,7 @@ On the Synth, Drum, Tape and Mixer screens, holding a note key plays the page tr
 4. **Font:** the swing, HOLD and page labels use Hundekraft's stroke font, so they won't match stock exactly.
 5. **Notes per step:** a step holds at most 6 notes in Synth and 12 in Drum, the OP-1's voice counts. A further Shift + note key shows a red dot for a second and adds nothing.
 6. **Velocity:** each note plays at the velocity it was entered with; stock plays every note at full velocity.
+7. **Rhythm:** stock Pattern has none; it's stock Endless's trigger patterns. Stock's 31st is all rests; Pattern+ has 4 evenly spread dots in 15 steps there.
 
 ## Chain behavior, provisional
 
@@ -101,6 +115,54 @@ On the Synth, Drum, Tape and Mixer screens, holding a note key plays the page tr
 3. The grid follows the playing page. Changing page by hand during chain playback stops that and shows `FREE`, and the cursor works on any page that isn't playing. Shift + orange push, or starting playback again, resumes following.
 4. Limits: 16 pages (A to P), 32 chain entries, one chain per mode.
 5. Staying on one page (orange push) when you start HOLD plays the page on screen instead of the first entry. After you push orange again, the chain carries on from that page.
+
+## Rhythm test (0.7.0)
+
+Not yet tried on the device. In Synth mode, select `patternplus` and start with an empty pattern (saved view, `NEW`). Use a short, plucky sound so each step is easy to hear.
+
+**Set up.**
+
+1. Hold Shift and press these note keys in order, one per step, to fill all 16 steps with a rising scale: C, D, E, F, G, A, B, high C, then the same eight again.
+2. Turn orange right. Expected: the scale plays as written. Leave it playing.
+
+**Mute.**
+
+3. Push white. Expected: the screen shows `RHYTHM` at the top and one dot, with `OFF` at the right. The music keeps playing.
+4. Turn white right twice. Expected: four dots, two big and two small (`o.o.` in the order big, small, big, small), with `NO 2`, `4 STEPS`, `TURN 0` and `MUTE` at the right. Every other note goes silent: C, E, G, B... The green dot moves along the four dots in time.
+5. Turn Shift + white right once. Expected: `TURN 1`, the big dots move one place right, and now the other notes play: D, F, A...
+6. Turn white right until `NO 10` (7 steps: big, small, big, big, small, big, big). Expected: the gaps fall in different places each time round the page, and only line up again after 7 times round.
+7. Turn white all the way left. Expected: `OFF`, and every note plays again.
+
+**Delay.**
+
+8. Turn white right twice for `NO 2` again, then turn green right. Expected: `DELAY`. The scale now plays every note, with a silent step after each one, so the page takes twice as long: C, gap, D, gap, E...
+9. Turn green left. Expected: `MUTE`, and every other note drops out again.
+
+**Grid and start over.**
+
+10. Push white. Expected: back to the grid, with `MUTE` in green at the bottom right. The playhead still moves over every step, and the muted ones are silent.
+11. Turn orange left, then right. Expected: the rhythm starts again from its first dot: C plays first.
+12. Turn orange left to stop.
+
+**Write it in.**
+
+13. Push white, then hold Shift and push green. Expected: a full screen asking `WRITE INTO A?`, `MUTED STEPS ARE CLEARED`, with YES on green and NO on orange.
+14. Push orange. Expected: `CANCELLED`, nothing changed.
+15. Hold Shift and push green again, then push green. Expected: `WRITTEN INTO A  RHYTHM OFF`, and the rhythm shows `OFF`. Push white: every other step on the grid is now empty.
+16. Turn orange right. Expected: the same sound as step 4, now from the grid itself. Turn orange left.
+17. Hold Shift and push orange. Expected: `UNDONE`, and the whole scale is back.
+
+**Refusals.**
+
+18. Push white, turn white right twice, turn green right for `DELAY`, then hold Shift and push green. Expected: `DELAY MUTES NOTHING  USE MUTE`.
+19. Turn orange right, then hold Shift and push green. Expected: `STOP FIRST`. Turn orange left.
+
+**Chain, Drum and saving.**
+
+20. Make a page B with a different scale and a chain A > B (Shift + white push to the chain view). Set the rhythm to `NO 2` in `DELAY` and play. Expected: both pages play with a gap after each note, and the rhythm carries straight on from A into B.
+21. Press the Drum mode key and push white in Pattern+. Expected: Drum has its own rhythm, `OFF`, whatever Synth has.
+22. Turn the OP-1 off and on. Expected: Synth's rhythm, rotation and mode are as you left them.
+23. Save to a slot, set the rhythm `OFF`, then load the slot. Expected: the rhythm comes back. Loading a slot saved before 0.7.0 gives `OFF`.
 
 ## Octave test (0.5.2, Hundekraft 3.3)
 
