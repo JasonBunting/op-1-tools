@@ -5,27 +5,74 @@
 <title>op-1-tools</title>
 <meta name="description" content="Plugins and companion apps for the original OP-1 running Hundekraft, and their manuals.">
 <link rel="stylesheet" href="patternplus/manual/manual.css">
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:36px 32px;margin:0;padding:32px 0 56px;border-top:2px solid var(--ink)}
+.card{display:flex;flex-direction:column}
+.card .shot{display:block;background:#000;border-radius:10px;padding:14px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.card .shot img,.card .shot svg{display:block;width:100%;height:auto;aspect-ratio:2/1;border-radius:2px}
+.card .shot:hover{outline:2px solid var(--ink);outline-offset:3px}
+.card h2{font-size:24px;letter-spacing:-.6px;font-weight:600;margin:18px 0 6px}
+.card h2 a{text-decoration:none}
+.card p{margin:0 0 14px;color:var(--muted);font-size:14.5px;line-height:1.5;flex:1}
+.card .links{display:flex;gap:18px;font:11px/1.4 "SFMono-Regular",Consolas,monospace;letter-spacing:.04em;text-transform:uppercase}
+.card .links a{text-decoration-color:var(--line);text-underline-offset:3px}
+.card .links a:hover{text-decoration-color:var(--ink)}
+.card .ver{color:var(--muted)}
+.closing{margin:0;padding:0 0 40px;color:var(--muted);font-size:14px}
+</style>
 </head>
 <body>
 <header><a href="index.html" class="wordmark">op-1-tools <span>plugins for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · HUNDEKRAFT 3.3.2</span></header>
 <main>
-<section class="intro"><div class="eyebrow">OP-1-TOOLS / MANUALS</div><h1>Plugins for the original OP-1.</h1><p>Plugins and companion apps for the original OP-1 running <a href="https://hundekraft.github.io/op1-workshop/" target="_blank" rel="noopener noreferrer">Hundekraft</a>. Each has a manual for playing it; the source, builds and device tests are on <a href="https://github.com/JasonBunting/op-1-tools">GitHub</a>.</p><div class="manual-actions"><a href="https://github.com/JasonBunting/op-1-tools">Source ↗</a><a href="https://github.com/JasonBunting/op-1-tools/releases">Releases ↗</a></div></section>
-<div class="manual-grid" style="display:block">
-<article class="manual-body">
-<section class="chapter" id="manuals"><h2>Manuals</h2>
-<div class="table"><table><thead><tr><th scope="col">Project</th><th scope="col">What it is</th></tr></thead><tbody>
-<tr><td data-label="Project"><a href="patternplus/manual/manual.html">Pattern+</a></td><td data-label="What it is">A sequencer like stock Pattern, plus pages, chains, rhythms and saving</td></tr>
-<tr><td data-label="Project"><a href="mouth/manual/manual.html">Mouth</a></td><td data-label="What it is">A singing, babbling voice synth: vowels, bodies from giant to tiny, and made-up words</td></tr>
-<tr><td data-label="Project"><a href="ratatoskr/manual/manual.html">Ratatoskr</a></td><td data-label="What it is">Grains from the sampler's recording around a squirrel playhead that holds, travels, bounces, wanders or jumps up a tree</td></tr>
-<tr><td data-label="Project"><a href="norn/manual/manual.html">Norn</a></td><td data-label="What it is">Synthesis models from Mutable Instruments' Plaits: waveshaper, two-operator FM, formant and wave terrain</td></tr>
-<tr><td data-label="Project"><a href="rotor147/manual/manual.html">rotor147</a></td><td data-label="What it is">A rotary speaker effect: horn and bass rotors with their own inertia, drive, close or distant mics</td></tr>
-<tr><td data-label="Project"><a href="bifrost/manual/manual.html">Bifrost</a></td><td data-label="What it is">Plug a USB MIDI keyboard straight into the OP-1 and play it, no computer needed</td></tr>
-<tr><td data-label="Project"><a href="mirror/manual/manual.html">OP-1 Mirror</a></td><td data-label="What it is">Shows the OP-1's screen live on Windows or an Android phone</td></tr>
-</tbody></table></div>
-<p>Shared as-is, in the hope it helps. It is a personal project and not actively supported, so fork freely.</p>
+<section class="intro"><div class="eyebrow">OP-1-TOOLS / MANUALS</div><h1>Plugins for the original OP-1.</h1><p>Plugins and companion apps for the original OP-1 running <a href="https://hundekraft.github.io/op1-workshop/" target="_blank" rel="noopener noreferrer">Hundekraft</a>. Each has a manual for playing it and a download; the source, builds and device tests are on <a href="https://github.com/JasonBunting/op-1-tools">GitHub</a>.</p><div class="manual-actions"><a href="https://github.com/JasonBunting/op-1-tools">Source ↗</a><a href="https://github.com/JasonBunting/op-1-tools/releases">Releases ↗</a></div></section>
+
+<section class="cards" aria-label="Plugins">
+
+<article class="card"><a class="shot" href="patternplus/manual/manual.html"><img src="patternplus/manual/img/grid.png" alt="Pattern+ on the OP-1: the step grid with notes, swing 55%, HOLD, and page B of four" loading="lazy"></a>
+<h2><a href="patternplus/manual/manual.html">Pattern+</a></h2><p>A sequencer like stock Pattern, plus pages, chains, rhythms, cut, copy and paste, undo and saved collections.</p>
+<div class="links"><a href="patternplus/manual/manual.html">Manual</a><a href="https://github.com/JasonBunting/op-1-tools/releases/tag/patternplus-v0.7.0">Download</a><span class="ver">v0.7.0</span></div></article>
+
+<article class="card"><a class="shot" href="mouth/manual/manual.html"><img src="mouth/manual/img/screen.png" alt="Mouth on the OP-1: a cartoon mouth singing a vowel, with its knobs along the bottom" loading="lazy"></a>
+<h2><a href="mouth/manual/manual.html">Mouth</a></h2><p>A singing, babbling voice synth: vowels, bodies from giant to tiny, and made-up words.</p>
+<div class="links"><a href="mouth/manual/manual.html">Manual</a><a href="https://github.com/JasonBunting/op-1-tools/releases/tag/mouth-v0.5.3">Download</a><span class="ver">v0.5.3</span></div></article>
+
+<article class="card"><a class="shot" href="ratatoskr/manual/manual.html"><img src="ratatoskr/manual/img/screen.png" alt="Ratatoskr on the OP-1: the recording as a tree between an eagle and a dragon, the squirrel playhead beside it" loading="lazy"></a>
+<h2><a href="ratatoskr/manual/manual.html">Ratatoskr</a></h2><p>Grains from the sampler's recording, around a squirrel playhead that holds, travels, bounces, wanders or jumps up a tree.</p>
+<div class="links"><a href="ratatoskr/manual/manual.html">Manual</a><a href="https://github.com/JasonBunting/op-1-tools/releases/tag/ratatoskr-v0.3.11">Download</a><span class="ver">v0.3.11</span></div></article>
+
+<article class="card"><a class="shot" href="norn/manual/manual.html"><img src="norn/manual/img/screen.png" alt="Norn on the OP-1: three keepers holding green, white and orange threads woven by the knobs" loading="lazy"></a>
+<h2><a href="norn/manual/manual.html">Norn</a></h2><p>Synthesis models from Mutable Instruments' Plaits: waveshaper, two-operator FM, formant and wave terrain.</p>
+<div class="links"><a href="norn/manual/manual.html">Manual</a><a href="https://github.com/JasonBunting/op-1-tools/releases/tag/norn-v0.5.2">Download</a><span class="ver">v0.5.2</span></div></article>
+
+<article class="card"><a class="shot" href="rotor147/manual/manual.html"><img src="rotor147/manual/img/screen.png" alt="rotor147 on the OP-1: the horn and bass rotors spinning, with their speeds and the knob rows" loading="lazy"></a>
+<h2><a href="rotor147/manual/manual.html">rotor147</a></h2><p>A rotary speaker effect: horn and bass rotors with their own inertia, drive, and close or distant mics.</p>
+<div class="links"><a href="rotor147/manual/manual.html">Manual</a><a href="https://github.com/JasonBunting/op-1-tools/releases/tag/rotor147-v0.2.2">Download</a><span class="ver">v0.2.2</span></div></article>
+
+<article class="card"><a class="shot" href="bifrost/manual/manual.html" aria-label="Bifrost manual"><svg viewBox="0 0 400 200" role="img" aria-label="A rainbow bridge from a keyboard to the OP-1">
+<g fill="none" stroke-width="7" stroke-linecap="round">
+<path d="M70 150 A130 110 0 0 1 330 150" stroke="#ff8c3a"/>
+<path d="M84 150 A116 96 0 0 1 316 150" stroke="#ffffff"/>
+<path d="M98 150 A102 82 0 0 1 302 150" stroke="#00ed95"/>
+<path d="M112 150 A88 68 0 0 1 288 150" stroke="#4d9eff"/>
+</g>
+<g fill="none" stroke="#8a8c8e" stroke-width="2"><rect x="30" y="152" width="80" height="26" rx="3"/><rect x="290" y="152" width="80" height="26" rx="3"/></g>
+<g fill="#8a8c8e"><rect x="36" y="158" width="6" height="14"/><rect x="46" y="158" width="6" height="14"/><rect x="56" y="158" width="6" height="14"/><rect x="66" y="158" width="6" height="14"/><rect x="76" y="158" width="6" height="14"/><rect x="86" y="158" width="6" height="14"/><rect x="96" y="158" width="6" height="14"/>
+<rect x="298" y="158" width="26" height="14" rx="2"/><circle cx="334" cy="165" r="4"/><circle cx="346" cy="165" r="4"/><circle cx="358" cy="165" r="4"/></g>
+</svg></a>
+<h2><a href="bifrost/manual/manual.html">Bifrost</a></h2><p>Plug a USB MIDI keyboard straight into the OP-1 through an OTG adapter and play it, no computer needed.</p>
+<div class="links"><a href="bifrost/manual/manual.html">Manual</a><a href="https://github.com/JasonBunting/op-1-tools/releases/tag/bifrost-v0.2.0">Download</a><span class="ver">v0.2.0</span></div></article>
+
+<article class="card"><a class="shot" href="mirror/manual/manual.html" aria-label="OP-1 Mirror manual"><svg viewBox="0 0 400 200" role="img" aria-label="OP-1 Mirror's icon: a screen of bars and their reflection">
+<g transform="translate(200 100) scale(.62) translate(-228 -228)">
+<rect x="96" y="136" width="264" height="184" rx="20" fill="#000" stroke="#D8DEE4" stroke-width="10"/>
+<g fill="#4DD8E6"><rect x="124" y="204" width="16" height="20" rx="4"/><rect x="156" y="180" width="16" height="44" rx="4"/><rect x="188" y="152" width="16" height="72" rx="4"/><rect x="220" y="188" width="16" height="36" rx="4"/><rect x="252" y="164" width="16" height="60" rx="4"/><rect x="284" y="196" width="16" height="28" rx="4"/><rect x="316" y="208" width="16" height="16" rx="4"/></g>
+<g fill="#4DD8E6" opacity=".4"><rect x="124" y="232" width="16" height="20" rx="4"/><rect x="156" y="232" width="16" height="44" rx="4"/><rect x="188" y="232" width="16" height="72" rx="4"/><rect x="220" y="232" width="16" height="36" rx="4"/><rect x="252" y="232" width="16" height="60" rx="4"/><rect x="284" y="232" width="16" height="28" rx="4"/><rect x="316" y="232" width="16" height="16" rx="4"/></g>
+</g></svg></a>
+<h2><a href="mirror/manual/manual.html">OP-1 Mirror</a></h2><p>Shows the OP-1's screen live on Windows or an Android phone: a plugin plus two viewer apps.</p>
+<div class="links"><a href="mirror/manual/manual.html">Manual</a><a href="https://github.com/JasonBunting/op-1-tools/releases/tag/mirror-v1.0.0">Download</a><span class="ver">v1.0.0</span></div></article>
+
 </section>
-</article>
-</div>
+<p class="closing">Shared as-is, in the hope it helps. It is a personal project and not actively supported, so fork freely.</p>
 </main>
 <footer><span>By Jason Bunting. Plugins GPL-3.0-or-later with the OP-1 firmware permission; the rest MIT.</span><span>Styled after the hundekraft manual. Not affiliated with Teenage Engineering.</span></footer>
 </body>
