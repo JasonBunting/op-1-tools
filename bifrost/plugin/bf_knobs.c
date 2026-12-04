@@ -5,9 +5,11 @@
  *      clicks it (encoder push 0x3B + k through op1_key_push) and waits for the page flag (op1_eng_page) to follow;
  *   4. then it turns the encoder: ticks into R246's encoder accumulators, as Hundekraft's MIDI encoder CCs do
  *      (kennel/kn_ccmap.c: 0x01DD5250, 2 ticks a detent, then KeyHandler::signal 0x019C2F04).
- * A click that doesn't flip the page within 150 ms means that knob has no page 2 on this sound (its push may be a
- * latch, freeze for one): Bifrost clicks again at once, which undoes a latch, and turns page 1 from then on, until
- * the sound changes. Anywhere but an engine's main page both rows simply turn the encoders.
+ * A click that doesn't flip the page within 400 ms means that knob has no page 2 on this sound (its push may be a
+ * latch, freeze for one): Bifrost clicks again at once, which undoes a latch, and turns page 1 for the next 5 s (then
+ * it tries again, so a slow moment never sticks). Anywhere but an engine's main page both rows simply turn the encoders.
+ * Speed (KNOB SPEED, 1x..4x detents a step) and acceleration (KNOB ACCEL: quick steps count up to 4x, as a fast hand on
+ * the OP-1's own encoders) scale the detents.
  * Learning (the LEARN KNOBS row): each new CC is the next knob, its first values tell absolute from relative
  * (knobmap.h km_detect); after the eighth, or when the row is switched off, the knobs are saved and the row goes off.
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
@@ -31,12 +33,23 @@
 #define ENC_PUSH   0x3B                                        /* key codes of the encoder pushes, blue..orange */
 
 static inline uint32_t cycles(void) { uint32_t c; __asm__ volatile("%0 = CYCLES;" : "=d"(c)); return c; }
+static uint64_t now64(void)
+{
+    uint32_t lo, hi, hi2;
+    do {                                                         /* CYCLES2 changes when CYCLES wraps */
+        __asm__ volatile("%0 = CYCLES2;" : "=d"(hi));
+        __asm__ volatile("%0 = CYCLES;" : "=d"(lo));
+        __asm__ volatile("%0 = CYCLES2;" : "=d"(hi2));
+    } while (hi != hi2);
+    return (uint64_t)hi << 32 | lo;
+}
 static inline uint32_t irq_off(void) { uint32_t m; __asm__ volatile("cli %0;" : "=d"(m)); return m; }
 static inline void irq_on(uint32_t m) { __asm__ volatile("sti %0;" : : "d"(m)); }
 
 static km_map map;
 static km_learn learn;
-static uint8_t map_on, learning;
+static uint8_t map_on, learning, speed = 1, accel;
+static uint32_t last_msg[KM_KNOBS];                            /* CYCLES at each knob's last message (acceleration) */
 static char msg[40];
 
 /* per encoder: detents waiting for their page */
@@ -45,6 +58,7 @@ static int8_t want[4] = { -1, -1, -1, -1 };
 static uint8_t clicked[4];
 static uint32_t click_t[4];
 static int32_t no_page2[4] = { -1, -1, -1, -1 };              /* the sound (slot << 16 | selector) without one */
+static uint64_t no_page2_t[4];                                 /* ... until 5 s after this */
 
 static int32_t sound_key(void) { const int s = SYNTH_SLOT & 7; return s << 16 | (uint16_t)ENG_WORD4(s); }
 
@@ -67,13 +81,15 @@ void bfk_service(void)
         if (want[k] < 0) continue;
         if (CUR_SCREEN != ENG_SCREEN) { turn(k, pend[k]); done(k); continue; }   /* no pages here */
         const int page = op1_eng_page[k] != 0;
-        if (page == want[k] || (want[k] == 1 && no_page2[k] == sound_key())) {
+        const int nop2 = no_page2[k] == sound_key() && now64() - no_page2_t[k] < 5000ull * CYC_MS;
+        if (page == want[k] || (want[k] == 1 && nop2)) {
             turn(k, pend[k]); done(k); continue;
         }
         if (!clicked[k]) { click(k); clicked[k] = 1; click_t[k] = cycles(); continue; }
-        if (cycles() - click_t[k] > 150 * CYC_MS) {             /* the click flipped nothing: no page 2 here */
+        if (cycles() - click_t[k] > 400 * CYC_MS) {             /* the click flipped nothing: no page 2 here */
             click(k);                                           /* undo it (a latch goes back) */
             no_page2[k] = sound_key();
+            no_page2_t[k] = now64();
             turn(k, pend[k]); done(k);
         }
     }
@@ -130,7 +146,11 @@ int bfk_take(const uint8_t *pk)
     if (!map_on) return 0;
     const int i = km_find(&map, ch, cc);
     if (i < 0) return 0;
-    const int d = km_delta(&map, i, v), k = i & 3, w = i >= 4;
+    int d = km_delta(&map, i, v) * speed;
+    const int k = i & 3, w = i >= 4;
+    const uint32_t t = cycles(), dt = (t - last_msg[i]) / CYC_MS;
+    last_msg[i] = t;
+    if (accel && d) d *= dt <= 8 ? 4 : dt <= 16 ? 3 : dt <= 32 ? 2 : 1;
     if (want[k] >= 0 && want[k] != w) done(k);                  /* turned the other row before this one landed */
     want[k] = (int8_t)w;
     pend[k] = (int16_t)(pend[k] + d);
@@ -140,6 +160,9 @@ int bfk_take(const uint8_t *pk)
 void bfk_settings(void)
 {
     map_on = op1_setting_value(FEAT, "knobs") != 0;
+    speed = (uint8_t)(op1_setting_value(FEAT, "speed") + 1);   /* choice 0..3: 1x..4x */
+    if (speed < 1 || speed > 4) speed = 1;
+    accel = op1_setting_value(FEAT, "accel") != 0;
     const int l = op1_setting_value(FEAT, "learn") != 0;
     if (l && !learning) {
         learning = 1;

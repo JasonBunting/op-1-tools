@@ -13,6 +13,9 @@ typedef struct {
     uint16_t maxp;      /* its wMaxPacketSize (11 bits) */
     uint8_t iface;      /* the MIDI streaming interface's number */
     uint8_t n_iface;    /* interface descriptors seen */
+    uint8_t out_ep;     /* the MIDI OUT endpoint's number, 0: none (the device takes no MIDI) */
+    uint8_t out_type;   /* 2 bulk, 3 interrupt */
+    uint16_t out_maxp;
 } ud_midi;
 
 /* Walks a whole configuration descriptor (cfg, len bytes). 1 when a MIDI streaming interface (class 1, subclass 3)
@@ -20,6 +23,7 @@ typedef struct {
 static inline int ud_find_midi(const uint8_t *cfg, int len, ud_midi *m)
 {
     m->cfg = 0; m->ep = 0; m->ep_type = 0; m->maxp = 0; m->iface = 0; m->n_iface = 0;
+    m->out_ep = 0; m->out_type = 0; m->out_maxp = 0;
     if (len < 9 || cfg[1] != 2) return 0;
     m->cfg = cfg[5];
     int in_midi = 0;
@@ -28,14 +32,14 @@ static inline int ud_find_midi(const uint8_t *cfg, int len, ud_midi *m)
         if (dl < 2 || p + dl > len) break;
         if (dt == 4 && dl >= 9) {                                  /* interface */
             m->n_iface++;
-            in_midi = cfg[p + 5] == 1 && cfg[p + 6] == 3;
+            in_midi = cfg[p + 5] == 1 && cfg[p + 6] == 3 && (!m->ep || cfg[p + 2] == m->iface);
             if (in_midi && !m->ep) m->iface = cfg[p + 2];
-        } else if (dt == 5 && dl >= 7 && in_midi && !m->ep) {      /* an endpoint of the MIDI interface */
+        } else if (dt == 5 && dl >= 7 && in_midi) {                  /* an endpoint of the MIDI interface */
             int addr = cfg[p + 2], type = cfg[p + 3] & 3;
-            if ((addr & 0x80) && (type == 2 || type == 3)) {
-                m->ep = (uint8_t)(addr & 15);
-                m->ep_type = (uint8_t)type;
-                m->maxp = (uint16_t)((cfg[p + 4] | cfg[p + 5] << 8) & 0x7FF);
+            const uint16_t mp = (uint16_t)((cfg[p + 4] | cfg[p + 5] << 8) & 0x7FF);
+            if (type == 2 || type == 3) {
+                if ((addr & 0x80) && !m->ep) { m->ep = (uint8_t)(addr & 15); m->ep_type = (uint8_t)type; m->maxp = mp; }
+                if (!(addr & 0x80) && !m->out_ep) { m->out_ep = (uint8_t)(addr & 15); m->out_type = (uint8_t)type; m->out_maxp = mp; }
             }
         }
         p += dl;

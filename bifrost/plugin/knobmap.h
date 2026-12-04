@@ -37,19 +37,20 @@ static inline int km_find(const km_map *m, int ch, int cc)
     return -1;
 }
 
-/* An absolute knob turned one way steps steadily through positions (60, 61, 62); a relative one stays in a small band
- * without a trend (65, 65, 66, 65 near 64: offset binary; 1, 1, 2 or 127, 126, 127 near the ends: two's complement). */
+/* A relative knob turned steadily sends the same step again and again (65, 65, 65 near 64: offset binary; 1, 1, 2 or
+ * 127, 127 near the ends: two's complement). An absolute knob never sends the same position twice in a row, however it
+ * is turned (64, 65, 64 is a jiggle); at its end it sends nothing more. So a repeat means relative (a repeated 0 stays
+ * ambiguous: no relative code uses 0). */
 static inline int km_detect(const uint8_t *s, int n)
 {
     if (n < 3) return KM_ABS;
-    int near64 = 0, ends = 0, up = 1, down = 1;
+    int near64 = 0, ends = 0, rep = 0;
     for (int i = 0; i < n; i++) {
         if (s[i] != 64 && s[i] >= 57 && s[i] <= 71) near64++;
-        if ((s[i] >= 1 && s[i] <= 7) || (s[i] >= 121 && s[i] <= 127)) ends++;
-        if (i && s[i] <= s[i - 1]) up = 0;
-        if (i && s[i] >= s[i - 1]) down = 0;
+        if ((s[i] >= 1 && s[i] <= 7) || s[i] >= 121) ends++;
+        if (i && s[i] == s[i - 1] && s[i] != 0) rep++;
     }
-    if (up || down) return KM_ABS;                              /* a steady trend: positions */
+    if (!rep) return KM_ABS;
     if (near64 == n) return KM_REL64;
     if (ends == n) return KM_REL2C;
     return KM_ABS;

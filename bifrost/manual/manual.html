@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="manual.css">
 </head>
 <body>
-<header><a href="manual.html" class="wordmark">Bifrost <span>a bridge for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · HUNDEKRAFT 3.3.2 · BIFROST 0.2.0</span></header>
+<header><a href="manual.html" class="wordmark">Bifrost <span>a bridge for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · HUNDEKRAFT 3.3.2 · BIFROST 0.4.0</span></header>
 <main>
 <section class="intro"><div class="eyebrow">BIFROST / MANUAL</div><h1>Your keyboard, straight in.</h1><p>Bifrost lets you plug a USB MIDI keyboard or controller straight into the OP-1, with no computer in between, and play it. The OP-1 powers the keyboard from its battery and plays its notes as it plays MIDI from a computer.</p></section>
 <div class="manual-grid">
@@ -15,12 +15,14 @@
 <li><a href="#need">What you need</a></li>
 <li><a href="#start">Get started</a></li>
 <li><a href="#play">Playing</a></li>
-<li><a href="#knobs">Knobs: your controller as the OP-1's encoders</a><ol><li><a href="#learn">Learning your knobs</a></li><li><a href="#pages">Page 1 and page 2</a></li></ol></li>
+<li><a href="#knobs">Knobs: your controller as the OP-1's encoders</a><ol><li><a href="#learn">Learning your knobs</a></li><li><a href="#pages">Page 1 and page 2</a></li><li><a href="#speed">Speed and acceleration</a></li></ol></li>
+<li><a href="#tempo">Tempo: the OP-1 leads</a></li>
 <li><a href="#plug">Plugging and unplugging</a></li>
 <li><a href="#off">Turning it off</a></li>
 <li><a href="#messages">Messages</a></li>
 <li><a href="#limits">Limits</a></li>
 <li><a href="#credits">Where it comes from</a></li>
+<li><a href="#devices">Appendix: using Bifrost with your devices</a><ol><li><a href="#mpk-mini-plus">AKAI MPK mini Plus</a></li></ol></li>
 </ol></details>
 <article class="manual-body">
 
@@ -62,14 +64,33 @@
 <li>Turn each knob a little, one at a time, in this order: the top row left to right, then the bottom row left to right. After each, a pop-up names the next one.</li>
 <li>After the eighth, <span class="lcd">8 knobs learned</span> shows and <span class="lcd">LEARN KNOBS</span> goes off by itself. With fewer knobs, set it off yourself after the last one.</li>
 </ol>
-<p>Bifrost remembers the knobs across restarts. It also works out by itself whether each knob sends a position or a change, so either setting on the controller works. If yours offers a "relative" mode for its knobs, use it: a knob that sends positions stops at its ends, while a relative one can keep turning.</p>
+<p>Bifrost remembers the knobs across restarts. It also works out by itself whether each knob sends a position or a change, so either setting on the controller works. If yours offers a "relative" mode for its knobs, use it: a knob that sends positions has ends of its own, and once it reaches one it stops sending, so the OP-1 value can only go as far as that knob could. A relative knob has no ends. Change the mode before learning, and learn again after changing it.</p>
 </div>
 <div class="sub">
 <h3 id="pages">Page 1 and page 2</h3>
 <p>On a plugin engine's main page, pushing an encoder switches it to its page 2. Your controller's knobs can't be pushed, so Bifrost pushes for you: turn a bottom-row knob and its encoder switches to page 2 first, then turns. Turn a top-row knob and it switches back. You see the page change on the OP-1, as if you had pushed the encoder.</p>
-<aside class="note note-note"><span>Note</span><p>Some engines use an encoder's push for something else, a freeze switch for one. When a push doesn't switch the page, Bifrost pushes once more straight away, which puts that switch back, and the bottom-row knob turns page 1 instead until you change sounds.</p></aside>
+<aside class="note note-note"><span>Note</span><p>Some engines use an encoder's push for something else, a freeze switch for one. When a push doesn't switch the page, Bifrost pushes once more straight away, which puts that switch back, and for the next 5 seconds the bottom-row knob turns page 1 instead. Then it tries the page again.</p></aside>
 <p>To turn the knob map off and let your controller's knobs send plain MIDI, set <span class="lcd">KNOB MAP</span> off on the <span class="lcd">BIFROST</span> page.</p>
 </div>
+<div class="sub">
+<h3 id="speed">Speed and acceleration</h3>
+<p>Two rows on the <span class="lcd">BIFROST</span> page change how far a knob turns the OP-1:</p>
+<ol>
+<li><span class="lcd">KNOB SPEED</span>: <span class="lcd">1X</span> turns the OP-1's encoder one click for each step the knob sends; <span class="lcd">2X</span> to <span class="lcd">4X</span> go further for the same turn.</li>
+<li><span class="lcd">KNOB ACCEL</span>: on, a quick turn goes further than a slow one, up to four times, as the OP-1's own encoders do. Off, every step is the same size whatever the speed.</li>
+</ol>
+<p>Both start at the plainest setting: <span class="lcd">1X</span> and acceleration off.</p>
+</div>
+</section>
+
+<section class="chapter" id="tempo"><h2>Tempo: the OP-1 leads</h2>
+<p>Bifrost sends the OP-1's tempo to the plugged-in device as MIDI clock, so an arpeggiator or sequencer on the device can play in time with the OP-1. The OP-1 always leads: change its tempo, or let it follow a MIDI clock of its own, and the device follows.</p>
+<ol>
+<li>The clock runs all the time a device is connected, whether the tape plays or not. Bifrost sends a start when the device connects.</li>
+<li>The clock only sets the device's tempo. Its arpeggiator still plays only when you switch it on and hold or latch notes.</li>
+<li>Set the device to follow an external MIDI clock; each device does that its own way. For the AKAI MPK mini Plus, see <a href="#mpk-mini-plus">the appendix</a>.</li>
+<li>To stop sending, set <span class="lcd">SEND TEMPO</span> off on the <span class="lcd">BIFROST</span> page. Bifrost then sends a stop.</li>
+</ol>
 </section>
 
 <section class="chapter" id="plug"><h2>Plugging and unplugging</h2>
@@ -101,7 +122,7 @@
 
 <section class="chapter" id="limits"><h2>Limits</h2>
 <ol>
-<li>Notes go one way, from the keyboard to the OP-1. Nothing is sent back to the keyboard.</li>
+<li>Notes go one way, from the keyboard to the OP-1. The only thing Bifrost sends back is the OP-1's tempo.</li>
 <li>The knob map is for knobs. Faders, pads and buttons send their MIDI as usual.</li>
 <li>One device at a time, plugged in directly. USB hubs aren't supported.</li>
 <li>While the adapter is in, the OP-1 powers the port from its battery and doesn't charge. Take the adapter out when you're done.</li>
@@ -111,6 +132,23 @@
 
 <section class="chapter" id="credits"><h2>Where it comes from</h2>
 <p>The OP-1's hardware can be a USB host, but its stock firmware never uses that. How the OP-1 switches its port into host mode and powers it was worked out from the stock firmware and from how Opus, LizardMan's OP-1 firmware mod, does it on the same hardware. Bifrost's code is its own.</p>
+</section>
+
+<section class="chapter" id="devices"><h2>Appendix: using Bifrost with your devices</h2>
+<p>Notes for particular controllers: what to set on the device so it works well with Bifrost.</p>
+<div class="sub">
+<h3 id="mpk-mini-plus">AKAI MPK mini Plus</h3>
+<p>Plays and connects with no changes. For the knob map, set its eight knobs to Relative first: they are endless, but in Absolute mode they keep their own position from 0 to 127 and stop sending at either end (Akai's <a href="https://cdn.inmusicbrands.com/akai/attachments/mpkminiplus/MPK%20mini%20Plus%20-%20User%20Guide%20-%20v1.2.pdf">MPK mini Plus User Guide</a>, pages 12 and 21).</p>
+<ol>
+<li>On a computer, open Akai's <strong>MPK mini Plus Program Editor</strong> and connect the MPK mini Plus with its USB cable.</li>
+<li>Under each of the eight knobs, click the field just below the knob and choose <strong>Relative</strong>. Leave the CC numbers as they are; Bifrost learns whatever they are.</li>
+<li>Send the program to the MPK mini Plus with the editor, and save it on the keyboard: hold <strong>Shift</strong> and press <strong>Home / Save</strong>, then pick a program slot.</li>
+<li>Plug the MPK mini Plus into the OP-1 through the OTG cable and <a href="#learn">learn the knobs again</a>.</li>
+</ol>
+<p>The keyboard's own Edit menu (hold <strong>Shift</strong> and press <strong>Prog Select</strong>, then turn the encoder next to the display) also lists each knob's Absolute / Relative setting, though the guide doesn't say how to pick which knob it edits.</p>
+<p><strong>The arpeggiator and the OP-1's tempo.</strong> The MPK mini Plus's arpeggiator runs on its own clock unless told to follow MIDI clock. To have it follow a tempo sent to it, set its clock to External: hold <strong>Arp</strong> and press the <strong>C#5</strong> key (labelled Sync), or hold <strong>Shift</strong> and press <strong>Arp</strong> and set Clock in that menu. With an external clock its Tap Tempo button does nothing, and its arpeggiator follows the tempo Bifrost sends from the OP-1 (<a href="#tempo">Tempo</a>). Set it back to Internal to use its own tempo again.</p>
+<p>The guide describes the knob next to the display as the keyboard's own menu control. Bifrost only maps the eight knobs you learn, so it moves nothing on the OP-1 either way.</p>
+</div>
 </section>
 
 </article>

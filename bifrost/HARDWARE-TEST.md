@@ -1,7 +1,8 @@
-# Bifrost: hardware test (0.2.0)
+# Bifrost: hardware test (0.4.0)
 
 Does Bifrost start on its own, play the AKAI, survive unplugging, give the USB port back, and do the AKAI's knobs turn
-the OP-1's encoders? About 25 minutes. 0.1.0 already passed steps 2 and 3; step 7 is new in 0.2.0.
+the OP-1's encoders? About 35 minutes. Step 8 (tempo) is new in 0.4.0. 0.1.0 already passed steps 2 and 3. Before step 7, set the AKAI's knobs to
+Relative: the manual's appendix (AKAI MPK mini Plus) has the steps.
 
 You need: the OP-1 on Hundekraft 3.3.2, the computer with the workshop open, `build/bifrost.knl`, the AKAI keyboard with
 its USB cable, and the mini-USB OTG cable.
@@ -14,7 +15,8 @@ If anything goes wrong at any point, switch the OP-1 off and on again: that puts
    fight over the USB port). Press **Review changes**, then **Send to OP-1**. The OP-1 restarts.
 2. Hold **Shift** and press **Help**, then press **T3**. Hold **Shift** and turn **blue** one click at a time until the
    page titled **BIFROST** shows.
-   - Expect: three rows: **USB KEYBOARD** on, **KNOB MAP** on, **LEARN KNOBS** off.
+   - Expect: six rows: **USB KEYBOARD** on, **SEND TEMPO** on, **KNOB MAP** on, **KNOB SPEED** 1X, **KNOB ACCEL** off,
+     **LEARN KNOBS** off.
 3. Press the **synth key** and pick any sound you like.
 4. Unplug the computer's USB cable from the OP-1.
 
@@ -76,8 +78,33 @@ You need a plugin engine with a page 2 on its knobs, such as Ratatoskr (orange's
    - Expect: the value moves from where it is; it doesn't jump.
 9. Press **T2** (the envelope) and turn the top-row knobs.
    - Expect: they change attack, decay, sustain and release, as the OP-1's encoders would.
-10. Switch the OP-1 off and on, plug everything back in, and turn a knob.
+10. Turn a top-row knob slowly, then fast.
+    - Expect: slow moves the value a little, fast moves it more, and it never gets stuck at some point while the
+      OP-1's value still has room.
+11. On the **BIFROST** page, set **KNOB SPEED** to 2X, then try 3X and 4X.
+    - Expect: the same turn goes further each time. Pick what you like.
+12. Set **KNOB ACCEL** on and turn fast.
+    - Expect: a quick turn goes much further than a slow one. Keep it on or off as you like.
+13. Change the AKAI's arp settings (its buttons and the knob by the display), then turn the bottom-row right knob
+    again.
+    - Expect: orange still goes to its page 2.
+14. Switch the OP-1 off and on, plug everything back in, and turn a knob.
     - Expect: the knobs still work (Bifrost remembered them).
+
+## 8. The OP-1's tempo on the AKAI's arpeggiator
+
+1. On the AKAI, set the arpeggiator's clock to External: hold **Arp** and press the **C#5** key (labelled Sync), until
+   the AKAI's display shows External. (Or hold **Shift**, press **Arp**, and set Clock with the knob by the display.)
+2. Plug the AKAI into the OP-1 and wait for "connected".
+3. Press the **Arp** button on the AKAI, then hold a chord.
+   - Expect: the arpeggio plays at the OP-1's tempo.
+4. On the OP-1, press the **tempo key** (the metronome) and turn blue to change the BPM.
+   - Expect: the AKAI's arpeggio speeds up and slows down with it.
+5. Press the AKAI's **Arp** button again.
+   - Expect: the arpeggio stops; held notes play as plain notes.
+6. On the **BIFROST** settings page, set **SEND TEMPO** off.
+   - Expect: with Arp on again, the arpeggio stops or holds (the AKAI has no clock now). Set **SEND TEMPO** back on.
+7. Set the AKAI's clock back to Internal when you want it to use its own tempo again (step 1 again).
 
 ## What to send back
 

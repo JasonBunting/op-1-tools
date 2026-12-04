@@ -8,8 +8,10 @@ You need a **mini-USB OTG adapter** (or an OTG cable): mini-USB plug on one end,
 has to be a real OTG one, which connects the plug's ID pin to ground; many sold as "OTG" are plain plugs that look the
 same and do nothing. The cable that came with the OP-1 is not one.
 
-Status: 0.2.0. 0.1.0 played an AKAI MPK mini Plus on the OP-1 (connect, unplug and replug, pop-ups); 0.2.0 adds the
-knob map, not yet tried on the OP-1. Grown from [research/usbprobe](../research/usbprobe/README.md). See
+Status: 0.4.0. 0.1.0 played an AKAI MPK mini Plus on the OP-1 (connect, unplug and replug, pop-ups). 0.2.0 added the
+knob map; on the device its knobs (then in Absolute mode) were range-limited and slow, and the bottom row could fall
+back to page 1. 0.3.0 fixes learning's absolute/relative test and the page-2 guess, and adds KNOB SPEED and
+KNOB ACCEL. 0.4.0 sends the OP-1's tempo to the device as MIDI clock (SEND TEMPO). Not yet tried on the OP-1. Grown from [research/usbprobe](../research/usbprobe/README.md). See
 [HARDWARE-TEST.md](HARDWARE-TEST.md).
 
 ## What it does
@@ -21,15 +23,17 @@ knob map, not yet tried on the OP-1. Grown from [research/usbprobe](../research/
    and everything Hundekraft does with MIDI.
 3. **Unplug and replug the keyboard** whenever you like ("... unplugged"). The 5 V stays on while the adapter is in.
 4. **Take the adapter out** and the USB port goes back to normal for the computer, the workshop, disk mode and Mirror.
-5. **A device that isn't MIDI** (a flash drive, a mouse) gets "not a midi device" and is left alone.
-6. **Knobs turn the OP-1's encoders.** Learn your controller's knobs once (LEARN KNOBS on the BIFROST settings page,
+5. **The OP-1's tempo goes to the device** as MIDI clock (SEND TEMPO, on by default), so its arpeggiator can follow
+   the OP-1. The clock runs all the time a device is connected, with a start on connect.
+6. **A device that isn't MIDI** (a flash drive, a mouse) gets "not a midi device" and is left alone.
+7. **Knobs turn the OP-1's encoders.** Learn your controller's knobs once (LEARN KNOBS on the BIFROST settings page,
    then turn them in order). The first four turn blue, green, white and orange on page 1, the next four on page 2.
    Bifrost pushes an encoder to the right page for you, and turns rather than sets, so nothing jumps between sounds.
    It works with any plugin's page 2, orange too. See the manual's knobs chapter.
-7. **Turn it off** on the settings page: **Shift** + **Help**, then **T3**, then Shift + turn blue to **BIFROST**, and
+8. **Turn it off** on the settings page: **Shift** + **Help**, then **T3**, then Shift + turn blue to **BIFROST**, and
    set **USB KEYBOARD** off. Off, the USB port is exactly as stock.
 
-Limits: notes go one way, keyboard to OP-1 (nothing is sent back to the keyboard); one device at a time, no hubs; while
+Limits: notes go one way, keyboard to OP-1 (only the tempo goes back); one device at a time, no hubs; while
 a device is plugged in the OP-1 powers it from its battery and doesn't charge.
 
 ## How it works
@@ -66,11 +70,26 @@ history in [research/usbprobe](../research/usbprobe/README.md). In short:
    offset binary, told apart while learning).
 2. On a plugin engine's main page (screen `0x14`), if the encoder shows the other page, Bifrost pushes it (key code
    `0x3B + k` through `op1_key_push`) and waits for `op1_eng_page[k]` to follow. A push that switches nothing within
-   150 ms means that knob has no page 2 on this sound (a latch, say): Bifrost pushes again, which undoes a latch, and
-   turns page 1 until the sound changes.
+   400 ms means that knob has no page 2 on this sound (a latch, say): Bifrost pushes again, which undoes a latch, and
+   turns page 1 for the next 5 s, then tries again.
 3. Then it turns the encoder as Hundekraft's MIDI encoder CCs do: ticks into R246's accumulators (`0x01DD5250`, two a
    detent) and `KeyHandler::signal` (`0x019C2F04`).
-4. The learned knobs are saved as `bifrost.kn` and `bifrost.k0`..`k7` (mode << 16 | channel << 8 | CC).
+4. KNOB SPEED multiplies the detents (1x..4x); KNOB ACCEL multiplies quick steps (a knob's messages 8 / 16 / 32 ms
+   apart count 4x / 3x / 2x).
+5. Learning tells a relative knob by a repeated value (a steady turn sends the same step again); an absolute knob
+   never sends the same position twice in a row.
+6. The learned knobs are saved as `bifrost.kn` and `bifrost.k0`..`k7` (mode << 16 | channel << 8 | CC).
+
+## Tempo out
+
+1. The feature's `tick` hook (audio thread, every 64-sample block) counts MIDI clock pulses, 24 a beat, from R246's
+   beat length (`op1_beat_t.len`: the BPM setting, or the MIDI clock the OP-1 follows). It runs free in real time, so
+   it goes on while the tape is stopped.
+2. The main loop sends the counted pulses (USB-MIDI `0F F8 00 00`) to the device's MIDI OUT endpoint through our TX
+   endpoint 2, one packet at a time. A backlog of more than four pulses (a slow pass) is dropped rather than sent in a
+   burst.
+3. A start (`FA`) goes first, when a device with a MIDI OUT endpoint connects or SEND TEMPO goes on; a stop (`FC`) when
+   SEND TEMPO goes off.
 
 ## Build and test
 

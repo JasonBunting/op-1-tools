@@ -24,11 +24,15 @@
 #define U_INDEX       UR(0x24)
 #define U_TESTMODE    UR(0x28)
 #define U_GLOBAL      UR(0x30)
+#define U_TXMAXP      UR(0x40)
 #define U_CSR0        UR(0x44)       /* INDEX 0 */
+#define U_TXCSR       UR(0x44)       /* INDEX 1.. */
 #define U_RXMAXP      UR(0x48)
 #define U_RXCSR       UR(0x4C)
 #define U_COUNT       UR(0x50)       /* COUNT0 / RXCOUNT */
 #define U_NAKLIMIT0   UR(0x58)
+#define U_TXTYPE      UR(0x54)
+#define U_TXINTERVAL  UR(0x58)
 #define U_RXTYPE      UR(0x5C)
 #define U_RXINTERVAL  UR(0x60)
 #define U_FIFO(n)     UR(0x80 + 8 * (n))
@@ -52,6 +56,14 @@
 #define RX_STALL      0x40
 #define RX_CLRTOG     0x80
 #define HOST_EP       1              /* our RX endpoint for the device's MIDI IN */
+#define TX_EP         2              /* our TX endpoint for the device's MIDI OUT */
+#define TX_PKTRDY     0x01
+#define TX_ERROR      0x04
+#define TX_FLUSH      0x08
+#define TX_STALL      0x20
+#define TX_CLRTOG     0x40
+#define TX_NAKTO      0x80
+#define TX_MODE       0x2000
 
 /* ---- R246 ---- */
 #define USB_PLUGGED_COUNT (*(volatile uint32_t *)0x018B62A8)   /* the power code counts "session on" to 50, then charges */
@@ -70,6 +82,9 @@ static inline void irq_on(uint32_t m) { __asm__ volatile("sti %0;" : : "d"(m)); 
 static uint8_t port_on, pwr_msg[2], mps0 = 8;
 static uint16_t sv_power, sv_global, sv_test, sv_txe, sv_rxe, sv_usbe, sv_index, sv_vplen;
 static uint32_t dropped;
+static uint8_t out_ok;                                         /* the device has a MIDI OUT endpoint, set up */
+static uint32_t outq[32];                                      /* packets for the device, main loop only */
+static uint8_t outq_r, outq_w;
 
 void bfu_keep_charger_off(void) { USB_PLUGGED_COUNT = 0; }
 uint16_t bfu_devctl(void) { return U_DEVCTL; }
@@ -116,7 +131,7 @@ void bfu_enter(void)
     ssync();
     clear_pending();
     U_POWER = (uint16_t)(sv_power & ~POWER_SOFTCON);           /* off the computer's bus */
-    U_GLOBAL = (uint16_t)(sv_global | 0x0001 | (1u << (7 + HOST_EP)));   /* enabled, our RX endpoint on */
+    U_GLOBAL = (uint16_t)(sv_global | 0x0001 | (1u << (7 + HOST_EP)) | (1u << TX_EP));   /* enabled, our endpoints on */
     U_FADDR = 0;
     U_VPLEN = 1;                                               /* as Opus */
     U_DEVCTL = BFU_SESSION;                /* unpowered: a VBUS error, or the A side, means an OTG adapter is in */
@@ -125,6 +140,8 @@ void bfu_enter(void)
 
 void bfu_leave(void)
 {
+    out_ok = 0; outq_r = outq_w = 0;
+    U_INDEX = TX_EP; U_TXCSR = TX_FLUSH; U_TXCSR = 0;
     U_INDEX = HOST_EP; U_RXCSR = 0;
     U_INDEX = 0; U_CSR0 = 0;
     U_DEVCTL = 0;
@@ -256,7 +273,43 @@ int bfu_enumerate(bfu_dev *d)
     U_RXINTERVAL = d->midi.ep_type == 3 ? 1 : 0;               /* bulk: no NAK limit, the request waits for data */
     U_RXCSR = RX_CLRTOG;
     U_RXCSR = RX_REQPKT;
+    out_ok = 0; outq_r = outq_w = 0;
+    if (d->midi.out_ep) {                                      /* the device takes MIDI: our TX endpoint to it */
+        U_INDEX = TX_EP;
+        U_TXMAXP = d->midi.out_maxp ? d->midi.out_maxp : 64;
+        U_TXTYPE = (uint16_t)(d->midi.out_type << 4 | d->midi.out_ep);
+        U_TXINTERVAL = d->midi.out_type == 3 ? 1 : 0;
+        U_TXCSR = TX_MODE | TX_CLRTOG | TX_FLUSH;
+        out_ok = 1;
+    }
     return BFU_OK;
+}
+
+int bfu_midi_out(const uint8_t *pk)
+{
+    if (!out_ok) return -1;
+    const uint8_t n = (uint8_t)((outq_w + 1) & 31);
+    if (n == outq_r) return -1;                                /* full: the device isn't taking them */
+    outq[outq_w] = (uint32_t)pk[0] | (uint32_t)pk[1] << 8 | (uint32_t)pk[2] << 16 | (uint32_t)pk[3] << 24;
+    outq_w = n;
+    return 0;
+}
+
+void bfu_out_service(void)
+{
+    if (!out_ok || outq_r == outq_w) return;
+    U_INDEX = TX_EP;
+    const uint16_t c = U_TXCSR;
+    if (c & (TX_ERROR | TX_STALL | TX_NAKTO)) {                /* a failed send: clear it, drop that packet */
+        U_TXCSR = TX_MODE | TX_FLUSH; U_TXCSR = TX_MODE | TX_CLRTOG;
+        return;
+    }
+    if (c & TX_PKTRDY) return;                                 /* the last one is still going */
+    const uint32_t w = outq[outq_r];
+    outq_r = (uint8_t)((outq_r + 1) & 31);
+    U_FIFO(TX_EP) = (uint16_t)w;
+    U_FIFO(TX_EP) = (uint16_t)(w >> 16);
+    U_TXCSR = TX_MODE | TX_PKTRDY;
 }
 
 static int push_packet(const uint8_t *pk)

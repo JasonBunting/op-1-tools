@@ -9,7 +9,7 @@
   ],
   "loadable": true,
   "author": "Jason Bunting",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "claims": [],
   "settings_title": "BIFROST",
   "settings": [
@@ -21,11 +21,46 @@
       "help": "Plays the OP-1 from a USB MIDI keyboard plugged in through a mini-USB OTG adapter. Off leaves the USB port as stock."
     },
     {
+      "id": "tempo",
+      "label": "SEND TEMPO",
+      "type": "onoff",
+      "default": 1,
+      "help": "Sends the OP-1's tempo to the device as MIDI clock, so an arpeggiator set to follow it plays in time."
+    },
+    {
       "id": "knobs",
       "label": "KNOB MAP",
       "type": "onoff",
       "default": 1,
       "help": "Your controller's knobs turn the OP-1's four encoders: the first four learned on page 1, the next four on page 2."
+    },
+    {
+      "id": "speed",
+      "label": "KNOB SPEED",
+      "type": "choice",
+      "default": 0,
+      "choices": [
+        {
+          "label": "1X"
+        },
+        {
+          "label": "2X"
+        },
+        {
+          "label": "3X"
+        },
+        {
+          "label": "4X"
+        }
+      ],
+      "help": "How far one step of a knob turns the OP-1's encoder: 1X is one click per step."
+    },
+    {
+      "id": "accel",
+      "label": "KNOB ACCEL",
+      "type": "onoff",
+      "default": 0,
+      "help": "On: a quick turn goes further, as on the OP-1's own encoders. Off: every step is the same size."
     },
     {
       "id": "learn",

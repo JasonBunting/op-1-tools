@@ -40,4 +40,6 @@ int bfu_enumerate(bfu_dev *d);      /* bus reset, then address, descriptors, con
  * first and returns 1 to keep it from the OP-1. */
 int bfu_poll_midi(int (*take)(const uint8_t *pk));
 uint32_t bfu_dropped(void);         /* packets the full ring refused */
+int bfu_midi_out(const uint8_t *pk);  /* a USB-MIDI packet for the device, queued; -1 when it takes no MIDI or is full */
+void bfu_out_service(void);         /* every pass while running: the next queued packet goes out */
 #endif

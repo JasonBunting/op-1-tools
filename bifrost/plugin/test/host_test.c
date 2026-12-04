@@ -48,8 +48,9 @@ int main(void)
     ud_midi m;
     CHECK(ud_find_midi(kbd, sizeof kbd, &m) == 1);
     CHECK(m.cfg == 1 && m.ep == 1 && m.ep_type == 2 && m.maxp == 64 && m.iface == 1 && m.n_iface == 2);
+    CHECK(m.out_ep == 2 && m.out_type == 2 && m.out_maxp == 64);
     CHECK(ud_find_midi(comp, sizeof comp, &m) == 1);
-    CHECK(m.cfg == 2 && m.ep == 2 && m.ep_type == 3 && m.maxp == 32 && m.iface == 1);
+    CHECK(m.cfg == 2 && m.ep == 2 && m.ep_type == 3 && m.maxp == 32 && m.iface == 1 && m.out_ep == 0);   /* IN only */
 
     static const unsigned char mouse[] = { 9, 2, 34, 0, 1, 1, 0, 0xA0, 50, 9, 4, 0, 0, 1, 3, 1, 2, 0,
                                            9, 0x21, 0x11, 1, 0, 1, 0x22, 52, 0, 7, 5, 0x81, 3, 4, 0, 10 };
@@ -83,6 +84,9 @@ int main(void)
     CHECK(km_detect(r2c_up, 5) == KM_REL2C && km_detect(r2c_dn, 4) == KM_REL2C);
     CHECK(km_detect(r64, 4) == KM_REL64 && km_detect(r64d, 3) == KM_REL64);
     CHECK(km_detect(r2c_up, 2) == KM_ABS);                                   /* too few to tell */
+    const uint8_t jig[] = { 64, 65, 64, 63, 64 }, jig2[] = { 65, 66, 65, 66 }, low[] = { 3, 2, 1, 2, 3 }, zeros[] = { 2, 1, 0, 0 };
+    CHECK(km_detect(jig, 5) == KM_ABS && km_detect(jig2, 4) == KM_ABS);        /* absolute, turned back and forth */
+    CHECK(km_detect(low, 5) == KM_ABS && km_detect(zeros, 4) == KM_ABS);       /* absolute near its bottom end */
 
     /* learning eight knobs, two kinds */
     km_learn l = { 0 }; km_map km = { 0 };
