@@ -206,6 +206,8 @@ I would use **internal tempo**, **swing at 50%**, and an explicitly recorded **f
 
 ## 7. Polyphony: remaining technical uncertainties
 
+**Update (2026-12-01):** R246 disassembly now answers several questions in this section: stock Pattern's 16 x 24 byte note grid, ascending-key dispatch, six-voice synth allocation, and twelve-voice drum allocation. See [R246 Pattern voice allocation investigation](R246-Pattern-Voice-Allocation.md) for evidence, conditional overload predictions, and open hardware tests. The table below records the earlier documentation-only state of research.
+
 The six-voice synth limit is reasonably well established, but several distinctions remain unresolved in the published documentation.
 
 | Question | What the sources establish | Confidence |
