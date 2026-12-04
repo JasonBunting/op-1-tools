@@ -10,6 +10,8 @@ added a second page on blue, green and white, more bass throb and a wider master
 page 2 can be seen; 0.2.2 shows the microphones and makes contour open the default. Host tests pass, not yet on the OP-1 (see [Validation](#validation)). The design brief is
 [research/r3-147/README.md](../research/r3-147/README.md).
 
+The [manual](manual/manual.html) covers playing it; this README is the short version, plus building and testing.
+
 ## Controls
 
 Push blue, green or white to switch that knob to its second page; push again to come back. Shift + turn is the core's
@@ -125,6 +127,7 @@ Reported separately, as the brief asks.
 | `plugin/rotor147.c` | The SDK adapter: knobs, positions, the mono and stereo callbacks, and the screen. |
 | `plugin/rotor147.svg` | The screen's SVG, empty for now: everything is drawn in code. |
 | `plugin/test/host_test.c` | Host tests and the listening renders. |
+| `manual/` | The manual (`manual.html`, its style and key images; screenshots go in `img/`). |
 | `HARDWARE-TEST.md` | The device test. |
 
 ## Build and test

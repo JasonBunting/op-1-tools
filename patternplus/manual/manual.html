@@ -43,7 +43,7 @@
 
 <section class="chapter" id="start"><h2>Get started</h2>
 <ol>
-<li>Install <code>patternplus.knl</code> from the Hundekraft workshop's <strong>Your plugins</strong> page. Building it is described in the <a href="../README.md">Pattern+ README</a>.</li>
+<li>Install <code>patternplus.knl</code> from the Hundekraft workshop's <strong>Your plugins</strong> page. Building it is described in the <a href="https://github.com/JasonBunting/op-1-tools/blob/main/patternplus/README.md">Pattern+ README</a>.</li>
 <li>Press <img class="okey" src="keys/synth.png" alt="synth" title="synth"> or <img class="okey" src="keys/drum.png" alt="drum" title="drum">.</li>
 <li>Hold <span class="okey okey-text">Shift</span> and press <img class="okey" src="keys/seq.png" alt="seq" title="seq"> to pick the sequencer type, and choose <code>PATTERNPLUS</code>.</li>
 <li>Press <img class="okey" src="keys/seq.png" alt="seq" title="seq">. You are on page A, and everything works as in stock Pattern.</li>
@@ -53,7 +53,7 @@
 
 <section class="chapter" id="pages"><h2>Pages</h2>
 <p>A page is one grid: its notes, section, swing and direction. Pages are named A to P. You start with A.</p>
-<figure class="screen side"><div class="shot" role="img" aria-label="Screenshot to come: the grid on page B"><b>img/grid.png</b><span>Grid view, stopped, on page B of three. A chain exists. Swing set to something other than 50%.</span></div><figcaption><b>Fig. 1</b> The grid on page B.</figcaption><ol class="legend"><li><i class="dot dot-n">1</i><span>The page letter</span></li><li><i class="dot dot-n">2</i><span>The grid and cursor, as in stock</span></li><li><i class="dot dot-g">3</i><span>Swing on <span class="enc enc-g">green</span>. Bright whenever it isn't 50%</span></li><li><i class="dot dot-w">4</i><span>The section, on <span class="enc enc-w">white</span></span></li><li><i class="dot dot-n">5</i><span>The message line</span></li></ol></figure>
+<figure class="screen side"><img src="img/grid.png" alt="Grid view, stopped, on page B of four, with a chain, so FREE shows under the page letter. Swing at 55%."><figcaption><b>Fig. 1</b> The grid on page B.</figcaption><ol class="legend"><li><i class="dot dot-n">1</i><span>The page letter</span></li><li><i class="dot dot-n">2</i><span>The grid and cursor, as in stock</span></li><li><i class="dot dot-g">3</i><span>Swing on <span class="enc enc-g">green</span>. Bright whenever it isn't 50%</span></li><li><i class="dot dot-w">4</i><span>The section, on <span class="enc enc-w">white</span></span></li><li><i class="dot dot-n">5</i><span>The message line</span></li></ol></figure>
 <div class="table"><table><thead><tr><th scope="col">Control</th><th scope="col">Does</th></tr></thead><tbody>
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-g">green</span> push</td><td data-label="Does">Next page. On the last page, adds a blank page after it</td></tr>
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-b">blue</span> push</td><td data-label="Does">Previous page</td></tr>
@@ -77,7 +77,7 @@
 <div class="sub">
 <h3 id="chain-view">Build a chain</h3>
 <p><span class="okey okey-text">Shift</span> + <span class="enc enc-w">white</span> push steps through the views: grid, chain, saved, then grid again. Playback carries on while you switch.</p>
-<figure class="screen side"><div class="shot" role="img" aria-label="Screenshot to come: the chain view"><b>img/chain.png</b><span>Chain view with A &gt; B &gt; C &gt; D &gt; C &gt; B &gt; A, the underline on the second C, and a picked page showing.</span></div><figcaption><b>Fig. 2</b> The chain view.</figcaption><ol class="legend"><li><i class="dot dot-b">1</i><span>The underline, moved with <span class="enc enc-b">blue</span></span></li><li><i class="dot dot-g">2</i><span>The picked page, chosen with <span class="enc enc-g">green</span></span></li><li><i class="dot dot-n">3</i><span>The entry playing</span></li></ol></figure>
+<figure class="screen side"><img src="img/chain.png" alt="Chain view with A &gt; B &gt; C &gt; D &gt; C &gt; B &gt; A, the underline on the second C, and B playing in a green box."><figcaption><b>Fig. 2</b> The chain view.</figcaption><ol class="legend"><li><i class="dot dot-b">1</i><span>The underline, moved with <span class="enc enc-b">blue</span></span></li><li><i class="dot dot-g">2</i><span>The picked page, chosen with <span class="enc enc-g">green</span></span></li><li><i class="dot dot-n">3</i><span>The entry playing</span></li></ol></figure>
 <div class="table"><table><thead><tr><th scope="col">Control</th><th scope="col">Does</th></tr></thead><tbody>
 <tr><td data-label="Control"><span class="enc enc-b">blue</span> turn, or <img class="okey" src="keys/left.png" alt="left" title="left"> <img class="okey" src="keys/right.png" alt="right" title="right"></td><td data-label="Does">Moves the underline along the chain</td></tr>
 <tr><td data-label="Control"><span class="enc enc-g">green</span> turn</td><td data-label="Does">Picks a page. On an existing entry, changes that entry</td></tr>
@@ -88,7 +88,7 @@
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-o">orange</span> push / <span class="enc enc-b">blue</span> push</td><td data-label="Does">Stopped: <a href="#undo">undo / redo</a></td></tr>
 </tbody></table></div>
 <p>Pages with no notes on them show in red.</p>
-<figure class="screen small"><div class="shot" role="img" aria-label="Screenshot to come: the chain with blank pages in red"><b>img/chain-blank.png</b><span>The same chain after cutting D: every D in red.</span></div><figcaption><b>Fig. 3</b> D has been cut, so every D shows red. It plays a bar of silence.</figcaption></figure>
+<figure class="screen small"><img src="img/chain-blank.png" alt="The same chain after cutting D: D shows in red."><figcaption><b>Fig. 3</b> D has been cut, so every D shows red. It plays a bar of silence.</figcaption></figure>
 </div>
 <div class="sub">
 <h3 id="chain-play">Play a chain</h3>
@@ -98,7 +98,7 @@
 <li>The grid follows the playing page. Change page by hand and it stops following: <span class="lcd">FREE</span> shows under the page letter, and the cursor is free on any page that isn't playing. To edit the page that is playing, start live edit with <span class="okey okey-text">Shift</span> + <img class="okey" src="keys/left.png" alt="left" title="left"> or <img class="okey" src="keys/right.png" alt="right" title="right">. <span class="okey okey-text">Shift</span> + <span class="enc enc-o">orange</span> push, or starting again, follows the chain once more.</li>
 <li>Whenever the cursor is free (stopped, or playing with the cursor off the playhead), moving it past the end of a page's section carries on to the next page in the chain, and past its start back to the previous one, wrapping round. Repeats in a row are visited once: in <span class="lcd">A &gt; B &gt; B &gt; C</span> the cursor goes A, B, C. A page that isn't in the chain keeps the cursor to itself.</li>
 </ol>
-<figure class="screen small"><div class="shot" role="img" aria-label="Screenshot to come: FREE under the page letter"><b>img/grid-free.png</b><span>A chain playing while the grid shows another page: FREE under the page letter.</span></div><figcaption><b>Fig. 4</b> Editing page D while the chain plays B.</figcaption></figure>
+<figure class="screen small"><img src="img/grid-free.png" alt="A chain playing while the grid shows page D: FREE under the page letter."><figcaption><b>Fig. 4</b> Editing page D while the chain plays B.</figcaption></figure>
 </div>
 <div class="sub">
 <h3 id="one-page">Stay on one page</h3>
@@ -114,7 +114,7 @@
 <section class="chapter" id="rhythm"><h2>Rhythm</h2>
 <p>A rhythm is a pattern of dots and rests laid over whatever plays, to hear your notes with steps dropped or pushed back. It borrows the trigger patterns from stock Endless: 48 of them, from 3 to 34 steps. Your notes don't change unless you <a href="#rhythm-write">write the rhythm in</a>.</p>
 <p>Push <span class="enc enc-w">white</span> on the grid to open the rhythm view, and again to go back.</p>
-<figure class="screen side"><div class="shot" role="img" aria-label="Screenshot to come: the rhythm view"><b>img/rhythm.png</b><span>The rhythm view: RHYTHM at the top left, HOLD at the top right, rows of white dots and small dim rests with the step playing in green, and NO 10, 7 STEPS, TURN 0 and MUTE down the right.</span></div><figcaption><b>Fig. 8</b> The rhythm view.</figcaption><ol class="legend"><li><i class="dot dot-n">1</i><span>Green: the step playing</span></li><li><i class="dot dot-b">2</i><span>Small and dim: a rest</span></li></ol></figure>
+<figure class="screen side"><img src="img/rhythm.png" alt="The rhythm view: RHYTHM at the top left, HOLD at the top right, a row of white dots and small dim rests with the step playing in green, and NO 10, 7 STEPS, TURN 0 and MUTE down the right."><figcaption><b>Fig. 8</b> The rhythm view.</figcaption><ol class="legend"><li><i class="dot dot-n">1</i><span>Green: the step playing</span></li><li><i class="dot dot-b">2</i><span>Small and dim: a rest</span></li></ol></figure>
 <div class="table"><table><thead><tr><th scope="col">Control</th><th scope="col">Does</th></tr></thead><tbody>
 <tr><td data-label="Control"><span class="enc enc-w">white</span> turn</td><td data-label="Does">Picks the pattern. All the way down is <span class="lcd">OFF</span>: the single dot, which plays as written</td></tr>
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-w">white</span> turn</td><td data-label="Does">Rotates it: every dot moves a step later, or earlier. <span class="lcd">TURN 2</span></td></tr>
@@ -151,7 +151,7 @@
 <tr><td data-label="Key"><img class="okey" src="keys/drop.png" alt="drop" title="drop"></td><td data-label="Does">Pastes onto this page. A blank page takes it straight away; a page with notes asks first</td></tr>
 <tr><td data-label="Key"><span class="okey okey-text">Shift</span> + <img class="okey" src="keys/drop.png" alt="drop" title="drop"></td><td data-label="Does">Pastes onto a new last page and goes there. <span class="lcd red">FULL</span> when all 16 pages are in use</td></tr>
 </tbody></table></div>
-<figure class="screen small"><div class="shot" role="img" aria-label="Screenshot to come: the paste question"><b>img/ask-paste.png</b><span>The question screen: PASTE OVER B? in large letters, ITS NOTES ARE REPLACED and UNDO BRINGS THEM BACK under it, and a green YES and an orange NO at the bottom.</span></div><figcaption><b>Fig. 5</b> A question fills the screen. Push <span class="enc enc-g">green</span> to paste, <span class="enc enc-o">orange</span> to cancel.</figcaption></figure>
+<figure class="screen small"><img src="img/ask-paste.png" alt="The question screen: PASTE OVER B in large letters, ITS NOTES ARE REPLACED and UNDO BRINGS THEM BACK under it, and a green YES and an orange NO at the bottom."><figcaption><b>Fig. 5</b> A question fills the screen. Push <span class="enc enc-g">green</span> to paste, <span class="enc enc-o">orange</span> to cancel.</figcaption></figure>
 <p>The clipboard lasts until you load a save, start over, or turn the OP-1 off.</p>
 <div class="sub">
 <h3 id="undo">Undo and redo</h3>
@@ -173,7 +173,7 @@
 <div class="sub">
 <h3 id="saved-view">Saved collections</h3>
 <p>The saved view holds 8 numbered slots per mode. Each saves every page and the chain. A slot is known by its number: the name is only a label, and two slots can have the same name, so check the number before you load or save over one. <span class="okey okey-text">Shift</span> + <span class="enc enc-w">white</span> push twice from the grid to get there.</p>
-<figure class="screen side"><div class="shot" role="img" aria-label="Screenshot to come: the saved view"><b>img/saved.png</b><span>Saved view with two named slots, the last-loaded one in green, the arrow on slot 2, NEW at the top, unused slots shown as -.</span></div><figcaption><b>Fig. 6</b> The saved view.</figcaption><ol class="legend"><li><i class="dot dot-b">1</i><span>The arrow, moved with <span class="enc enc-b">blue</span></span></li><li><i class="dot dot-n">2</i><span>Green: the slot you last loaded or saved</span></li></ol></figure>
+<figure class="screen side"><img src="img/saved.png" alt="Saved view: NEW at the top, slot 1 VERSE in green as the last loaded, the arrow on slot 2 GO, unused slots shown as -."><figcaption><b>Fig. 6</b> The saved view.</figcaption><ol class="legend"><li><i class="dot dot-b">1</i><span>The arrow, moved with <span class="enc enc-b">blue</span></span></li><li><i class="dot dot-n">2</i><span>Green: the slot you last loaded or saved</span></li></ol></figure>
 <div class="table"><table><thead><tr><th scope="col">Control</th><th scope="col">Does</th></tr></thead><tbody>
 <tr><td data-label="Control"><span class="enc enc-b">blue</span> turn, or <img class="okey" src="keys/left.png" alt="left" title="left"> <img class="okey" src="keys/right.png" alt="right" title="right"></td><td data-label="Does">Moves the arrow along <span class="lcd">NEW</span> and slots 1 to 8. An unused slot shows <span class="lcd">-</span></td></tr>
 <tr><td data-label="Control"><span class="enc enc-w">white</span> push</td><td data-label="Does">On a used slot, asks <span class="lcd">OVERWRITE SLOT 3?</span> first. Then asks for a name, saves to this slot and goes back to the grid</td></tr>
@@ -183,7 +183,7 @@
 </tbody></table></div>
 <p>Every question fills the screen until you answer it: <span class="enc enc-g">green</span> push for yes, <span class="enc enc-o">orange</span> push for no. Nothing else works meanwhile, and leaving Pattern+ with a mode key answers no.</p>
 <h4 id="naming">Name a save</h4>
-<figure class="screen small"><div class="shot" role="img" aria-label="Screenshot to come: naming a save"><b>img/saved-name.png</b><span>Entering a name: a few letters typed, the next letter being picked.</span></div><figcaption><b>Fig. 7</b> Naming a save.</figcaption></figure>
+<figure class="screen small"><img src="img/saved-name.png" alt="Entering a name: VER typed, S being picked on the letter grid."><figcaption><b>Fig. 7</b> Naming a save.</figcaption></figure>
 <ol>
 <li>Turn <span class="enc enc-b">blue</span> and <span class="enc enc-g">green</span> to pick a letter.</li>
 <li>Push <span class="enc enc-w">white</span> to add it. <img class="okey" src="keys/left.png" alt="left" title="left"> deletes the last one.</li>

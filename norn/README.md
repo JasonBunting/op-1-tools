@@ -9,6 +9,8 @@ CPU for six voices), the formant model (25%), and wave terrain (new in 0.4.0, 31
 68 KB, most of it Plaits' wavetables for three of wave terrain's terrains. 0.5.0 adds the screen
 ("Three Keepers", `design/Claude-UI-Handoff.md`) with Astra's three keepers (0.5.2).
 
+The [manual](manual/manual.html) covers playing it; this README is the short version, plus building and testing.
+
 ## Controls
 
 Blue chooses the **model** in four fixed quarters: waveshaper, FM, formant, wave terrain.
@@ -45,6 +47,7 @@ waveform.
 | `plugin/test/host_test.c` | Host test of every model: pitch, the start of a note, every knob corner, level, block edges, a steal; writes WAVs. |
 | `plugin/test/weave_test.c` | Host test of the weave against the mockup; writes SVG previews. |
 | `plugin/test/ref_compare.cc` | Compares the port with Plaits' own engines by spectrum, 375 settings a model. |
+| `manual/` | The manual (`manual.html`, its style and key images; screenshots go in `img/`). |
 | `HARDWARE-TEST.md` | The device test. |
 
 ## Build and test

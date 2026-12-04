@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rotor147 Manual</title>
+<meta name="description" content="rotor147, a rotary speaker effect for the OP-1 under Hundekraft: a spinning horn and bass rotor, drive and microphones.">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header><a href="manual.html" class="wordmark">rotor147 <span>a rotary speaker for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · HUNDEKRAFT 3.3.2 · ROTOR147 0.2.2</span></header>
+<main>
+<section class="intro"><div class="eyebrow">ROTOR147 / MANUAL</div><h1>A cabinet that spins.</h1><p>rotor147 is an effect that puts your sound through a rotary speaker: a horn and a bass rotor that turn at their own speeds, a preamp you can drive, and microphones close up or across the room. Flip from slow to fast and hear the rotors wind up. It works on a synth, on the drums, and as the master effect in stereo.</p><div class="manual-actions"><a href="#start">Get started ↓</a><a href="#motion">Motion ↓</a><a href="#controls">All controls ↓</a></div></section>
+<div class="manual-grid">
+<details class="toc" open><summary>Contents</summary><ol>
+<li><a href="#about">About this manual</a><ol><li><a href="#notation">How to read the controls</a></li></ol></li>
+<li><a href="#start">Get started</a><ol><li><a href="#master">As the master effect</a></li></ol></li>
+<li><a href="#screen">The screen</a></li>
+<li><a href="#motion">Motion</a><ol><li><a href="#speed">Speed and spin-up</a></li></ol></li>
+<li><a href="#tone">Microphones, drive and contour</a></li>
+<li><a href="#mix">Mix</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#controls">All controls</a></li>
+<li><a href="#credits">Where it comes from</a></li>
+</ol></details>
+<article class="manual-body">
+
+<section class="chapter" id="about"><h2>About this manual</h2>
+<p>rotor147 is an effect, so it is picked, switched on and saved like any OP-1 effect. Teenage Engineering's guide covers that: <a href="https://teenage.engineering/guides/op-1/original/synthesizer-mode" target="_blank" rel="noopener noreferrer">teenage.engineering/guides/op-1/original/synthesizer-mode</a>. This manual covers rotor147's own knobs, screen and sound.</p>
+<p><code>rotor147</code> is a working name; the effect will get a proper one later. Sounds saved with it keep working.</p>
+<div class="sub">
+<h3 id="notation">How to read the controls</h3>
+<p>The OP-1 has four encoders. This manual calls them by colour, left to right: <span class="enc enc-b">blue</span>, <span class="enc enc-g">green</span>, <span class="enc enc-w">white</span> and <span class="enc enc-o">orange</span>.</p>
+<ol>
+<li><strong>Turn</strong> an encoder to change a value. <strong>Push</strong> an encoder until it clicks to press it like a button.</li>
+<li><strong>Press</strong> a key, or <strong>hold</strong> it while you do something else. "<span class="okey okey-text">Shift</span> + <span class="okey okey-text">T3</span>" means hold <span class="okey okey-text">Shift</span> and press <span class="okey okey-text">T3</span>.</li>
+<li>Text in a black box, such as <span class="lcd">motion fast</span>, is what the screen shows.</li>
+</ol>
+<p>Screens have numbered dots. The list beside the picture says what each number shows. Dot colour matches the encoder that changes that part.</p>
+</div>
+</section>
+
+<section class="chapter" id="start"><h2>Get started</h2>
+<ol>
+<li>Install <code>rotor147.knl</code> from the Hundekraft workshop's <strong>Your plugins</strong> page. Building it is described in the <a href="https://github.com/JasonBunting/op-1-tools/blob/main/rotor147/README.md">rotor147 README</a>.</li>
+<li>Press <img class="okey" src="keys/synth.png" alt="synth" title="synth"> and pick a sound with a sound key, 1 to 8.</li>
+<li>Hold <span class="okey okey-text">Shift</span> and press <span class="okey okey-text">T3</span>. Turn <span class="enc enc-b">blue</span> to <code>rotor147</code> and press <span class="okey okey-text">T3</span>.</li>
+<li>Hold a chord. The rotors turn slowly: a gentle swirl.</li>
+<li>Turn <span class="enc enc-b">blue</span> fully right, to <span class="lcd">motion fast</span>, and keep the chord held. The horn winds up within a second; the bass takes a few seconds longer. Turn it back to the middle and they slow down again.</li>
+</ol>
+<p>On the drums it works the same way: press <img class="okey" src="keys/drum.png" alt="drum" title="drum">, then <span class="okey okey-text">Shift</span> + <span class="okey okey-text">T3</span>. <span class="okey okey-text">T3</span> on its own switches the effect on and off.</p>
+<div class="sub">
+<h3 id="master">As the master effect</h3>
+<ol>
+<li>Press the <span class="okey okey-text">mixer</span> key, then <span class="okey okey-text">T3</span>, the master effect.</li>
+<li>Hold <span class="okey okey-text">Shift</span> and press <span class="okey okey-text">T3</span>. Turn <span class="enc enc-b">blue</span> to <code>rotor147</code> and press <span class="okey okey-text">T3</span>.</li>
+</ol>
+<p>Here rotor147 is stereo: everything the OP-1 plays goes into one cabinet, heard through a left and a right pair of microphones. At full mix the cabinet's stereo picture replaces the original one.</p>
+</div>
+</section>
+
+<section class="chapter" id="screen"><h2>The screen</h2>
+<figure class="screen side"><img src="img/screen.png" alt="rotor147 on a synth, motion fast, a chord held: the four knob rows on the left, the horn and the bass drum spinning on the right with their speeds, green microphone marks around them."><figcaption><b>Fig. 1</b> rotor147's screen.</figcaption><ol class="legend"><li><i class="dot dot-n">1</i><span>A row per knob, in its colour: its name and value</span></li><li><i class="dot dot-n">2</i><span>The horn, a white bar with a flared mouth, turning as the real horn does, with its speed in Hz</span></li><li><i class="dot dot-n">3</i><span>The bass rotor, a circle with an arrow, with its speed in Hz</span></li><li><i class="dot dot-g">4</i><span>The microphones. A mark is long when its microphone hears a lot and short when it hears little</span></li></ol></figure>
+<p>A microphone hears a lot when the rotor faces it and when <span class="enc enc-g">mics</span> favours it: close or distant. Stop the rotors with the horn pointing away and its marks go short, and the sound goes quieter and duller, as with a real cabinet.</p>
+<p>On a synth or the drums the effect is mono, so only the left microphones show. As the master effect all of them show.</p>
+<p>A knob on its second page shows its page-2 name and value, and a second stripe at the far left of its row.</p>
+<figure class="screen small"><img src="img/screen-page2.png" alt="Blue, green and white on page 2: speed x1.00, spin-up 1.00 s, contour open, each with a second stripe."><figcaption><b>Fig. 2</b> Three knobs on page 2.</figcaption></figure>
+</section>
+
+<section class="chapter" id="motion"><h2>Motion</h2>
+<p><span class="enc enc-b">blue</span> sets what the rotors do, in three equal parts of its range:</p>
+<div class="table"><table><thead><tr><th scope="col">Blue</th><th scope="col">Rotors</th></tr></thead><tbody>
+<tr><td data-label="Blue">First third <span class="lcd">brake</span></td><td data-label="Rotors">Both slow to a stop and stay where they stopped</td></tr>
+<tr><td data-label="Blue">Middle third <span class="lcd">slow</span></td><td data-label="Rotors">The slow "chorale" speed: horn 0.8 Hz, bass 0.7 Hz. Where rotor147 starts</td></tr>
+<tr><td data-label="Blue">Last third <span class="lcd">fast</span></td><td data-label="Rotors">The fast "tremolo" speed: horn 6.7 Hz, bass 5.5 Hz</td></tr>
+</tbody></table></div>
+<p>The rotors never jump: each speeds up and slows down at its own pace, and the heavy bass rotor always takes longer than the horn. The change between them is the sound people play these for.</p>
+<aside class="note note-tip"><span>Tip</span><p>Put an LFO on <span class="enc enc-b">blue</span> that swings between the middle and last thirds and the cabinet switches between slow and fast by itself.</p></aside>
+<div class="sub">
+<h3 id="speed">Speed and spin-up</h3>
+<p>Push <span class="enc enc-b">blue</span> and <span class="enc enc-g">green</span> to reach their second pages. These set both rotors together, keeping their ratio.</p>
+<div class="table"><table><thead><tr><th scope="col">Knob (page 2)</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Knob (page 2)"><span class="enc enc-b">blue</span> <span class="lcd">speed</span></td><td data-label="Does">Both rotors' slow and fast speeds, from <span class="lcd">x0.25</span> (left) to <span class="lcd">x4.00</span> (right). The centre, <span class="lcd">x1.00</span>, is the normal speed</td></tr>
+<tr><td data-label="Knob (page 2)"><span class="enc enc-g">green</span> <span class="lcd">spin-up</span></td><td data-label="Does">How quickly the rotors change speed, shown as the horn's slow-to-fast time: 5 times slower on the left, nearly instant on the right. The centre is <span class="lcd">1.00 s</span></td></tr>
+</tbody></table></div>
+<p>Changing speed while the rotors spin is like flipping the switch: they move to the new speed at the spin-up pace.</p>
+</div>
+</section>
+
+<section class="chapter" id="tone"><h2>Microphones, drive and contour</h2>
+<div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">mics</span></td><td data-label="Does">Close and pronounced (left), with a strong swirl and pitch wobble, to distant and blended (right), smoother and roomier. Starts at 25%</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">drive</span></td><td data-label="Does">The preamp before the rotors: clean (left) to growling (right). The level is kept steady as you turn it up</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-w">white</span> page 2 <span class="lcd">contour</span></td><td data-label="Does">A high-cut before the drive, from <span class="lcd">1.0 kHz</span> (left) to <span class="lcd">open</span> (fully right, where it starts). Darker input drives more smoothly</td></tr>
+</tbody></table></div>
+<p>The highs go to the horn and the lows to the bass rotor, split at 800 Hz, so the horn carries most of the swirl and the bass adds a slower throb underneath.</p>
+</section>
+
+<section class="chapter" id="mix"><h2>Mix</h2>
+<p><span class="enc enc-o">orange</span> <span class="lcd">mix</span> blends the dry sound with the cabinet, from dry (left) to fully rotary (right, where it starts). In between you hear both, which also adds a little comb filtering, as dry and delayed sound always does.</p>
+</section>
+
+<section class="chapter" id="limits"><h2>Limits</h2>
+<ol>
+<li>Mono on a synth or the drums, stereo only as the master effect.</li>
+<li>As the master effect, the cabinet is fed from left and right added together, so a sound that is opposite in the two channels cancels.</li>
+<li>Speed and spin-up move both rotors together; a real cabinet has separate controls for each.</li>
+<li>Sounds saved with version 0.1.0 have no page-2 settings. If one plays very slowly and dark, set speed and spin-up to their centres and contour fully right.</li>
+<li>rotor147 uses about a tenth of the OP-1's processing as the master effect.</li>
+</ol>
+</section>
+
+<section class="chapter" id="controls"><h2>All controls</h2>
+<div class="table"><table><thead><tr><th scope="col">Encoder</th><th scope="col">Page 1</th><th scope="col">Page 2 (push)</th></tr></thead><tbody>
+<tr><td data-label="Encoder"><span class="enc enc-b">blue</span></td><td data-label="Page 1">Motion: brake, slow, fast</td><td data-label="Page 2 (push)">Speed: x0.25 to x4</td></tr>
+<tr><td data-label="Encoder"><span class="enc enc-g">green</span></td><td data-label="Page 1">Mics: close to distant</td><td data-label="Page 2 (push)">Spin-up: slower to nearly instant</td></tr>
+<tr><td data-label="Encoder"><span class="enc enc-w">white</span></td><td data-label="Page 1">Drive: clean to growling</td><td data-label="Page 2 (push)">Contour: 1 kHz to open</td></tr>
+<tr><td data-label="Encoder"><span class="enc enc-o">orange</span></td><td data-label="Page 1">Mix: dry to fully rotary</td><td data-label="Page 2 (push)">None</td></tr>
+</tbody></table></div>
+<p><span class="okey okey-text">Shift</span> + turn is the OP-1's fine adjustment, as on any knob.</p>
+</section>
+
+<section class="chapter" id="credits"><h2>Where it comes from</h2>
+<p>rotor147 is inspired by the Motion Sound R3-147, a compact rotary speaker in the tradition of the spinning cabinets organists have used since the 1940s. The speeds, ramps and microphone positions were chosen by ear and reasoning, not measured from one. rotor147 is not a Motion Sound product.</p>
+</section>
+
+</article>
+</div>
+</main>
+<footer><span>rotor147 by Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission.</span><span>Styled after the hundekraft manual; key images from it. Not affiliated with Teenage Engineering or Motion Sound.</span></footer>
+</body>
+</html>

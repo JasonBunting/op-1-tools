@@ -34,8 +34,8 @@ Each project is a folder of its own, so you can take just the piece you want:
 | `patternplus/` | Pattern+: `plugin/`, `manual/`, `docs/`, and `HARDWARE-TEST.md`, the controls and device tests. |
 | `mouth/` | Mouth: `plugin/` (engine, formant table, preset generator, host test), `presets/`, `manual/`, `HARDWARE-TEST.md`. |
 | `ratatoskr/` | Ratatoskr: `plugin/` (engine, screen, host test), `manual/`, `HARDWARE-TEST.md`. |
-| `norn/` | Norn: `plugin/` (engine, ported Plaits models, host test, comparison with Plaits), `HARDWARE-TEST.md`. |
-| `rotor147/` | rotor147: `plugin/` (DSP, adapter, host test and renders), `HARDWARE-TEST.md`. |
+| `norn/` | Norn: `plugin/` (engine, ported Plaits models, host test, comparison with Plaits), `manual/`, `design/`, `HARDWARE-TEST.md`. |
+| `rotor147/` | rotor147: `plugin/` (DSP, adapter, host test and renders), `manual/`, `HARDWARE-TEST.md`. |
 | `bifrost/` | Bifrost: `plugin/` (the feature, the USB host code, host test), `manual/`, `HARDWARE-TEST.md`. |
 | `presets/` | Presets: `docs/` (design), `HARDWARE-TEST.md`. The code is in our local core (`kennel/kn_modpre.c`). |
 | `research/` | Throwaway probes; see [Research tools](#research-tools). |

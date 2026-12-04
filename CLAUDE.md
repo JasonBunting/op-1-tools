@@ -11,12 +11,13 @@ The repository is organized by project, so anyone can take one piece without the
    2. `patternplus/`: `plugin/`, `manual/`, `docs/`, `HARDWARE-TEST.md`, `README.md`
    3. `mouth/`: `plugin/` (with `gen_tables.py`, `presets.py` and `test/`), `presets/`, `manual/`, `README.md`, `HARDWARE-TEST.md`
    4. `ratatoskr/`: `plugin/` (with `test/`), `manual/`, `README.md`, `HARDWARE-TEST.md`
-   5. `norn/`: `plugin/` (with `gen_tables.py` and `test/`), `docs/`, `design/`, `README.md`, `HARDWARE-TEST.md`
-   6. `rotor147/`: `plugin/` (with `rc_dsp.h` and `test/`), `README.md`, `HARDWARE-TEST.md`
+   5. `norn/`: `plugin/` (with `gen_tables.py` and `test/`), `manual/`, `docs/`, `design/`, `README.md`, `HARDWARE-TEST.md`
+   6. `rotor147/`: `plugin/` (with `rc_dsp.h` and `test/`), `manual/`, `README.md`, `HARDWARE-TEST.md`
    7. `bifrost/`: `plugin/` (with `test/`), `manual/`, `README.md`, `HARDWARE-TEST.md`
    8. `research/<tool>/`: throwaway probes, such as `rastprobe/` (`plugin/`, `listener/`)
 2. Only shared things live at the root: `README.md` (an index of the projects), `LICENSE`, `CLAUDE.md`, `.env.example`,
-   `op-1-tools.slnx` and `tools/` (scripts every project uses). Don't create root-level `docs/`, `firmware/`,
+   `op-1-tools.slnx`, `tools/` (scripts every project uses), and `index.html` with `.nojekyll` (the GitHub Pages front
+   page, linking each project's manual: add a row for a new manual). Don't create root-level `docs/`, `firmware/`,
    `desktop/` or `mobile/` folders, or loose notes at the root.
 3. A new plugin or project gets a new top-level folder with the same shape:
    1. `<name>/plugin/` with `plugin.json`, `LICENSE`, `NOTICE` (GPL-3.0-or-later with the OP-1 firmware permission,

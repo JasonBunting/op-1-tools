@@ -15,7 +15,7 @@ The 0.3 design follows [Ratatoskr-Design-Spec.md](Ratatoskr-Design-Spec.md). Hun
 
 Status: 0.3.9, a redesign of 0.2 (a single motion knob instead of speed, drift, jumps, turns and chaos; grain shapes; a
 tree screen). Host tests pass; not yet tried on the OP-1. The last 0.2 build is `build/versions/ratatoskr-0.2.2.knl`.
-The [manual](manual/manual.html) still describes 0.2 and needs rewriting once 0.3 has been played.
+The [manual](manual/manual.html) covers playing it.
 
 ## Ratatoskr or Hundekraft's granular?
 
@@ -102,7 +102,7 @@ See [HARDWARE-TEST.md](HARDWARE-TEST.md).
 | `plugin/rt_dsp.h` | The controls' laws, the route, the motions, the grain shapes and the grains. Integer only, no OP-1 calls. |
 | `plugin/ratatoskr.svg` | The eagle, dragon and squirrel that `ratatoskr.c` places. |
 | `plugin/test/host_test.c` | Host test: the laws, the route, every motion, phrases, the shapes, grains inside the recording, pitch, loudness; writes WAVs. |
-| `manual/` | The manual (`manual.html`, its style and key images; screenshots go in `img/`). Still 0.2. |
+| `manual/` | The manual (`manual.html`, its style and key images; screenshots in `img/`). |
 | `HARDWARE-TEST.md` | The device test. |
 | `Ratatoskr-Design-Spec.md` | The 0.3 design. |
 
