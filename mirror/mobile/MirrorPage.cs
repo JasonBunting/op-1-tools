@@ -9,6 +9,7 @@ namespace Op1Mirror.Mobile;
 /// The OP-1's screen, full screen in landscape. Tap to show or hide the controls, which work as in the Windows viewer
 /// (mirror/windows): the plugin's settings go out as control changes on channel 16 (mirror/plugin/mirror.c).
 /// The controls' settings are remembered between launches. The MIDI ports are held only while the app is on screen.
+/// MIDI thru (on by default) plays any USB MIDI keyboard on the same hub into the OP-1; see AndroidMidiLink.
 /// </summary>
 public sealed class MirrorPage : ContentPage
 {
@@ -18,7 +19,10 @@ public sealed class MirrorPage : ContentPage
 	readonly Label status = NewLabel(), notice = NewLabel();
 	readonly Slider budget = NewSlider("Budget", 127, 127), scan = NewSlider("Scan", 127, 127), refresh = NewSlider("Refresh", 16, 16);
 	readonly Switch auto = NewSwitch("Auto", false), wholeFrames = NewSwitch("Whole frames", true),
-	                wholeZoom = NewSwitch("Whole-number zoom", false);
+	                wholeZoom = NewSwitch("Whole-number zoom", false), thru = NewSwitch("MIDI thru", true),
+	                thruClock = NewSwitch("Clock thru", false);
+	readonly Button panic = new() { Text = "Panic", FontSize = 12, Padding = new Thickness(12, 0), HeightRequest = 32,
+	                                BackgroundColor = Colors.DimGray, TextColor = Colors.White };
 	readonly VerticalStackLayout panel;
 	readonly IDispatcherTimer timer;
 	IMidiLink? link;
@@ -50,6 +54,7 @@ public sealed class MirrorPage : ContentPage
 				Row(Labeled("Budget", budget, BudgetCc), Toggle("Auto", auto)),
 				Row(Labeled("Scan", scan, ScanCc), Labeled("Refresh", refresh, RefreshCc)),
 				Row(Toggle("Whole frames", wholeFrames), Toggle("Whole-number zoom", wholeZoom)),
+				Row(Toggle("MIDI thru", thru), Toggle("Clock thru", thruClock), panic),
 				status,
 			}
 		};
@@ -59,6 +64,9 @@ public sealed class MirrorPage : ContentPage
 			lock (gate) { decoder.WholeFrames = wholeFrames.IsToggled; dirty = true; }
 		};
 		wholeZoom.Toggled += (_, _) => canvas.InvalidateSurface();
+		thru.Toggled += (_, _) => { if (link is not null) link.Thru = thru.IsToggled; };
+		thruClock.Toggled += (_, _) => { if (link is not null) link.ThruClock = thruClock.IsToggled; };
+		panic.Clicked += (_, _) => link?.Panic();
 		decoder.WholeFrames = wholeFrames.IsToggled;
 		notice.HorizontalOptions = notice.VerticalOptions = LayoutOptions.Center;
 		(notice.BackgroundColor, notice.TextColor, notice.FontSize, notice.Padding) = (Colors.Black, Colors.LightGray, 16, new Thickness(16, 8));
@@ -93,6 +101,8 @@ public sealed class MirrorPage : ContentPage
 		throw new PlatformNotSupportedException("No MIDI link for this platform yet.");
 #endif
 		link.SysEx += OnSysEx;
+		link.ThruClock = thruClock.IsToggled;
+		link.Thru = thru.IsToggled;
 		lastData = DateTime.Now;
 		lastConnectTry = DateTime.MinValue;
 		DeviceDisplay.Current.KeepScreenOn = true;
@@ -201,7 +211,9 @@ public sealed class MirrorPage : ContentPage
 				string frames = !wholeFrames.IsToggled ? "" :
 				                !decoder.HasFrameBuffer ? "   (no frame buffer on the OP-1: live)" :
 				                decoder.SendingFrames ? $"   frames {decoder.FramesSent}" : "   (screen too big for whole frames: live)";
-				status.Text = $"{link.Status}   {kbps:F1} KB/s   lost {decoder.Lost}   OP-1 {fps:F0} fps   {pps:F0} passes/s{frames}";
+				var keys = link.Keyboards;
+				string keyboards = !thru.IsToggled ? "" : keys.Count == 0 ? "\nThru: no keyboard" : $"\nThru: {string.Join(", ", keys)}";
+				status.Text = $"{link.Status}   {kbps:F1} KB/s   lost {decoder.Lost}   OP-1 {fps:F0} fps   {pps:F0} passes/s{frames}{keyboards}";
 				var silent = DateTime.Now - lastData;
 				if (!link.Connected) lastData = DateTime.Now;
 				else if (silent > NoDataReconnect)                    // connected but nothing arrives: start over

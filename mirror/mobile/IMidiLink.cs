@@ -18,4 +18,16 @@ public interface IMidiLink : IDisposable
 
 	/// <summary>Drops the connection; the next <see cref="TryConnect"/> opens it afresh.</summary>
 	void Reconnect();
+
+	/// <summary>MIDI thru: every other USB MIDI device (a keyboard) plays the OP-1 through this connection.</summary>
+	bool Thru { get; set; }
+
+	/// <summary>Thru also passes clock, start, continue, stop and song position.</summary>
+	bool ThruClock { get; set; }
+
+	/// <summary>The devices thru is passing on, for the status line; empty when there are none.</summary>
+	IReadOnlyList<string> Keyboards { get; }
+
+	/// <summary>Silences every note the keyboards could have left on.</summary>
+	void Panic();
 }

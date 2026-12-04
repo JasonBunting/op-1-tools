@@ -12,6 +12,9 @@ OP-1 (Hundekraft)                               Windows PC
              ◄── settings + keep-alive as CCs ──
 ```
 
+With a powered USB hub, the Android viewer also passes a USB MIDI keyboard's playing on to the OP-1 (MIDI thru, 1.1.0),
+so a phone, the OP-1 and a keyboard work together with no computer; see [HARDWARE-TEST.md](HARDWARE-TEST.md).
+
 Status: works on Windows and Android with a real OP-1 running Hundekraft 3.1.4, 3.2.3 or 3.3.2 (0.7.3 checked on the
 device on 3.3.2; 1.0.0 is 0.7.3 with new viewer defaults): about 40 fps on the OP-1 side, no lost messages, no audible effect on audio. 0.7.3 fixes the
 picture freezing on Hundekraft 3.3 and later while the OP-1's screen holds still: since 3.3 the core skips drawing
@@ -34,6 +37,7 @@ No need to build anything: the [Releases](https://github.com/JasonBunting/op-1-t
 | `windows/` | The Windows viewer (C#, WPF, [DryWetMIDI](https://github.com/melanchall/drywetmidi)). |
 | `mobile/` | The Android viewer (C#, .NET MAUI, SkiaSharp); shares the Windows viewer's decoder. |
 | `docs/audit-001-framebuffer.md` | How the framebuffer was found and measured. |
+| [HARDWARE-TEST.md](HARDWARE-TEST.md) | Device test for MIDI thru: phone, hub, OP-1 and keyboard (1.1.0). |
 | `release.sh` | Builds the three release files and, with `--publish`, the GitHub release. |
 
 ## Use it
@@ -66,6 +70,9 @@ main-loop time (the screen and controls, not the sound); lower them only if the 
 | Whole frames | On by default. Show only complete frames: no tile patchwork on busy screens (e.g. Strings), at fewer updates per second. |
 | Palette / RLE tiles | Tile encodings the plugin may use; it picks the smallest per tile. Leave both on. |
 | Whole-number zoom | Off by default, so the picture fills the window. On: scale by exact multiples so every OP-1 pixel is an even block. |
+| MIDI thru (Android) | On by default. Every USB MIDI device that isn't the OP-1 plays into it; SysEx, channel 16 CCs 118–122 and (unless Clock thru) clock/transport are dropped. Held notes are let go on unplug. |
+| Clock thru (Android) | Off by default. Thru also passes clock, start, continue, stop and song position. |
+| Panic (Android) | Note-offs for every note on the keyboards' channels, then All Notes Off on all channels. |
 | F11 / Esc | Fullscreen (hides the controls) / leave it. |
 | T | Always on top. |
 

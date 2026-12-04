@@ -14,7 +14,7 @@
 <details class="toc" open><summary>Contents</summary><ol>
 <li><a href="#about">How it works</a></li>
 <li><a href="#need">What you need</a></li>
-<li><a href="#start">Get started</a><ol><li><a href="#windows">On Windows</a></li><li><a href="#android">On an Android phone</a></li></ol></li>
+<li><a href="#start">Get started</a><ol><li><a href="#windows">On Windows</a></li><li><a href="#android">On an Android phone</a></li><li><a href="#thru">Phone, OP-1 and a keyboard</a></li></ol></li>
 <li><a href="#viewer">The viewer</a><ol><li><a href="#settings">Settings</a></li><li><a href="#keys">Keys</a></li></ol></li>
 <li><a href="#trouble">If it doesn't connect</a></li>
 <li><a href="#limits">Limits</a></li>
@@ -55,6 +55,17 @@
 </ol>
 <figure class="screen small"><div class="shot" role="img" aria-label="Screenshot to come: the Android viewer"><b>img/android.png</b><span>The phone in landscape showing the OP-1's screen.</span></div><figcaption><b>Fig. 2</b> The Android viewer.</figcaption></figure>
 </div>
+<div class="sub">
+<h3 id="thru">Phone, OP-1 and a keyboard</h3>
+<p>With a powered USB hub, the phone can show the OP-1's screen and pass a USB MIDI keyboard's playing on to the OP-1 at the same time, with no computer. This is MIDI thru, and it is on unless you switch it off.</p>
+<ol>
+<li>Plug the hub into the phone with a USB-C OTG cable or adapter, and give the hub its own power.</li>
+<li>Plug the OP-1 and the keyboard into the hub, in either order.</li>
+<li>Tap the screen for the controls. The bottom line reads <strong>Thru:</strong> and the keyboard's name. Play: the OP-1 plays along.</li>
+</ol>
+<p>Any USB MIDI device on the hub that isn't the OP-1 is passed on, so two keyboards both play. Notes, velocity, pitch bend, controllers, aftertouch and program changes go through unchanged. Unplug a keyboard and any notes it was holding are let go.</p>
+<p>Three things don't go through: SysEx from the keyboard, controllers 118 to 122 on channel 16 (the viewer's own settings), and clock, start and stop unless <strong>Clock thru</strong> is on.</p>
+</div>
 </section>
 
 <section class="chapter" id="viewer"><h2>The viewer</h2>
@@ -69,6 +80,9 @@
 <tr><td data-label="Setting">Whole frames</td><td data-label="Does">On at first. Shows only complete pictures. On very busy screens (such as Strings) this stops parts of two pictures showing at once, at fewer pictures per second</td></tr>
 <tr><td data-label="Setting">Palette / RLE tiles</td><td data-label="Does">Ways of packing the picture. The plugin picks the smallest each time. Leave both on</td></tr>
 <tr><td data-label="Setting">Whole-number zoom</td><td data-label="Does">Off at first, so the picture fills the window. On, it scales by exact multiples, so every OP-1 pixel is an even square</td></tr>
+<tr><td data-label="Setting">MIDI thru (Android)</td><td data-label="Does">On at first. Plays any USB MIDI keyboard on the same hub into the OP-1; see <a href="#thru">Phone, OP-1 and a keyboard</a></td></tr>
+<tr><td data-label="Setting">Clock thru (Android)</td><td data-label="Does">Off at first. Also passes the keyboard's clock, start, continue, stop and song position</td></tr>
+<tr><td data-label="Setting">Panic (Android)</td><td data-label="Does">Turns off every note a keyboard could have left on</td></tr>
 </tbody></table></div>
 </div>
 <div class="sub">
@@ -87,6 +101,7 @@
 <li><strong>The viewer connects but stays blank:</strong> check that <code>mirror</code> is listed as installed in the workshop, and that the OP-1 was restarted after installing it.</li>
 <li><strong>Tape input level keeps changing:</strong> the viewer uses MIDI channel 16. On the OP-1's COM screen, leave PARAM CH off, or on a channel other than 16.</li>
 <li><strong>The picture tears on busy screens:</strong> check that Whole frames is on.</li>
+<li><strong>The keyboard doesn't play the OP-1:</strong> check that MIDI thru is on and that the status line names the keyboard. If it says "no keyboard", the hub may need its own power. MIDI thru works only while the app is on screen.</li>
 </ol>
 <aside class="note note-note"><span>Note</span><p>The plugin uses a fixed place in the OP-1's firmware. It's built for Hundekraft 3.3.2 and checked on the device on 3.2.3 and 3.1.4; a newer Hundekraft may need a new build.</p></aside>
 </section>
@@ -95,7 +110,8 @@
 <ol>
 <li>One viewer at a time.</li>
 <li>Windows and Android only. An iPhone viewer is possible but nobody has made one; the <a href="https://github.com/JasonBunting/op-1-tools/blob/main/mirror/README.md">README</a> says what it would take.</li>
-<li>The mirror shows the screen only: no sound, and no control of the OP-1 from the viewer.</li>
+<li>The mirror shows the screen only: no sound, and no control of the OP-1 from the viewer other than a keyboard's playing through MIDI thru.</li>
+<li>MIDI thru stops while the app is in the background; the app keeps the phone's screen on while it is open.</li>
 </ol>
 </section>
 
