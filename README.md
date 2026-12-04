@@ -11,6 +11,7 @@ Plugins and companion apps for the original OP-1 running [Hundekraft](https://hu
 | [Norn](norn/README.md) | Synthesis models from Mutable Instruments' Plaits; the waveshaper, two-operator FM, formant and wave terrain | Prototype, 0.5.2 | [Build from source](norn/README.md) |
 | [rotor147](rotor147/README.md) (working name) | A rotary speaker effect: horn and bass rotors with their own inertia, drive, close or distant mics | Prototype, 0.2.2 | [Build from source](rotor147/README.md) |
 | [Bifrost](bifrost/README.md) | Plug a USB MIDI keyboard straight into the OP-1 through an OTG adapter and play it, no computer needed | Prototype, 0.2.0 | [Build from source](bifrost/README.md) |
+| [Presets](presets/README.md) | Save an effect's or LFO's settings under a name and load them into any sound, from the Shift + T3 / T4 lists | Prototype (in our local core, 3.3.2-vp6) | [Design](presets/docs/design.md) |
 
 Shared as-is, in the hope it helps. It is a personal project and not actively supported: issues and pull requests
 may sit unanswered, so fork freely.
@@ -36,6 +37,7 @@ Each project is a folder of its own, so you can take just the piece you want:
 | `norn/` | Norn: `plugin/` (engine, ported Plaits models, host test, comparison with Plaits), `HARDWARE-TEST.md`. |
 | `rotor147/` | rotor147: `plugin/` (DSP, adapter, host test and renders), `HARDWARE-TEST.md`. |
 | `bifrost/` | Bifrost: `plugin/` (the feature, the USB host code, host test), `manual/`, `HARDWARE-TEST.md`. |
+| `presets/` | Presets: `docs/` (design), `HARDWARE-TEST.md`. The code is in our local core (`kennel/kn_modpre.c`). |
 | `research/` | Throwaway probes; see [Research tools](#research-tools). |
 | `tools/` | Shared scripts: the toolchain build, the plugin packer and `build.sh`. |
 | `op-1-tools.slnx` | Every C# project, for Visual Studio or `dotnet build`. |
