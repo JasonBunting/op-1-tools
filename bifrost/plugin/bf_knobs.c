@@ -7,7 +7,7 @@
  *      (kennel/kn_ccmap.c: 0x01DD5250, 2 ticks a detent, then KeyHandler::signal 0x019C2F04).
  * A click that doesn't flip the page within 400 ms means that knob has no page 2 on this sound (its push may be a
  * latch, freeze for one): Bifrost clicks again at once, which undoes a latch, and turns page 1 for the next 5 s (then
- * it tries again, so a slow moment never sticks). Anywhere but an engine's main page both rows simply turn the encoders.
+ * it tries again, so a slow moment never sticks). Anywhere but an engine's main page all eight knobs simply turn the encoders.
  * Speed (KNOB SPEED, 1x..4x detents a step) and acceleration (KNOB ACCEL: quick steps count up to 4x, as a fast hand on
  * the OP-1's own encoders) scale the detents.
  * Learning (the LEARN KNOBS row): each new CC is the next knob, its first values tell absolute from relative
@@ -123,8 +123,9 @@ static void learn_end(void)
     op1_setting_set(FEAT, "learn", 0);                          /* the row switches itself off */
 }
 
-static const char *const where[KM_KNOBS] = { "top row, left", "top row, 2nd", "top row, 3rd", "top row, right",
-                                             "bottom row, left", "bottom row, 2nd", "bottom row, 3rd", "bottom row, right" };
+/* what each learned knob will turn, named by the OP-1's encoders: nothing about where it sits on the controller */
+static const char *const where[KM_KNOBS] = { "blue", "green", "white", "orange",
+                                             "blue page 2", "green page 2", "white page 2", "orange page 2" };
 
 int bfk_take(const uint8_t *pk)
 {
@@ -151,7 +152,7 @@ int bfk_take(const uint8_t *pk)
     const uint32_t t = cycles(), dt = (t - last_msg[i]) / CYC_MS;
     last_msg[i] = t;
     if (accel && d) d *= dt <= 8 ? 4 : dt <= 16 ? 3 : dt <= 32 ? 2 : 1;
-    if (want[k] >= 0 && want[k] != w) done(k);                  /* turned the other row before this one landed */
+    if (want[k] >= 0 && want[k] != w) done(k);                  /* its other-page knob turned before this one landed */
     want[k] = (int8_t)w;
     pend[k] = (int16_t)(pend[k] + d);
     return 1;
@@ -167,7 +168,7 @@ void bfk_settings(void)
     if (l && !learning) {
         learning = 1;
         learn.n = 0;
-        op1_toast("learn: turn the top row's left knob");
+        op1_toast("learn: turn the knob for blue");
     } else if (!l && learning) learn_end();
 }
 

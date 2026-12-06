@@ -1,7 +1,7 @@
-# Bifrost: hardware test (0.4.0)
+# Bifrost: hardware test (0.4.1)
 
 Does Bifrost start on its own, play the AKAI, survive unplugging, give the USB port back, and do the AKAI's knobs turn
-the OP-1's encoders? About 35 minutes. Step 8 (tempo) is new in 0.4.0. 0.1.0 already passed steps 2 and 3. Before step 7, set the AKAI's knobs to
+the OP-1's encoders? About 35 minutes. Step 8 (tempo) is new in 0.4.0; 0.4.1 changes only the learning pop-ups (steps 7.2 and 7.3). 0.1.0 already passed steps 2 and 3. Before step 7, set the AKAI's knobs to
 Relative: the manual's appendix (AKAI MPK mini Plus) has the steps.
 
 You need: the OP-1 on Hundekraft 3.3.2, the computer with the workshop open, `build/bifrost.knl`, the AKAI keyboard with
@@ -62,11 +62,11 @@ You need a plugin engine with a page 2 on its knobs, such as Ratatoskr (orange's
 
 1. Plug in the OTG cable and the AKAI, and wait for "connected".
 2. Open the **BIFROST** settings page (step 1.2) and turn **LEARN KNOBS** on.
-   - Expect: a pop-up asking for the top row's left knob.
+   - Expect: a pop-up "learn: turn the knob for blue".
 3. Turn each of the AKAI's eight knobs a little, one at a time: the top row left to right, then the bottom row left to
-   right.
-   - Expect: after each knob, a pop-up naming the next one; after the eighth, "8 knobs learned", and **LEARN KNOBS**
-     back off.
+   right. (That makes the top row blue, green, white and orange, and the bottom row the same on page 2.)
+   - Expect: after each knob, a pop-up naming the next encoder: "knob 1 ok, now green", and so on to "knob 7 ok, now
+     orange page 2"; after the eighth, "8 knobs learned", and **LEARN KNOBS** back off.
 4. Press the **synth key**, pick a Ratatoskr sound, and press **T1** so its knobs show.
 5. Turn each top-row knob on the AKAI a little.
    - Expect: blue, green, white and orange change on the OP-1's screen, as if you turned the OP-1's encoders.

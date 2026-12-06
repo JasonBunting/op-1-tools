@@ -94,7 +94,7 @@ int main(void)
     for (int k = 0; k < 8; k++) {
         const int cc = 70 + k;
         for (int t = 0; t < 4; t++) {
-            const int v = k < 4 ? 40 + t : 1;                                /* top row absolute, bottom relative */
+            const int v = k < 4 ? 40 + t : 1;                                /* knobs 1-4 absolute, 5-8 relative */
             if (km_learn_cc(&l, 0, cc, v) >= 0) news++;
             if (k < 7) CHECK(!km_learn_full(&l));
         }

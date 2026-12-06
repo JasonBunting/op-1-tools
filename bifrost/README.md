@@ -8,10 +8,10 @@ You need a **mini-USB OTG adapter** (or an OTG cable): mini-USB plug on one end,
 has to be a real OTG one, which connects the plug's ID pin to ground; many sold as "OTG" are plain plugs that look the
 same and do nothing. The cable that came with the OP-1 is not one.
 
-Status: 0.4.0. 0.1.0 played an AKAI MPK mini Plus on the OP-1 (connect, unplug and replug, pop-ups). 0.2.0 added the
-knob map; on the device its knobs (then in Absolute mode) were range-limited and slow, and the bottom row could fall
+Status: 0.4.1. 0.1.0 played an AKAI MPK mini Plus on the OP-1 (connect, unplug and replug, pop-ups). 0.2.0 added the
+knob map; on the device its knobs (then in Absolute mode) were range-limited and slow, and the page-2 knobs could fall
 back to page 1. 0.3.0 fixes learning's absolute/relative test and the page-2 guess, and adds KNOB SPEED and
-KNOB ACCEL. 0.4.0 sends the OP-1's tempo to the device as MIDI clock (SEND TEMPO). Not yet tried on the OP-1. Grown from [research/usbprobe](../research/usbprobe/README.md). See
+KNOB ACCEL. 0.4.0 sends the OP-1's tempo to the device as MIDI clock (SEND TEMPO). 0.4.1 names each knob to learn by the OP-1 encoder it will turn, not by where it sits on the controller. Not yet tried on the OP-1. Grown from [research/usbprobe](../research/usbprobe/README.md). See
 [HARDWARE-TEST.md](HARDWARE-TEST.md).
 
 ## What it does
