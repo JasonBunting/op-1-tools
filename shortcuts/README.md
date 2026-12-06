@@ -1,0 +1,59 @@
+# Shortcuts
+
+A small AutoHotkey for the OP-1: hold **Shift** and a hold key, then tap a key, and a setting changes. The shortcuts
+are lines in a text file you edit on a computer.
+
+1. **The file:** in disk mode the OP-1's disk has a `plugins/shortcuts` folder with three files:
+   1. `shortcuts.txt`, your shortcuts, one per line:
+      ```
+      SHIFT + MIC + T1 = keyvel.on toggle
+      SHIFT + MIC + T2 = keyvel.curve next
+      SHIFT + STOP + 1 = keyvel.curve HARD
+      ```
+      Actions: `toggle`, `on`, `off` for an on / off setting; `next`, `prev` or a choice's name for a choice; `next`,
+      `prev` (a step) or a number for a number. `#` starts a note. The first run writes a starter file with
+      `SHIFT + MIC + T1 = keyvel.on toggle` and the rules.
+   2. `available.txt`: every setting a shortcut can change (every plugin's settings page), with its choices. Written
+      each time the OP-1 starts.
+   3. `errors.txt`: only when a line couldn't be used, naming the line and why.
+2. **Leaving disk mode** reads the file again; a toast says how many shortcuts there are, or how many lines failed.
+3. **Keys:** T1 to T4, 1 to 8, MIC, COM, SEQ, REC, PLAY, STOP, LIFT, DROP, SCISSORS, LEFT, RIGHT, HELP, TEMPO, SYNTH,
+   DRUM, TAPE, MIXER, and the encoder pushes BLUE, GREEN, WHITE, ORANGE. Holding a hold key with Shift gives up what
+   Shift + that key did before; on its own it works as usual. A tapped key with no shortcut passes through.
+4. **Needs our custom core** (not published; ask in an issue), 3.3.2-vp11 or later (vp8 added these; vp10 fixed the
+   disk folder when disk mode was started with Shift held; vp11 takes folder names up to 15 characters, and
+   `shortcuts` has 9: before it the folder was refused): `op1_setting_change` (tells the plugin at once, as its settings page
+   does), `op1_setting_info` (the list) and `op1_disk_folder` (the folder on the disk). An older core won't load the
+   plugin.
+
+Status: 0.2.1 (a toast if the core refuses the folder), awaiting the device test on vp11. See the [manual](manual/manual.html).
+
+| Path | What |
+| --- | --- |
+| [manual/manual.html](manual/manual.html) | The manual. |
+| `plugin/` | The plugin (C): files and actions in `shortcuts.c`, the file's lines in `sh_map.c`, chords in `sh_chord.c`. |
+| `plugin/test/host_test.c` | Host test of the chords, the file and the list. |
+| [HARDWARE-TEST.md](HARDWARE-TEST.md) | The device test. |
+
+## The disk folder
+
+The OP-1 clears anything it doesn't know from the disk's top level, so the files live on its flash
+(`/yaffs2/user/disk/shortcuts/`). Our core copies them to `plugins/shortcuts` when disk mode starts and copies new
+or changed `.txt` files (8 KB at most) back when it ends; a file deleted on the computer is deleted from the OP-1 too,
+but deleting the whole folder changes nothing. Any plugin can have such a folder (`op1_disk_folder`, core
+`kennel/kn_diskdir.c`).
+
+## Build and install
+
+Set up the build once as described in [Build](../README.md#build) in the main README, then `tools/build.sh shortcuts`
+and install `build/shortcuts.knl` from the workshop's **Your plugins**.
+
+Host test, in WSL:
+
+```bash
+gcc -Wall -I shortcuts/plugin shortcuts/plugin/test/host_test.c shortcuts/plugin/sh_chord.c shortcuts/plugin/sh_map.c -o /tmp/sh_test && /tmp/sh_test
+```
+
+## License
+
+GPL-3.0-or-later with the OP-1 firmware permission; see [LICENSE](plugin/LICENSE) and [NOTICE](plugin/NOTICE).

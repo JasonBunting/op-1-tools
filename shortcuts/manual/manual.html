@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortcuts Manual</title>
+<meta name="description" content="Shortcuts for the OP-1 under Hundekraft: three-key chords, set in a text file, that change plugin settings.">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header><a href="manual.html" class="wordmark">Shortcuts <span>key chords for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · CUSTOM HUNDEKRAFT CORE 3.3.2-VP11+ · SHORTCUTS 0.2.1</span></header>
+<main>
+<section class="intro"><div class="eyebrow">SHORTCUTS / MANUAL</div><h1>Three keys, one change.</h1><p>Shortcuts is a small AutoHotkey for the OP-1. Hold Shift and a key of your choice, tap another key, and a setting changes: key velocity on or off, a curve, a switch on any plugin's settings page. You write the shortcuts in a text file, on a computer, in disk mode.</p></section>
+<div class="manual-grid">
+<details class="toc" open><summary>Contents</summary><ol>
+<li><a href="#about">About this manual</a><ol><li><a href="#notation">How to read the controls</a></li></ol></li>
+<li><a href="#start">Get started</a></li>
+<li><a href="#chords">How a shortcut works</a></li>
+<li><a href="#edit">Editing your shortcuts</a></li>
+<li><a href="#format">The file</a><ol><li><a href="#keys">Keys</a></li><li><a href="#actions">Actions</a></li></ol></li>
+<li><a href="#available">available.txt: what you can change</a></li>
+<li><a href="#errors">errors.txt: lines that didn't work</a></li>
+<li><a href="#messages">Messages</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#credits">Where it comes from</a></li>
+</ol></details>
+<article class="manual-body">
+
+<section class="chapter" id="about"><h2>About this manual</h2>
+<p>Shortcuts is a plugin file, <code>shortcuts.knl</code>, that you add from the Hundekraft workshop's <strong>Your plugins</strong> page. It has no settings page of its own: everything is in the text file.</p>
+<aside class="note note-note"><span>Custom core</span><p>Shortcuts needs our own custom build of the Hundekraft core, 3.3.2-vp11 or later, which adds what it uses to change other plugins' settings and to keep a folder on the OP-1's disk. That core isn't published, and the official core won't load the plugin. If you're interested in it, <a href="https://github.com/JasonBunting/op-1-tools/issues/new">open an issue on GitHub</a> and say so.</p></aside>
+<div class="sub">
+<h3 id="notation">How to read the controls</h3>
+<ol>
+<li><strong>Press</strong> a key, or <strong>hold</strong> it while you do something else. "<span class="okey okey-text">Shift</span> + <span class="okey okey-text">COM</span>" means hold <span class="okey okey-text">Shift</span> and press <span class="okey okey-text">COM</span>.</li>
+<li>Text in a black box, such as <span class="lcd">3 SHORTCUTS</span>, is what the screen shows.</li>
+<li>Text in <code>this style</code> is what you type in the file.</li>
+</ol>
+</div>
+</section>
+
+<section class="chapter" id="start"><h2>Get started</h2>
+<p>The first time the OP-1 starts with Shortcuts, it writes a starter file with one shortcut in it, so you can try it straight away:</p>
+<ol>
+<li>Install <code>shortcuts.knl</code> and let the OP-1 restart.</li>
+<li>Hold <span class="okey okey-text">Shift</span>, then hold <span class="okey okey-text">MIC</span> as well, and tap <span class="okey okey-text">T1</span>.</li>
+<li>A pop-up shows the setting and its new value: key velocity is now on (or off). Do it again to switch it back.</li>
+</ol>
+<p>That shortcut is the line <code>SHIFT + MIC + T1 = keyvel.on toggle</code> in the starter file. Hundekraft's key velocity plugin has to be installed for it to do anything.</p>
+</section>
+
+<section class="chapter" id="chords"><h2>How a shortcut works</h2>
+<p>A shortcut is a chord of three keys: <span class="okey okey-text">Shift</span>, a key you hold, and a key you tap.</p>
+<ol>
+<li>Hold <span class="okey okey-text">Shift</span>.</li>
+<li>Hold the <strong>hold key</strong>, the middle key of the line. While you hold it, it does nothing else.</li>
+<li>Tap the <strong>tap key</strong>, the last key of the line. The setting changes and a pop-up shows its new value. You can tap again, or tap another tap key, while you still hold the first two.</li>
+</ol>
+<p>Two things to know:</p>
+<ol>
+<li>A key you use as a hold key gives up whatever <span class="okey okey-text">Shift</span> + that key did before. On its own, without <span class="okey okey-text">Shift</span>, it works as always.</li>
+<li>Tapping a key that has no shortcut for that hold key does what it always does.</li>
+</ol>
+</section>
+
+<section class="chapter" id="edit"><h2>Editing your shortcuts</h2>
+<ol>
+<li>Put the OP-1 in disk mode: hold <span class="okey okey-text">Shift</span> and press <span class="okey okey-text">COM</span>, then press <span class="okey okey-text">T3</span>. The OP-1 shows up on the computer as a disk.</li>
+<li>Open the <code>plugins/shortcuts</code> folder on that disk. It has <code>shortcuts.txt</code>, <code>available.txt</code>, and sometimes <code>errors.txt</code>.</li>
+<li>Edit <code>shortcuts.txt</code> in any plain text editor and save it.</li>
+<li>Eject the disk on the computer. As the OP-1 leaves disk mode, it reads the file again, and a pop-up says how many shortcuts it found: <span class="lcd">3 SHORTCUTS</span>. If some lines couldn't be used, it says <span class="lcd">2 SHORTCUT ERRORS</span> instead, and <code>errors.txt</code> says why.</li>
+</ol>
+<aside class="note note-tip"><span>Tip</span><p>Delete <code>shortcuts.txt</code> on the computer to start over: the next time the OP-1 reads it, it writes the starter file again.</p></aside>
+</section>
+
+<section class="chapter" id="format"><h2>The file</h2>
+<p>One shortcut per line:</p>
+<pre><code>SHIFT + MIC + T1 = keyvel.on toggle
+SHIFT + MIC + T2 = keyvel.curve next
+SHIFT + STOP + 1 = keyvel.curve HARD</code></pre>
+<ol>
+<li>Left of <code>=</code>: <code>SHIFT</code>, the hold key and the tap key, joined by <code>+</code>.</li>
+<li>Right of <code>=</code>: the setting, as <code>plugin.setting</code>, then what to do with it. <a href="#available">available.txt</a> lists every setting you can use.</li>
+<li><code>#</code> starts a note: the rest of that line is ignored. Empty lines are fine.</li>
+<li>Each hold key and tap key pair can only be used once.</li>
+</ol>
+<div class="sub">
+<h3 id="keys">Keys</h3>
+<p>Any of these can be the hold key or the tap key, but not both in one line:</p>
+<p><code>T1</code> <code>T2</code> <code>T3</code> <code>T4</code>, <code>1</code> to <code>8</code> (the sound keys), <code>MIC</code>, <code>COM</code>, <code>SEQ</code>, <code>REC</code>, <code>PLAY</code>, <code>STOP</code>, <code>LIFT</code>, <code>DROP</code>, <code>SCISSORS</code>, <code>LEFT</code>, <code>RIGHT</code>, <code>HELP</code>, <code>TEMPO</code>, <code>SYNTH</code>, <code>DRUM</code>, <code>TAPE</code>, <code>MIXER</code>, and the encoder pushes <code>BLUE</code>, <code>GREEN</code>, <code>WHITE</code> and <code>ORANGE</code>.</p>
+</div>
+<div class="sub">
+<h3 id="actions">Actions</h3>
+<div class="table"><table><thead><tr><th scope="col">Kind of setting</th><th scope="col">Actions</th></tr></thead><tbody>
+<tr><td data-label="Kind of setting">On / off</td><td data-label="Actions"><code>toggle</code>, <code>on</code> or <code>off</code></td></tr>
+<tr><td data-label="Kind of setting">Choice</td><td data-label="Actions"><code>next</code>, <code>prev</code>, or one choice's name, such as <code>HARD</code></td></tr>
+<tr><td data-label="Kind of setting">Number</td><td data-label="Actions"><code>next</code> or <code>prev</code> (one step), or a number</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="chapter" id="available"><h2>available.txt: what you can change</h2>
+<p>Each time the OP-1 starts, Shortcuts writes <code>available.txt</code> next to your file: every setting on every installed plugin's settings page, under that page's title, with the setting's name, its label on the settings page, and the actions it takes. For example, Hundekraft's key velocity plugin:</p>
+<pre><code>KEY VELOCITY
+keyvel.on               VELOCITY        on / off: toggle, on, off
+keyvel.sens             SENSITIVITY     number 1 to 16: next, prev, or a number
+keyvel.curve            CURVE           choice: next, prev, SOFT, LINEAR, HARD</code></pre>
+<p>Copy the name in the first column into your line. Install or remove a plugin and the list follows at the next start.</p>
+</section>
+
+<section class="chapter" id="errors"><h2>errors.txt: lines that didn't work</h2>
+<p>When a line can't be used, <code>errors.txt</code> names the line and the reason, and the rest of the file still works. It disappears again once every line is fine. The reasons are plain:</p>
+<ol>
+<li>no <code>=</code> on the line, or a key or a setting missing around it;</li>
+<li>too many or too few keys, or the same key held and tapped;</li>
+<li>a key, setting or action it doesn't know, or a number outside the setting's range (check <code>available.txt</code>);</li>
+<li>a setting a shortcut can't change;</li>
+<li>a chord already used on an earlier line;</li>
+<li>more than 32 shortcuts.</li>
+</ol>
+</section>
+
+<section class="chapter" id="messages"><h2>Messages</h2>
+<div class="table"><table><thead><tr><th scope="col">Pop-up</th><th scope="col">Means</th></tr></thead><tbody>
+<tr><td data-label="Pop-up"><span class="lcd">VELOCITY ON</span></td><td data-label="Means">A shortcut changed a setting: its label from the settings page, then its new value.</td></tr>
+<tr><td data-label="Pop-up"><span class="lcd">3 SHORTCUTS</span></td><td data-label="Means">After disk mode: the file was read, every line works.</td></tr>
+<tr><td data-label="Pop-up"><span class="lcd">2 SHORTCUT ERRORS</span></td><td data-label="Means">After disk mode or at start: some lines couldn't be used; see <code>errors.txt</code>.</td></tr>
+<tr><td data-label="Pop-up"><span class="lcd">SETTING NOT FOUND</span></td><td data-label="Means">The shortcut's plugin isn't there any more (switched off or removed).</td></tr>
+<tr><td data-label="Pop-up"><span class="lcd">SHORTCUTS: NO DISK FOLDER</span></td><td data-label="Means">At start: the core didn't give Shortcuts its folder on the disk, so the files can't be edited in disk mode. The core is older than 3.3.2-vp11; update it. Shortcuts already in the file still work.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="chapter" id="limits"><h2>Limits</h2>
+<ol>
+<li>Up to 32 shortcuts, in a file of up to 8 KB.</li>
+<li>Shortcuts change the settings that plugins put on Hundekraft's settings page. They don't play notes, press keys or turn encoders.</li>
+<li>The files live on the OP-1 itself, not on its disk: the OP-1 empties its disk at each start. The core copies them out when disk mode starts and copies changed <code>.txt</code> files back when it ends. Deleting a file deletes it on the OP-1 too, and deleting the whole folder changes nothing. If the computer leaves a file out of the folder's listing (a name the OP-1 can't take, for one), nothing is deleted from the OP-1 that time, so keep file names plain.</li>
+</ol>
+</section>
+
+<section class="chapter" id="credits"><h2>Where it comes from</h2>
+<p>Shortcuts was made as an AutoHotkey for the OP-1: short chords for the settings you reach for while playing, written in a file instead of set up on the OP-1's small screen. The disk folder works like Opus's "folders on the USB disk", built into our core so any plugin can have one.</p>
+</section>
+
+</article>
+</div>
+</main>
+<footer><span>Shortcuts by Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission.</span><span>Styled after the hundekraft manual. Not affiliated with Teenage Engineering or Hundekraft.</span></footer>
+</body>
+</html>

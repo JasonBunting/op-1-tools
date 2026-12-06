@@ -1,0 +1,10 @@
+{
+  "name": "shortcuts",
+  "kind": "feature",
+  "symbol": "FEATURE_shortcuts",
+  "sources": ["shortcuts.c", "sh_chord.c", "sh_map.c"],
+  "loadable": true,
+  "author": "Jason Bunting",
+  "version": "0.2.1",
+  "claims": []
+}
