@@ -23,5 +23,6 @@ presets yet.
 
 | File | What |
 | --- | --- |
+| [manual/manual.html](manual/manual.html) | The manual |
 | [docs/design.md](docs/design.md) | The design and the firmware facts it rests on |
 | [HARDWARE-TEST.md](HARDWARE-TEST.md) | Device test steps |
