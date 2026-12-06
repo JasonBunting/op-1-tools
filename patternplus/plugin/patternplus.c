@@ -395,8 +395,21 @@ static int pp_is_shown(void)
 }
 /* The core keeps left / right for the keyboard octave on sequencer screens; this filter runs before it, and stock
  * Pattern moves its cursor with them. */
+/* Stop twice in a row, as on tape: the second press, with playback stopped, takes the cursor to the first step of the
+ * page that plays first. The press goes on to the core either way. */
+#define PP_KEY_STOP 0x23
+static volatile uint8_t pp_stop_last;                     /* the last key pressed was stop */
+static void pp_stop_check(const op1_input *in)
+{
+    if (in->type != OP1_IN_KEY || !in->pressed) return;
+    int stop = in->code == PP_KEY_STOP;
+    if (stop && pp_stop_last && pp_is_shown() && !pp_running(PP_MODE()) && !pp_bank[PP_MODE()].view
+        && !pp_asking(PP_MODE())) pp_cursor_home(PP_MODE());
+    pp_stop_last = (uint8_t)stop;
+}
 static int pp_input(const op1_input *in)
 {
+    pp_stop_check(in);
     if (in->type != OP1_IN_KEY || (in->code != PP_KEY_LEFT && in->code != PP_KEY_RIGHT)) return 0;
     int i = in->code == PP_KEY_RIGHT;
     if (in->pressed) {
@@ -406,7 +419,8 @@ static int pp_input(const op1_input *in)
         if (pp_bank[PP_MODE()].view == PP_VIEW_SAVED) pp_slot_move(PP_MODE(), i ? 1 : -1);
         else if (pp_bank[PP_MODE()].view == PP_VIEW_RHYTHM) return 1;   /* nothing to move here */
         else if (pp_bank[PP_MODE()].view) pp_chain_move(PP_MODE(), i ? 1 : -1);
-        else if (PP_SHIFT()) pp_live_move(PP_MODE(), i ? 1 : -1);   /* as stock: frees the cursor from the playhead */
+        else if (PP_SHIFT() && pp_running(PP_MODE())) pp_live_move(PP_MODE(), i ? 1 : -1);   /* as stock: frees the cursor */
+        else if (PP_SHIFT()) pp_select_move(PP_MODE(), i ? 1 : -1);   /* stopped: highlights steps on the page */
         else pp_move_cursor(PP_MODE(), i ? 1 : -1);
     } else {
         if (!pp_arrow_taken[i]) return 0;
@@ -417,10 +431,17 @@ static int pp_input(const op1_input *in)
 /* A page is a named grid; its pattern is what lift copies, scissors cuts (leaving the page blank) and drop pastes
  * (Shift + drop: onto a new last page). Shift + scissors deletes the page itself, renaming later pages and removing its
  * chain entries. Grid view and stopped only. Only pasting over a
- * page that holds notes asks first. Stopped, Shift + orange push undoes any edit and blue push redoes it. */
+ * page that holds notes asks first. With steps highlighted (Shift + arrow), lift and scissors take those steps instead,
+ * and drop pastes them at the cursor (Shift + drop: inserted, pushing the rest right). Stopped, Shift + orange push undoes any edit and blue push redoes it. */
 #define PP_KEY_LIFT     0x0A
 #define PP_KEY_DROP     0x0B
 #define PP_KEY_SCISSORS 0x0C
+static const char *pp_steps_msg(const char *before, int n)
+{
+    char *e = sq_num(sq_cat(pp_msg_buf, before), (uint32_t)n, 1);
+    sq_cat(e, n == 1 ? " STEP" : " STEPS");
+    return pp_msg_buf;
+}
 static void pp_pasted(int mode)
 {
     if (pp_page_paste(mode) != PP_OP_OK) return;
@@ -434,6 +455,19 @@ static int pp_key_ev(int mode, int code, int pressed, int shift)
     const pp_bank_t *b = &pp_bank[mode];
     if (!pressed || b->view != PP_VIEW_GRID || pp_asking(mode)) return 1;
     if (pp_running(mode)) { pp_say("STOP FIRST"); return 1; }
+    int at, n;
+    if (pp_selection(mode, &at, &n) && (code == PP_KEY_LIFT || (code == PP_KEY_SCISSORS && !shift))) {
+        if (code == PP_KEY_LIFT) pp_range_copy(mode); else { pp_range_cut(mode); pp_changed(); }
+        pp_say(pp_steps_msg(code == PP_KEY_LIFT ? "COPIED " : "CUT ", n));
+        return 1;
+    }
+    if (code == PP_KEY_DROP && b->has_clip && b->clip_cols) {   /* steps: over what is there, or inserted */
+        int r = pp_range_paste(mode, shift);
+        if (r == PP_OP_VOICES) { pp_say("TOO MANY NOTES FOR SYNTH"); return 1; }
+        pp_say(pp_steps_msg(shift ? "INSERTED " : "PASTED ", b->clip_cols));
+        pp_changed();
+        return 1;
+    }
     if (code == PP_KEY_LIFT) {
         pp_page_copy(mode);
         pp_say(pp_page_msg("COPIED ", b->sel, ""));
@@ -606,6 +640,7 @@ static const uint8_t pp_c_cursor[4] = { 180, 210, 255, 255 }, pp_c_white[4] = { 
 static const uint8_t pp_c_swing_dim[4] = { 15, 60, 50, 255 }, pp_c_swing[4] = { 0, 223, 160, 255 };
 static const uint8_t pp_c_red_dim[4] = { 69, 39, 52, 255 }, pp_c_red[4] = { 245, 38, 94, 255 };
 static const uint8_t pp_c_grey[4] = { 155, 158, 161, 255 };
+static const uint8_t pp_c_sel[4] = { 40, 60, 110, 255 };   /* the highlight */
 /* half rows above the F that starts each keyboard octave */
 static const uint8_t pp_key_half[12] = { 0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12 };
 
@@ -848,6 +883,9 @@ static void pp_scr_update(void *scr, int dt)
     if (b->view == PP_VIEW_RHYTHM) { pp_draw_rhythm(r, b, running); return; }
     if (b->view) { pp_draw_chain(r, b, running); return; }
 
+    int sa, sn;                                           /* the highlight, behind the grid */
+    if (!running && pp_selection(m, &sa, &sn))
+        sq_vbar(r, pp_col_x(sa) - PP_GRID_DX / 2, top, pp_col_x(sa + sn - 1) + PP_GRID_DX / 2, bottom, pp_c_sel);
     pp_draw_grid(r, p);
     if (running || pp_section_flash) {                    /* the section's ends */
         sq_line(r, pp_col_x(p->start), top, pp_col_x(p->start), bottom, PP_LINE, pp_c_grey);

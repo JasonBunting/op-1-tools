@@ -31,6 +31,7 @@ Open the Hundekraft workshop, go to **Your plugins**, add `build/patternplus.knl
 | Note key | Sounds the note and moves the left arrow | Stock |
 | Shift + note key | Adds a note. Stopped: at the cursor, then the cursor moves on. Playing: at the playhead. If that note is already there, erases it and the cursor stays. The note keeps the velocity it was played with | Stock, except erasing and velocity |
 | Left / right, or blue turn | Moves the cursor while stopped. With a chain, going past the end of a page's section moves on to the next page in the chain, and past its start back to the previous one, wrapping around. Repeats in a row are visited once | Stock, except the chain |
+| Shift + left / right, while stopped | Highlights steps on this page from the cursor, for lift, scissors and drop | New |
 | Shift + left / right, while playing | Live edit: the cursor leaves the playhead and moves one step. After that, left / right, blue, Shift + note key and Shift + blue work at the cursor while the pattern plays. With a chain, the grid stays on this page and `FREE` shows | Stock |
 | Orange push | With a chain: keeps the cursor on this page and makes HOLD loop just one page. Shows `PAGE`. Push again to return to the chain. Without one: `NO CHAIN` | New |
 | Shift + blue turn | Moves the cursor while stopped, clearing each column it leaves | Stock |
@@ -38,7 +39,7 @@ Open the Hundekraft workshop, go to **Your plugins**, add `build/patternplus.knl
 | Shift + green turn | Rotates the notes inside the section | Stock |
 | White turn | Section length | Stock |
 | Shift + white turn | Moves the section | Stock |
-| Orange turn | Right = HOLD on and play, left = HOLD off | Stock |
+| Orange turn | Right = HOLD on and play, left = HOLD off. Stopping leaves the cursor where the playhead was | Stock, except where the cursor ends up |
 | Shift + orange turn | Direction | Stock |
 | Shift + blue push | Previous page | New |
 | Shift + green push | Next page, or a new blank page after the last one | New |
@@ -46,10 +47,10 @@ Open the Hundekraft workshop, go to **Your plugins**, add `build/patternplus.knl
 | White push | Opens the rhythm view (below) | New |
 | Shift + orange push | Playing: makes the grid follow the playing page again and ends live edit. Stopped: undoes the last edit | New |
 | Blue push | Stopped: redoes the last edit undone | New |
-| Lift | Stopped: copies this page's pattern: its notes, section, swing and direction | New |
-| Drop | Stopped: pastes the pattern onto this page. Asks first if the page already has notes | New |
-| Shift + drop | Stopped: pastes the pattern onto a new last page | New |
-| Scissors | Stopped: cuts this page's pattern, leaving the page blank. Pages never move, and the chain never changes | New |
+| Lift | Stopped: copies this page's pattern: its notes, section, swing and direction. With steps highlighted: copies those steps | New |
+| Drop | Stopped: pastes the pattern onto this page. Asks first if the page already has notes. With steps copied: pastes them at the cursor, over what is there | New |
+| Shift + drop | Stopped: pastes the pattern onto a new last page. With steps copied: inserts them at the cursor, pushing the rest right | New |
+| Scissors | Stopped: cuts this page's pattern, leaving the page blank. Pages never move, and the chain never changes. With steps highlighted: cuts those steps | New |
 | Shift + scissors | Stopped: deletes this page. Later pages move down a letter; the chain loses this page's entries and follows the rest. Undo brings it back | New |
 | Green push / orange push, while asked | Green confirms, orange cancels | New |
 
@@ -115,6 +116,58 @@ On the Synth, Drum, Tape and Mixer screens, holding a note key plays the page tr
 3. The grid follows the playing page. Changing page by hand during chain playback stops that and shows `FREE`, and the cursor works on any page that isn't playing. Shift + orange push, or starting playback again, resumes following.
 4. Limits: 16 pages (A to P), 32 chain entries, one chain per mode.
 5. Staying on one page (orange push) when you start HOLD plays the page on screen instead of the first entry. After you push orange again, the chain carries on from that page.
+
+## Steps test (0.7.3)
+
+Not yet tried on the device. On page A, stopped, enter notes on the first four steps, each a different key.
+
+1. Turn blue left or right to put the cursor on step 2. Hold Shift and press right twice. Expected: steps 2 to 4 are
+   lit with a dark blue band.
+2. Let go of Shift and press lift. Expected: `COPIED 3 STEPS`, and the band goes.
+3. Move the cursor to step 9 and press drop. Expected: `PASTED 3 STEPS`, and steps 2 to 4's notes appear on 9 to 11.
+4. Move the cursor to step 2 and press Shift + drop. Expected: `INSERTED 3 STEPS`; the copied notes are on 2 to 4,
+   and the notes that were on 2 to 4 are now on 5 to 7.
+5. Push Shift + orange. Expected: the insert is undone.
+6. Put the cursor on step 1, hold Shift, press right once, let go and press scissors. Expected: `CUT 2 STEPS`, and
+   steps 1 and 2 are blank.
+7. Go to page B (Shift + green push), move the cursor and press drop. Expected: the two steps land on B.
+8. With nothing highlighted, press lift. Expected: `COPIED B`: the whole page, as before.
+9. Turn orange right, then hold Shift and press left. Expected: live edit as before (the cursor leaves the
+   playhead), no band.
+
+## Velocity storage test (0.7.2)
+
+Not yet tried on the device. 0.7.2 keeps a velocity only for notes played softer than full. Nothing should sound
+different. Before installing it, on 0.7.1, enter a few notes with keyvel on: some soft, some hard, on pages A and B.
+
+1. Install 0.7.2 and open Pattern+. Expected: the same notes, and they play back soft and loud as before.
+2. Turn the OP-1 off and on. Expected: still the same.
+3. Go to page A, stopped, and push Shift + scissors to delete it. Expected: what was B is now A, and its soft notes
+   still play soft.
+4. Push Shift + orange to undo. Expected: A and B back, each with its soft notes.
+5. Turn keyvel off, enter notes on a new page, then turn the OP-1 off and on. Expected: they come back, at full
+   velocity.
+
+## Double stop test (0.7.4)
+
+Not yet tried on the device. On a page with notes:
+
+1. Turn orange right, let it play into the page, then press stop twice. Expected: playback stops, and the blue
+   cursor line goes to the first step.
+2. With a chain, open a later page, put the cursor in its middle, and press stop twice. Expected: the grid shows the
+   chain's first page, cursor on its first step.
+3. Move the cursor to the middle, press stop once, then press lift, then stop once more. Expected: the cursor doesn't move: only two stops in a row count.
+
+## Stop test (0.7.1)
+
+Not yet tried on the device. On a page with notes, nothing playing:
+
+1. Turn orange right, wait a few steps, then turn orange left. Expected: the blue cursor line is where the white
+   playhead line was when it stopped, not where it was before playing.
+2. Hold a note key off the Pattern+ screen (in Synth, with the sequencer on), let it play a few steps, then let go.
+   Open the Pattern+ screen. Expected: the same: the cursor is where it stopped.
+3. Turn orange right on a chain, let it reach another page, then stop. Expected: the grid shows the page it stopped
+   on, with the cursor where it stopped.
 
 ## Rhythm test (0.7.0)
 

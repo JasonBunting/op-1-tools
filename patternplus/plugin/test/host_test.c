@@ -55,10 +55,11 @@ static void fill_all(int mode)
     while (b->count < PP_PAGES) pp_page_next(mode);
     for (int i = 0; i < PP_PAGES; i++) {
         pp_page_t *g = &b->pages[i];
-        for (int c = 0; c < PP_COLS; c++) {                 /* as many notes as a column may hold, each with a velocity */
+        for (int c = 0; c < PP_COLS; c++) {                 /* as many notes as a column may hold, half of them soft */
             uint32_t n = 0xFFFu << ((i + c) % 13);
             g->notes[c] = n;
-            for (int k = 0; k < PP_KEYS; k++) g->vel[c][k] = n >> k & 1 ? (uint8_t)(1 + (i * 7 + c * 3 + k) % 127) : 0;
+            for (int k = 0; k < PP_KEYS; k++)
+                if ((n >> k & 1) && (i + c + k) % 2 == 0) pp_set_vel(mode, i, c, k, 1 + (i * 7 + c * 3 + k) % 126);
         }
         g->start = (uint8_t)i; g->len = (uint8_t)(PP_COLS - i); g->swing = (uint8_t)(PP_SWING_MIN + i * 3); g->dir = (uint8_t)(i % PP_DIRS);
     }
@@ -96,6 +97,24 @@ int main(void)
     pp_move_cursor(0, -3);
     check("cursor wraps", pp_bank[0].cursor, 14);
     check("no line 16: wrap stays in 0..15", pp_bank[0].cursor < PP_COLS, 1);
+
+    /* --- stopped anywhere, the cursor stays where the playhead was; stopping when stopped moves nothing --- */
+    fresh();
+    pp_note_entry(0, 3);
+    pp_set_hold(0, 1);
+    ticks(0, 1 + 24 * 6);
+    check("playing step 6", pp_bank[0].pos, 6);
+    pp_set_hold(0, 0);
+    check("cursor where it stopped", pp_bank[0].cursor, 6);
+    pp_key_down(0, 7);
+    ticks(0, 1 + 24 * 9);
+    pp_key_up(0, 7);
+    check("a key's release too", pp_bank[0].cursor, 9);
+    pp_move_cursor(0, 2);
+    pp_silence_all(0);
+    check("stopping when stopped moves nothing", pp_bank[0].cursor, 11);
+    pp_cursor_home(0);
+    check("double stop: first step", pp_bank[0].cursor, 0);
 
     /* --- erase clears what the cursor leaves --- */
     fresh();
@@ -710,8 +729,11 @@ int main(void)
           check("swing", pp_bank[1].pages[i].swing, saved.pages[i].swing);
           check("dir", pp_bank[1].pages[i].dir, saved.pages[i].dir);
           for (int c = 0; c < PP_COLS; c++) check("notes", (int)pp_bank[1].pages[i].notes[c], (int)saved.pages[i].notes[c]);
-          check("velocities", memcmp((const void *)pp_bank[1].pages[i].vel, (const void *)saved.pages[i].vel, sizeof saved.pages[i].vel), 0);
       }
+      check("velocities kept", pp_bank[1].vcount, saved.vcount);
+      check("velocities", memcmp((const void *)pp_bank[1].vcode, (const void *)saved.vcode, saved.vcount * 2) |
+                          memcmp((const void *)pp_bank[1].vval, (const void *)saved.vval, saved.vcount), 0);
+      check("only soft notes take room", saved.vcount, PP_PAGES * PP_COLS * PP_VOICES_DRUM / 2);
       /* a PP1 save (0.6.4 and older): no velocities, so none given */
       { static char old[PP_HEADER_TEST + PP_COLS * 6 + 8 + 4 + 1];
         char *o = old;
@@ -723,8 +745,29 @@ int main(void)
         check("PP1 loads", pp_parse(1, old, (int)(o - old)), 0);
         check("PP1 notes", (int)pp_bank[1].pages[0].notes[3], 0x81);
         check("PP1 swing", pp_bank[1].pages[0].swing, 50);
-        check("PP1: no velocity", pp_bank[1].pages[0].vel[3][0] | pp_bank[1].pages[0].vel[3][7], 0);
-        check("saved again as PP3", pp_serialize(1, again, sizeof again) > 0 && again[2] == '3', 1); }
+        check("PP1: no velocity", pp_vel(1, 0, 3, 0) | pp_vel(1, 0, 3, 7), 0);
+        check("saved again as PP4", pp_serialize(1, again, sizeof again) > 0 && again[2] == '4', 1); }
+      /* PP4 writes velocities only for a page with a soft note; PP3 wrote them for every page, and still loads */
+      { static char t4[PP_STORE_MAX + 8];
+        fresh();
+        pp_note_entry(0, 2);
+        pp_note_entry(0, 3);
+        int full = pp_serialize(0, t4, sizeof t4);
+        check("all full: no velocities", full, PP_HEADER_TEST + PP_PAGE_TEST + 6 + 4);
+        check("no flag", t4[PP_HEADER_TEST + 6], '0');
+        pp_note_velocity(0, 0, 1, 3, 33);
+        int soft = pp_serialize(0, t4, sizeof t4);
+        check("one soft: every note's velocity", soft, full + 2 * 2);
+        check("flagged", t4[PP_HEADER_TEST + 6], '8');
+        check("full written as 00", t4[PP_HEADER_TEST + PP_PAGE_TEST] == '0' && t4[PP_HEADER_TEST + PP_PAGE_TEST + 1] == '0', 1);
+        check("loads", pp_parse(1, t4, soft), 0);
+        check("soft back", pp_vel(1, 0, 1, 3), 33);
+        check("full back", pp_vel(1, 0, 0, 2), 0);
+        t4[2] = '3'; t4[PP_HEADER_TEST + 6] = '0';           /* as PP3 wrote it: no flag, velocities anyway */
+        fix_sum(t4, soft);
+        check("PP3 loads", pp_parse(1, t4, soft), 0);
+        check("PP3 soft back", pp_vel(1, 0, 1, 3), 33);
+        check("PP3 direction", pp_bank[1].pages[0].dir, PP_DIR_FORWARD); }
       /* a smaller collection leaves nothing of the larger one behind */
       fresh();
       pp_note_entry(0, 2);
@@ -751,7 +794,7 @@ int main(void)
       check("truncated", pp_parse(0, text, n - 1), -1);
       check("too long", pp_parse(0, text, n + 1), -1);
       memcpy(bad, text, n); bad[0] = 'X'; fix_sum(bad, n); REFUSED("wrong format");
-      memcpy(bad, text, n); bad[2] = '4'; fix_sum(bad, n); REFUSED("newer version");
+      memcpy(bad, text, n); bad[2] = '5'; fix_sum(bad, n); REFUSED("newer version");
       memcpy(bad, text, n); bad[n - 10] = '3'; bad[n - 9] = '0'; fix_sum(bad, n); REFUSED("no such rhythm");
       memcpy(bad, text, n); bad[n - 6] = '0'; bad[n - 5] = '2'; fix_sum(bad, n); REFUSED("no such rhythm mode");
       memcpy(bad, text, n); bad[n - 1] = bad[n - 1] == '0' ? '1' : '0'; REFUSED("bad check");
@@ -1058,13 +1101,13 @@ int main(void)
         pp_bank_t *b = &pp_bank[0];
         fresh();
         pp_note_entry(0, 4);                                     /* column 0 */
-        check("no velocity yet", page(0, 0)->vel[0][4], 0);
+        check("no velocity yet", pp_vel(0, 0, 0, 4), 0);
         pp_note_velocity(0, 0, 0, 4, 40);
-        check("velocity given", page(0, 0)->vel[0][4], 40);
+        check("velocity given", pp_vel(0, 0, 0, 4), 40);
         pp_note_velocity(0, 0, 0, 5, 90);
-        check("no note there: nothing", page(0, 0)->vel[0][5], 0);
+        check("no note there: nothing", pp_vel(0, 0, 0, 5), 0);
         pp_note_velocity(0, 0, 0, 4, 0);
-        check("out of range: nothing", page(0, 0)->vel[0][4], 40);
+        check("out of range: nothing", pp_vel(0, 0, 0, 4), 40);
         pp_note_entry(0, 7);                                     /* column 1, no velocity given */
         pp_set_hold(0, 1);
         ticks(0, 1);
@@ -1074,36 +1117,102 @@ int main(void)
         pp_set_hold(0, 0);
         /* undo and redo bring the note back as played */
         pp_undo(0); pp_undo(0);
-        check("undone: velocity cleared", page(0, 0)->vel[0][4], 0);
+        check("undone: velocity cleared", pp_vel(0, 0, 0, 4), 0);
         pp_redo(0);
-        check("redone: as played", page(0, 0)->vel[0][4], 40);
+        check("redone: as played", pp_vel(0, 0, 0, 4), 40);
         /* erasing clears it; undo puts it back */
         b->cursor = 0;
         pp_note_entry(0, 4);
-        check("erased: velocity cleared", page(0, 0)->vel[0][4], 0);
+        check("erased: velocity cleared", pp_vel(0, 0, 0, 4), 0);
         pp_undo(0);
-        check("erase undone: as played", page(0, 0)->vel[0][4], 40);
+        check("erase undone: as played", pp_vel(0, 0, 0, 4), 40);
         /* the velocity moves with its note */
         pp_rotate(0, 3);
-        check("rotated", page(0, 0)->vel[3][4], 40);
-        check("rotated: none left behind", page(0, 0)->vel[0][4], 0);
+        check("rotated", pp_vel(0, 0, 3, 4), 40);
+        check("rotated: none left behind", pp_vel(0, 0, 0, 4), 0);
         pp_undo(0);
-        check("rotation undone", page(0, 0)->vel[0][4], 40);
+        check("rotation undone", pp_vel(0, 0, 0, 4), 40);
         pp_page_copy(0);
         pp_page_next(0);
         pp_page_paste(0);
-        check("pasted with it", page(0, 1)->vel[0][4], 40);
+        check("pasted with it", pp_vel(0, 1, 0, 4), 40);
         pp_page_cut(0);
-        check("cut: cleared", page(0, 1)->vel[0][4], 0);
+        check("cut: cleared", pp_vel(0, 1, 0, 4), 0);
         pp_undo(0);
-        check("cut undone", page(0, 1)->vel[0][4], 40);
+        check("cut undone", pp_vel(0, 1, 0, 4), 40);
         pp_erase_move(0, 1);
-        check("erasing with blue clears it", page(0, 1)->vel[0][4], 0);
+        check("erasing with blue clears it", pp_vel(0, 1, 0, 4), 0);
         pp_undo(0);
-        check("erasing undone", page(0, 1)->vel[0][4], 40);
+        check("erasing undone", pp_vel(0, 1, 0, 4), 40);
         pp_page_delete(0);
         pp_undo(0);
-        check("delete undone", page(0, 1)->vel[0][4], 40);
+        check("delete undone", pp_vel(0, 1, 0, 4), 40);
+        pp_bank[0].sel = 0;                                     /* deleting A: B's velocities move to A with it */
+        pp_page_delete(0);
+        check("moved down with its page", pp_vel(0, 0, 0, 4), 40);
+        check("none left behind", pp_vel(0, 1, 0, 4), 0);
+        pp_undo(0);
+        check("A back, B's velocity back on B", pp_vel(0, 1, 0, 4), 40);
+        check("A's own back", pp_vel(0, 0, 0, 4), 40);
+    }
+
+    /* --- highlighting steps: copy, cut, paste over, insert; stopped only --- */
+    {   fresh();
+        for (int c = 0; c < 4; c++) pp_note_entry(0, c);   /* columns 0..3: keys 0..3 */
+        pp_note_velocity(0, 0, 3, 3, 25);
+        pp_bank[0].cursor = 1;
+        pp_select_move(0, 1);
+        pp_select_move(0, 1);                               /* 1..3 */
+        int at, n;
+        check("highlighted", pp_selection(0, &at, &n) && at == 1 && n == 3, 1);
+        pp_select_move(0, 99);
+        check("stays on the page", pp_bank[0].cursor, PP_COLS - 1);
+        pp_select_move(0, -(PP_COLS - 1 - 3));              /* back to 1..3 */
+        check("copy", pp_range_copy(0), PP_OP_OK);
+        check("copy drops the highlight", pp_selection(0, &at, &n), 0);
+        check("steps copied", pp_bank[0].clip_cols, 3);
+        pp_bank[0].cursor = 8;
+        check("paste over", pp_range_paste(0, 0), PP_OP_OK);
+        check("pasted", page(0, 0)->notes[8] == 1 << 1 && page(0, 0)->notes[10] == 1 << 3, 1);
+        check("velocity with it", pp_vel(0, 0, 10, 3), 25);
+        pp_undo(0);
+        check("paste undone", page(0, 0)->notes[8] | page(0, 0)->notes[10], 0);
+        pp_bank[0].cursor = 2;
+        check("insert", pp_range_paste(0, 1), PP_OP_OK);
+        check("inserted at 2", page(0, 0)->notes[2] == 1 << 1 && page(0, 0)->notes[4] == 1 << 3, 1);
+        check("old 2 and 3 pushed to 5 and 6", page(0, 0)->notes[5] == 1 << 2 && page(0, 0)->notes[6] == 1 << 3, 1);
+        check("pushed velocity", pp_vel(0, 0, 6, 3), 25);
+        pp_undo(0);
+        check("insert undone", page(0, 0)->notes[2] == 1 << 2 && page(0, 0)->notes[5] == 0 && pp_vel(0, 0, 3, 3) == 25, 1);
+        pp_bank[0].cursor = 14;                             /* inserting near the end: what passes the end is lost */
+        pp_range_paste(0, 1);
+        check("clipped at the page's end", page(0, 0)->notes[14] == 1 << 1 && page(0, 0)->notes[15] == 1 << 2, 1);
+        pp_undo(0);
+        pp_bank[0].cursor = 0;
+        pp_select_move(0, 1);
+        check("cut", pp_range_cut(0), PP_OP_OK);
+        check("cut blank", page(0, 0)->notes[0] | page(0, 0)->notes[1], 0);
+        check("rest stays", page(0, 0)->notes[2], 1 << 2);
+        pp_undo(0);
+        check("cut undone", page(0, 0)->notes[0] == 1 && page(0, 0)->notes[1] == 2, 1);
+        check("nothing highlighted", pp_range_copy(0), PP_OP_EMPTY);
+        pp_page_copy(0);
+        check("a page copy is not steps", pp_bank[0].clip_cols, 0);
+        check("steps paste needs steps", pp_range_paste(0, 0), PP_OP_EMPTY);
+        pp_bank[0].cursor = 0;
+        pp_select_move(0, 1);
+        pp_set_hold(0, 1);
+        check("playing drops the highlight", pp_selection(0, &at, &n), 0);
+        pp_select_move(0, 1);
+        check("no highlighting while playing", pp_selection(0, &at, &n), 0);
+        pp_set_hold(0, 0);
+        fresh();                                            /* drum steps into synth */
+        for (int k = 0; k < 8; k++) { pp_bank[1].cursor = 0; pp_note_entry(1, k); }
+        pp_bank[1].cursor = 0;
+        pp_select_move(1, 0);
+        pp_range_copy(1);
+        pp_bank[0].clip = pp_bank[1].clip; pp_bank[0].clip_cols = 1; pp_bank[0].has_clip = 1;
+        check("eight into synth", pp_range_paste(0, 0), PP_OP_VOICES);
     }
 
     /* --- the rhythm --- */
@@ -1228,6 +1337,7 @@ int main(void)
         { static char text[PP_STORE_MAX + 8];
           fresh();
           page(0, 0)->notes[0] = 1;
+          pp_set_vel(0, 0, 0, 0, 50);                            /* so its velocity is written, as PP2 always did */
           b->trig = 23; b->trig_rot = 4; b->trig_mode = PP_TRIG_DELAY;
           int n = pp_serialize(0, text, sizeof text);
           check("rhythm saved", pp_parse(1, text, n), 0);
@@ -1235,6 +1345,7 @@ int main(void)
           check("rotation back", pp_bank[1].trig_rot, 4);
           check("mode back", pp_bank[1].trig_mode, PP_TRIG_DELAY);
           text[2] = '2';                                         /* the same as a PP2 save: no rhythm at the end */
+          text[PP_HEADER_TEST + 6] = '0';                        /* and no soft flag */
           memmove(text + n - 10, text + n - 4, 4);
           n -= 6;
           fix_sum(text, n);

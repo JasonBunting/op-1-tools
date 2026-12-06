@@ -31,10 +31,11 @@ enum { PP_DIR_FORWARD, PP_DIR_CYCLE, PP_DIR_REVERSE, PP_DIRS };
 
 typedef struct {
     volatile uint32_t notes[PP_COLS];       /* bit per key */
-    volatile uint8_t vel[PP_COLS][PP_KEYS]; /* 1..127 as entered; 0: none given, plays PP_VELOCITY. Always 0 where
-                                               there is no note, so a page is its notes, settings and their velocities */
     volatile uint8_t start, len, swing, dir;
 } pp_page_t;
+/* Velocities live apart from the pages, and only for notes played softer than full: a note with none plays
+ * PP_VELOCITY, as every note on stock does. So pages played at full velocity (keyvel off) cost nothing for it. */
+#define PP_VELS       2048                  /* soft notes kept per mode; past that a new note keeps full velocity */
 
 #define PP_HISTORY 8192                     /* bytes of undo history per mode: a note is 9, a page change about
                                                110 plus 2 per note on the page */
@@ -57,8 +58,13 @@ typedef struct {
     volatile uint8_t trig, trig_rot, trig_mode;   /* the rhythm: pattern (0: none), rotation, PP_TRIG_MUTE / DELAY */
     volatile uint8_t trig_pos, trig_at, held;     /* the rhythm's next step, the step playing, and whether that step
                                                      is a delaying rest (the grid stays where it is) */
+    volatile uint16_t vcode[PP_VELS];       /* the soft notes, sorted: page << 9 | column << 5 | key */
+    volatile uint8_t vval[PP_VELS];         /* 1..126 */
+    volatile uint16_t vcount;
     pp_page_t clip;                         /* the copied page; not saved, so it lasts until a load, a clear or power off */
-    uint8_t has_clip;
+    uint8_t clip_vel[PP_COLS][PP_KEYS];     /* its velocities, 0 where full */
+    uint8_t has_clip, clip_cols;            /* clip_cols: steps copied from a highlight, from column 0; 0: a whole page */
+    volatile uint8_t sel_on, anchor;        /* a highlight on the page shown: from anchor to the cursor, both included */
     uint16_t hist_top, hist_end;            /* undo takes the record before top; redo the one at top, up to end */
     uint8_t hist[PP_HISTORY];               /* edits, oldest first: [size (2), kind, ..., size (2)] */
 } pp_bank_t;
@@ -82,6 +88,8 @@ int pp_note_entry(int mode, int key);       /* at the playhead, or at the cursor
                                                there is erased instead. -> 0, or -1 refused: the column already holds
                                                as many notes as the mode has voices (nothing changes). A new note has no
                                                velocity until pp_note_velocity gives it one */
+int pp_vel(int mode, int page, int col, int key);   /* the velocity kept for a note: 1..126, or 0 for full */
+void pp_set_vel(int mode, int page, int col, int key, int vel);   /* loading: no history; 0 or 127 keeps none */
 void pp_note_velocity(int mode, int page, int col, int key, int vel);   /* the note just entered there was played at
                                                vel (1..127), which comes after the entry: the core plays the key once
                                                the sequencer has seen it. Undo keeps it */
@@ -97,12 +105,14 @@ void pp_rotate(int mode, int delta);        /* within the section, wrapping */
 void pp_add_length(int mode, int delta);
 void pp_move_section(int mode, int delta);
 void pp_add_dir(int mode, int delta);
+void pp_cursor_home(int mode);              /* stopped: the first step of the page that plays first (the chain's first
+                                               entry; with none, or one page, the page shown) */
 void pp_page_prev(int mode);
 int pp_page_next(int mode);                 /* 0 moved, 1 created a blank page, -1 at the limit (nothing changed) */
 
 /* Page operations. A page is a named grid; its pattern (notes, section, swing, direction) is what is copied, cut and
  * pasted. Stopped only. */
-enum { PP_OP_OK = 0, PP_OP_RUNNING = -1, PP_OP_EMPTY = -2, PP_OP_FULL = -3 };
+enum { PP_OP_OK = 0, PP_OP_RUNNING = -1, PP_OP_EMPTY = -2, PP_OP_FULL = -3, PP_OP_VOICES = -4 };
 int pp_page_copy(int mode);                 /* the selected page's pattern to this mode's clipboard */
 int pp_page_cut(int mode);                  /* copy, then the page is left blank */
 int pp_page_paste(int mode);                /* the clipboard over the selected page. EMPTY: nothing copied */
@@ -110,6 +120,17 @@ int pp_page_paste_new(int mode);            /* the clipboard onto a new last pag
 int pp_page_delete(int mode);               /* the selected page goes: later pages move down a letter, the chain loses
                                                its entries and follows the rest. EMPTY: it is the only page */
 int pp_page_blank(int mode, int page);      /* no notes anywhere on it */
+
+/* Highlighting steps on the page shown, stopped only: Shift + arrow highlights from the cursor, within the page; any other
+ * cursor move or edit drops it. The highlight's steps can be copied or cut (left blank) instead of the whole page, and
+ * pasted at the cursor, over what is there or inserted (pushing the rest right; what goes past the page's end is lost,
+ * and undo brings it back). */
+void pp_select_move(int mode, int delta);
+int pp_selection(int mode, int *at, int *n);   /* 1 and the columns highlighted, or 0 */
+int pp_range_copy(int mode);                /* EMPTY: nothing highlighted */
+int pp_range_cut(int mode);
+int pp_range_paste(int mode, int insert);   /* EMPTY: no steps copied; VOICES: a step holds more notes than this mode
+                                               can sound */
 
 /* Undo and redo: every edit to the pages, their patterns and the chain is recorded, playing or not; turns of one knob
  * on one page (or one chain entry) in a row are one edit. Undo and redo work stopped only, and select the page the

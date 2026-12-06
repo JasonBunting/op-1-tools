@@ -59,6 +59,7 @@
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-b">blue</span> push</td><td data-label="Does">Previous page</td></tr>
 </tbody></table></div>
 <p>HOLD with no chain loops the page on screen, as stock loops its one pattern. A page with no notes plays a bar of silence at its own length.</p>
+<p>When playback stops, the cursor stays where the playhead was, so you can pick up editing right there. Press stop twice, as on tape, and the cursor goes back to the first step of the page that plays first.</p>
 <div class="sub">
 <h3 id="velocity">Velocity</h3>
 <p>A note entered with <span class="okey okey-text">Shift</span> + a key remembers how hard it was played, and plays back at that velocity.</p>
@@ -153,6 +154,17 @@
 </tbody></table></div>
 <figure class="screen small"><img src="img/ask-paste.png" alt="The question screen: PASTE OVER B in large letters, ITS NOTES ARE REPLACED and UNDO BRINGS THEM BACK under it, and a green YES and an orange NO at the bottom."><figcaption><b>Fig. 5</b> A question fills the screen. Push <span class="enc enc-g">green</span> to paste, <span class="enc enc-o">orange</span> to cancel.</figcaption></figure>
 <p>The clipboard lasts until you load a save, start over, or turn the OP-1 off.</p>
+<div class="sub">
+<h3 id="steps">Some steps of a page</h3>
+<p>Stopped, hold <span class="okey okey-text">Shift</span> and press <img class="okey" src="keys/left.png" alt="left" title="left"> or <img class="okey" src="keys/right.png" alt="right" title="right"> to highlight steps from the cursor, on the page on screen. Let go of <span class="okey okey-text">Shift</span>, then:</p>
+<div class="table"><table><thead><tr><th scope="col">Key</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Key"><img class="okey" src="keys/lift.png" alt="lift" title="lift"></td><td data-label="Does">Copies the highlighted steps. <span class="lcd">COPIED 4 STEPS</span></td></tr>
+<tr><td data-label="Key"><img class="okey" src="keys/scissors.png" alt="scissors" title="scissors"></td><td data-label="Does">Copies them, then leaves them blank. <span class="lcd">CUT 4 STEPS</span></td></tr>
+<tr><td data-label="Key"><img class="okey" src="keys/drop.png" alt="drop" title="drop"></td><td data-label="Does">Pastes copied steps at the cursor, over what is there. <span class="lcd">PASTED 4 STEPS</span></td></tr>
+<tr><td data-label="Key"><span class="okey okey-text">Shift</span> + <img class="okey" src="keys/drop.png" alt="drop" title="drop"></td><td data-label="Does">Inserts them at the cursor, pushing the rest of the page right. Steps pushed past the page's end are lost; <a href="#undo">undo</a> brings them back. <span class="lcd">INSERTED 4 STEPS</span></td></tr>
+</tbody></table></div>
+<p>Moving the cursor any other way, or any edit, drops the highlight. Steps can go onto any page; drum steps with more than 6 notes don't fit in Synth: <span class="lcd">TOO MANY NOTES FOR SYNTH</span>.</p>
+</div>
 <div class="sub">
 <h3 id="undo">Undo and redo</h3>
 <p>Every edit can be taken back: notes, erasing, swing, the section, direction, rotation, cut and paste, new pages and the chain. Undo and redo work while stopped, in the grid, chain or rhythm view, and go to the page the edit was on.</p>
