@@ -186,8 +186,8 @@ static void rc_screen_update(void *scr, int dt)
     char v[24];
     txt(r, TX_HORN, "horn");
     txt(r, TX_BASS, "bass");
-    put(dec(v, hz100(hsp), 2), " Hz"); txt(r, TX_HHZ, v);
-    put(dec(v, hz100(bsp), 2), " Hz"); txt(r, TX_BHZ, v);
+    put(dec(v, hz100(hsp), 2), " hz"); txt(r, TX_HHZ, v);
+    put(dec(v, hz100(bsp), 2), " hz"); txt(r, TX_BHZ, v);
 
     /* the left column: 2 x 22 px strips; a second one marks a knob on page 2 */
     for (int i = 0; i < 4; i++) {
@@ -208,7 +208,7 @@ static void rc_screen_update(void *scr, int dt)
         else {
             const int32_t i = p7 >> 10, j = i < 31 ? i + 1 : 31;
             const int32_t h = RC_CONTOUR_HZ10[i] + (((RC_CONTOUR_HZ10[j] - RC_CONTOUR_HZ10[i]) * (p7 & 1023)) >> 10);
-            put(dec(v, (h + 5) / 10, 1), " kHz");
+            put(dec(v, (h + 5) / 10, 1), " khz");
         }
     } else { txt(r, TX_LAB + 2, "drive"); pct(v, kl[2]); }
     txt(r, TX_VAL + 2, v);

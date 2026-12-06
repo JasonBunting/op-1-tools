@@ -9,7 +9,7 @@ Plugins and companion apps for the original OP-1 running [Hundekraft](https://hu
 | [Mouth](mouth/README.md) | A singing, babbling voice synth: vowels, bodies from giant to tiny, and made-up words | In progress, 0.5.3 | [Build from source](mouth/README.md) |
 | [Ratatoskr](ratatoskr/README.md) | Grains from the sampler's recording around a squirrel playhead that holds, travels, bounces, wanders or jumps up a tree | In progress, 0.3.9 | [Build from source](ratatoskr/README.md) |
 | [Norn](norn/README.md) | Synthesis models from Mutable Instruments' Plaits; the waveshaper, two-operator FM, formant and wave terrain | Prototype, 0.5.2 | [Build from source](norn/README.md) |
-| [rotor147](rotor147/README.md) (working name) | A rotary speaker effect: horn and bass rotors with their own inertia, drive, close or distant mics | Prototype, 0.2.2 | [Build from source](rotor147/README.md) |
+| [rotor147](rotor147/README.md) (working name) | A rotary speaker effect: horn and bass rotors with their own inertia, drive, close or distant mics | Prototype, 0.2.3 | [Build from source](rotor147/README.md) |
 | [Bifrost](bifrost/README.md) | Plug a USB MIDI keyboard straight into the OP-1 through an OTG adapter and play it, no computer needed | Prototype, 0.4.1 | [Build from source](bifrost/README.md) |
 | [Hamr](hamr/README.md) | Blends two of your saved sampler sounds into one shapeshifting voice, morphing between them live | Prototype, 0.1.0 (needs our local core) | [Build from source](hamr/README.md) |
 | [Presets](presets/README.md) | Save an effect's or LFO's settings under a name and load them into any sound, from the Shift + T3 / T4 lists | Prototype (in our local core, 3.3.2-vp6) | [Design](presets/docs/design.md) |

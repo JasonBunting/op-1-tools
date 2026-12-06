@@ -5,9 +5,9 @@ and a bass rotor with their own speeds and inertia, a driven preamp, and close o
 Sound product. `rotor147` is a development name and plugin ID, not a final name; keep the ID once sounds are saved with
 it.
 
-**Status: milestone 2 (voicing), 0.2.2.** 0.1.0 passed its first device test (FX 11% on the resource monitor). 0.2.0
+**Status: milestone 2 (voicing), 0.2.3.** 0.1.0 passed its first device test (FX 11% on the resource monitor). 0.2.0
 added a second page on blue, green and white, more bass throb and a wider master image; 0.2.1 added its own screen so
-page 2 can be seen; 0.2.2 shows the microphones and makes contour open the default. Host tests pass, not yet on the OP-1 (see [Validation](#validation)). The design brief is
+page 2 can be seen; 0.2.2 shows the microphones and makes contour open the default; 0.2.3 writes the units in lower case, so "hz" no longer shows as an icon and a Z. Host tests pass, not yet on the OP-1 (see [Validation](#validation)). The design brief is
 [research/r3-147/README.md](../research/r3-147/README.md).
 
 The [manual](manual/manual.html) covers playing it; this README is the short version, plus building and testing.
