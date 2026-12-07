@@ -1,11 +1,11 @@
-# Scroll: controls and device tests
+# Boundless: controls and device tests
 
 ## Controls
 
 | Control | Does |
 | --- | --- |
 | Shift + note key | Adds the note at the cursor, which then moves one step right. If that note is already there, erases it and the cursor stays. Playing: at the playhead |
-| Note key | Moves the pitch arrow at the left, as on Pattern+. Off the Scroll screen: plays the grid, transposed |
+| Note key | Moves the pitch arrow at the left, as on Pattern+. Off the Boundless screen: plays the grid, transposed |
 | Left / right arrows | Cursor one step (stopped). Held: after a moment it keeps going, about 20 steps a second |
 | Shift + left / right | Highlights steps from the cursor (stopped). Held: keeps highlighting |
 | Blue turn | Cursor one step (stopped) |
@@ -33,7 +33,7 @@ Playback starts at the cursor and, at the white line (the end of the last bar wi
 
 ## First test (0.1.0, bar numbers moved in 0.1.1)
 
-Not yet tried on the device. In Synth mode, pick `SCROLL` as the sequencer type and open its screen.
+Not yet tried on the device. In Synth mode, pick `BOUNDLESS` as the sequencer type and open its screen.
 
 **The screen**
 
@@ -76,7 +76,7 @@ Not yet tried on the device. In Synth mode, pick `SCROLL` as the sequencer type 
 
 **Saving**
 
-18. Turn the OP-1 off and on and open Scroll again. Expected: the same grid, swing and velocities.
+18. Turn the OP-1 off and on and open Boundless again. Expected: the same grid, swing and velocities.
 
 **Drums**
 

@@ -15,7 +15,7 @@ The repository is organized by project, so anyone can take one piece without the
    6. `rotor147/`: `plugin/` (with `rc_dsp.h` and `test/`), `manual/`, `README.md`, `HARDWARE-TEST.md`
    7. `bifrost/`: `plugin/` (with `test/`), `manual/`, `README.md`, `HARDWARE-TEST.md`
    8. `hamr/`: `plugin/` (with `gen_tables.py` and `test/`), `docs/`, `README.md`, `HARDWARE-TEST.md`
-   9. `scroll/`: `plugin/` (with `test/`), `README.md`, `HARDWARE-TEST.md`
+   9. `boundless/`: `plugin/` (with `test/`), `README.md`, `HARDWARE-TEST.md`
    10. `shortcuts/`: `plugin/` (with `test/`), `manual/`, `README.md`, `HARDWARE-TEST.md`
    11. `research/<tool>/`: throwaway probes, such as `rastprobe/` (`plugin/`, `listener/`)
 2. Only shared things live at the root: `README.md` (an index of the projects), `LICENSE`, `CLAUDE.md`, `.env.example`,

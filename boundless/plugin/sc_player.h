@@ -1,4 +1,4 @@
-/* Scroll: one endless grid per mode, editing and playback, free of firmware addresses so a host test can run it.
+/* Boundless: one endless grid per mode, editing and playback, free of firmware addresses so a host test can run it.
  * Started from Pattern+ (patternplus/plugin): the same keys, notes, swing and playing, but no pages, chains or
  * sections. The grid is SC_STEPS steps long; playback runs from the first step to the end of the last bar with notes.
  * Notes are a bit per key per step. A velocity is kept only for a note played softer than full: no velocity is full.

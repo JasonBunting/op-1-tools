@@ -1,4 +1,4 @@
-/* Scroll: one endless grid per mode that scrolls right, as a Hundekraft 3.3.2 sequencer type. Started from Pattern+
+/* Boundless: one endless grid per mode that scrolls right, as a Hundekraft 3.3.2 sequencer type. Started from Pattern+
  * (patternplus/plugin/patternplus.c), whose firmware addresses, note output, velocity capture and auto-save it
  * shares; no pages, chains or banner: the grid, and a SAVED screen of slots (orange push).
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
@@ -10,7 +10,7 @@
 #include "sc_player.h"
 #include "op1_feature.h"
 
-#define SC_NAME       "scroll"
+#define SC_NAME       "boundless"
 #define SC_SCREEN_ID  0x2D                                /* finger's slot, shared by every kennel sequencer */
 #define SC_MODE()     (*(volatile int *)0x01DE4C40 == 1)
 #define SC_SHIFT()    (*(volatile uint8_t *)0x01DD7F78)
@@ -105,7 +105,7 @@ static void sc_pkey_up(void *self, int key)               /* both modes: the mod
 /* ---- saving: the work follows every change into op1.db, as Pattern+. An auto-save that can't be read is never
  * written over (Hundekraft's plugin guide): its text is kept and written back unchanged until the main loop has copied
  * it to unreadable-s.txt / unreadable-d.txt. ---- */
-#define SC_DIR       "/yaffs2/user/scroll"
+#define SC_DIR       "/yaffs2/user/boundless"
 #define SC_KEPT_TRIES 8
 static char sc_kept[2][SC_STORE_MAX];
 static volatile int16_t sc_kept_len[2];
@@ -128,12 +128,12 @@ static int sc_store_parse(int pos, const char *s, int len)
         for (int i = 0; i < len && i < SC_STORE_MAX; i++) sc_kept[pos & 1][i] = s[i];
         sc_kept_len[pos & 1] = (int16_t)(len < SC_STORE_MAX ? len : SC_STORE_MAX);
         sc_kept_try[pos & 1] = 1;
-        op1_toast("Scroll save unreadable, copy kept");
+        op1_toast("Boundless save unreadable, copy kept");
     }
     return r;
 }
 static char sc_sql[SC_STORE_MAX + 64];                    /* the INSERT around the longest save text */
-static sq_store_t sc_store = { .name = "scroll", .ser = sc_store_ser, .parse = sc_store_parse,
+static sq_store_t sc_store = { .name = "boundless", .ser = sc_store_ser, .parse = sc_store_parse,
                                .sql = sc_sql, .cap = sizeof sc_sql, .maxlen = SC_STORE_MAX + 1 };
 static void sc_changed(void) { sc_kept_try[0] = sc_kept_try[1] = 1; sq_store_dirty(&sc_store); }
 static void sc_let_go(int mode) { sc_kept_len[mode & 1] = 0; }   /* the user replaced the work on purpose */
@@ -148,7 +148,7 @@ static void sc_keep_unreadable(void)                      /* main loop */
         int fd = op1_file_open(m ? SC_DIR "/unreadable-d.txt" : SC_DIR "/unreadable-s.txt",
                                OP1_FILE_WRITE | OP1_FILE_CREATE | OP1_FILE_TRUNC), wrote = -1;
         if (fd >= 0) { wrote = op1_file_write(fd, sc_kept[m], len); op1_file_close(fd); }
-        if (wrote != len) { op1_toast("Scroll autosave off"); continue; }
+        if (wrote != len) { op1_toast("Boundless autosave off"); continue; }
         sc_kept_len[m] = 0;
         sc_changed();
     }
@@ -264,7 +264,7 @@ static void sc_do_restore(int mode, int slot)             /* main loop: the slot
     if (sc_loaded[mode] == slot) sc_loaded[mode] = -1;  /* the work no longer matches it */
     sc_say("RESTORED");
 }
-static op1_text_entry_t sc_entry = { "SCROLL NAME", 0, 0, SC_NAME_MAX, 0, sc_save_done, 0 };
+static op1_text_entry_t sc_entry = { "BOUNDLESS NAME", 0, 0, SC_NAME_MAX, 0, sc_save_done, 0 };
 static int sc_is_shown(void);
 static void sc_event(int id, int32_t arg)
 {
@@ -647,12 +647,12 @@ static void sc_scr_update(void *scr, int dt)
     sc_draw_arrow(r, OP1_Q10(6), OP1_Q10(17), sc_key_y(b->pitch_key), OP1_Q10(4), sc_c_white);
     if (sc_msg && sc_msg_ms > 0) sq_text(r, SC_GRID_X, OP1_Q10(144), OP1_Q10(1.3), sc_msg, 0x400, sc_c_white);
 }
-const op1_screen_t SCREEN_scroll = { sc_scr_init, sc_scr_update };
+const op1_screen_t SCREEN_boundless = { sc_scr_init, sc_scr_update };
 
 static const op1_seq_type_t sc_type = {
-    .name = SC_NAME, .player = sc_player_get, .svg = "scroll.svg", .screen = &SCREEN_scroll,
+    .name = SC_NAME, .player = sc_player_get, .svg = "boundless.svg", .screen = &SCREEN_boundless,
     .key = sc_key_ev, .press = sc_press_ev, .turn = sc_turn_ev, .shift_wants = sc_shift_wants,
     .midi_start = sc_midi_start };
-const op1_feature_t FEATURE_scroll = {
+const op1_feature_t FEATURE_boundless = {
     .api = OP1_FEATURE_API, .priority = 1000, .name = SC_NAME, .seq = &sc_type, .input = sc_input, .event = sc_event,
     .note_in = &sc_note_input };

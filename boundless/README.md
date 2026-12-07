@@ -1,9 +1,10 @@
-# Scroll (working name)
+# Boundless
 
 A sequencer type for Hundekraft 3.3.2: one long grid per mode that scrolls right as you go, instead of pages and
 chains. It is built from [Pattern+](../patternplus/README.md) and plays the same way, and the screen is only the grid.
 
-Status: proof of concept, 0.2.0; 0.1.0 played well on the device.
+Status: proof of concept, 0.2.1 (renamed from Scroll); 0.1.0 played well on the device. Named for stock Endless, and
+because stock Pattern has bounds. It may become a mode of Pattern+ later.
 
 1. **The grid:** 1,024 steps (64 bars of 16), up to 2,048 notes per mode. Bar numbers sit under the grid; a white
    line marks where playback loops: the end of the last bar with notes.
@@ -16,7 +17,7 @@ Status: proof of concept, 0.2.0; 0.1.0 played well on the device.
 
 | Path | What |
 | --- | --- |
-| `plugin/` | The plugin (C): screen and input in `scroll.c`, grid and playback in `sc_player.c`, saving in `sc_store.c`. |
+| `plugin/` | The plugin (C): screen and input in `boundless.c`, grid and playback in `sc_player.c`, saving in `sc_store.c`. |
 | `plugin/test/host_test.c` | Host test of editing, undo, playback and saving. |
 | [HARDWARE-TEST.md](HARDWARE-TEST.md) | The controls and the device tests. |
 
@@ -26,15 +27,15 @@ Set up the build once as described in [Build](../README.md#build) in the main RE
 
 1. Build it:
    ```bash
-   tools/build.sh scroll
+   tools/build.sh boundless
    ```
-2. Install `build/scroll.knl` from the Hundekraft workshop's **Your plugins**, as for Pattern+.
-3. Pick it as the sequencer type on the OP-1, where it shows as `SCROLL`.
+2. Install `build/boundless.knl` from the Hundekraft workshop's **Your plugins**, as for Pattern+.
+3. Pick it as the sequencer type on the OP-1, where it shows as `BOUNDLESS`.
 
 Host test, in WSL:
 
 ```bash
-gcc -Wall -I scroll/plugin scroll/plugin/test/host_test.c scroll/plugin/sc_player.c scroll/plugin/sc_store.c -o /tmp/sc_test && /tmp/sc_test
+gcc -Wall -I boundless/plugin boundless/plugin/test/host_test.c boundless/plugin/sc_player.c boundless/plugin/sc_store.c -o /tmp/sc_test && /tmp/sc_test
 ```
 
 ## License

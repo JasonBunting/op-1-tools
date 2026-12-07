@@ -1,5 +1,5 @@
-/* Host test of Scroll's grid, editing, undo, playback and saving.
- *   gcc -Wall -I scroll/plugin scroll/plugin/test/host_test.c scroll/plugin/sc_player.c scroll/plugin/sc_store.c -o /tmp/sc_test && /tmp/sc_test
+/* Host test of Boundless's grid, editing, undo, playback and saving.
+ *   gcc -Wall -I boundless/plugin boundless/plugin/test/host_test.c boundless/plugin/sc_player.c boundless/plugin/sc_store.c -o /tmp/sc_test && /tmp/sc_test
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
 #include <stdio.h>
 #include <string.h>

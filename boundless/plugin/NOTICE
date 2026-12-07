@@ -1,4 +1,4 @@
-Scroll - an endless, scrolling grid sequencer for the Teenage Engineering OP-1, started from Pattern+, as a Hundekraft (kennel) feature plugin
+Boundless - an endless, scrolling grid sequencer for the Teenage Engineering OP-1, started from Pattern+, as a Hundekraft (kennel) feature plugin
 Copyright (C) 2026 Jason Bunting
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
@@ -15,6 +15,6 @@ firmware (original or patched) and convey the resulting combination, provided th
 that are this program or based on it are conveyed under the terms of the GPL with this additional permission. The
 OP-1 firmware itself is not covered by this license.
 
-The complete corresponding source of scroll.knl is this folder (scroll.c, sc_player.c, sc_player.h,
-sc_store.c, scroll.svg, plugin.json), built and packed with tools/pack-plugin.sh against the Hundekraft 3.3.2 source; see
+The complete corresponding source of boundless.knl is this folder (boundless.c, sc_player.c, sc_player.h,
+sc_store.c, boundless.svg, plugin.json), built and packed with tools/pack-plugin.sh against the Hundekraft 3.3.2 source; see
 HARDWARE-TEST.md here for the command.
