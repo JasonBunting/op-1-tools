@@ -97,6 +97,20 @@ int main(int argc, char **argv)
            worst, wm, top / 1024.0, bottom / 1024.0);
     if (worst > 0.5) { printf("FAIL: weave differs from the mockup\n"); failures++; }
     if (top < NW_Q(31) || bottom > NW_Q(150)) { printf("FAIL: weave leaves its area\n"); failures++; }
+    /* the newer models (4 noise .. 8 modal: no mockup): inside the same area */
+    top = NW_Q(160); bottom = 0;
+    for (int m = 4; m < 9; m++)
+        for (int gi = 0; gi <= 10; gi++) for (int wi = 0; wi <= 10; wi++) for (int oi = 0; oi <= 10; oi++)
+            for (int note = 0; note < 2; note++) {
+                nw_in in = { m, gi * 32767 / 10, wi * 32767 / 10, oi * 32767 / 10, 1234, note };
+                for (int i = 0; i < 3; i++) for (int s = 0; s <= 200; s++) {
+                    const int32_t y = nw_y(tab, &in, i, s * 32768 / 200);
+                    if (y < top) top = y;
+                    if (y > bottom) bottom = y;
+                }
+            }
+    printf("weave: the newer models span y %.1f .. %.1f\n", top / 1024.0, bottom / 1024.0);
+    if (top < NW_Q(31) || bottom > NW_Q(150)) { printf("FAIL: a newer model's weave leaves its area\n"); failures++; }
 
     /* the ends: at the hand and at the right end, exactly */
     for (int i = 0; i < 3; i++) {

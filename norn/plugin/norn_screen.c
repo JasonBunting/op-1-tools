@@ -1,7 +1,7 @@
 /* Norn's screen, "Three Keepers" (norn/design/Claude-UI-Handoff.md): three blue figures (norn.svg, the cached static
  * part) hold the green, white and orange threads; four readouts across the top in encoder order. Drawn here every
  * frame, on the GUI thread:
- *   the top strip: MODEL with four segments, and green / white / orange with their label, value and a track (ends,
+ *   the top strip: MODEL with a segment per model in blue's (alphabetical) order, and green / white / orange with their label, value and a track (ends,
  *   centre, the saved setting solid, the live one hollow while T4 moves it);
  *   the weave (norn_weave.h): each thread from its hand, shaped by the live knobs, its crossings marked;
  *   a ring and letter at the hand of a knob just turned, fading over 1.3 s;
@@ -13,6 +13,7 @@
 #include "seq/seq_text.h"       /* sq_linemin: whole pixels on the panel's grid (SDK docs/screen-art.md "Pixel grid") */
 #include "norn_weave.h"
 #include "norn_activity.h"
+#include "norn_models.h"
 
 #define Q(v) ((int32_t)(v) << 10)
 #define TS_LAB 8
@@ -28,9 +29,12 @@ static const uint8_t c_blue[4] = { 0x70, 0x9C, 0xFF, 0xFF }, c_green[4] = { 0x62
 static const uint8_t *const col4[4] = { c_blue, c_green, c_white, c_orange };
 /* lowercase: the stock font draws lowercase letters as capitals; its uppercase codes are icons (SDK
  * docs/feature-hooks.md) */
-static const char *const model_name[4] = { "shaper", "2-op fm", "formant", "terrain" };
-static const char *const knob_name[4][3] = { { "curve", "fold", "slope" }, { "ratio", "depth", "feedback" },
-                                             { "interval", "formant", "width" }, { "terrain", "radius", "offset" } };
+static const char *const knob_name[NR_MODELS][3] = { { "curve", "fold", "slope" }, { "ratio", "depth", "feedback" },
+                                             { "interval", "formant", "width" }, { "terrain", "radius", "offset" },
+                                             { "filter", "clock", "resonance" }, { "detune", "square", "saw" },
+                                             { "ratio", "amount", "slant" },
+                                             { "punch", "tone", "decay" },
+                                             { "structure", "bright", "damping" } };
 
 enum { TX_LAB, TX_VAL = 4, TX_KEEP = 8, TX_N = 11 };
 static uint32_t tx[TX_N][OP1_TEXT_SIZE / 4];
@@ -44,7 +48,11 @@ static uint32_t accent_at, note_at, release_at;
 static uint8_t was_seq, was_active, have_release;
 
 /* the blue knob's model: norn.c's pl_model */
-static int nr_model(int32_t blue) { return blue <= 0 ? 0 : blue >= 32767 ? 3 : (blue * 4) >> 15; }
+static int nr_model(int32_t blue) { return nr_model_of(blue); }
+
+/* blue: one model a detent, alphabetical (local core 3.3.2-vp13; Norn needs it: an older core refuses the file) */
+extern const op1_engine_t ENGINE_norn;
+int op1_engine_knob_order(const op1_engine_t *e, int knob, int n, const uint8_t *order, int m);
 
 /* every line stays on the screen: a point far off it makes AGG allocate until the OP-1 crashes (Ratatoskr 0.1.0) */
 static int32_t on_x(int32_t x) { return x < -Q(4) ? -Q(4) : x > Q(324) ? Q(324) : x; }
@@ -109,7 +117,12 @@ static void clock_tick(void)
     cyc_rem %= 400000u;
 }
 
-static void nr_screen_init(void *scr) { (void)scr; }
+static void nr_screen_init(void *scr)
+{
+    (void)scr;
+    if (op1_engine_knob_order(&ENGINE_norn, 0, NR_IDS, nr_order, NR_ORDER_N))   /* refused: test/models_test.c */
+        op1_engine_knob_steps(&ENGINE_norn, 0, NR_IDS);   /* checks the table; still one id a detent */
+}
 
 static void nr_screen_update(void *scr, int dt)
 {
@@ -152,10 +165,12 @@ static void nr_screen_update(void *scr, int dt)
     /* the top strip */
     char v[16];
     txt(r, TX_LAB, "model");
-    txt(r, TX_VAL, model_name[model]);
-    for (int j = 0; j < 4; j++) {
-        ln(r, Q(7 + 16 * j), Q(TRACK_Y), Q(7 + 16 * j + 12), Q(TRACK_Y), 0x800, j == model ? c_blue : c_seg);
-        if (j == live_model && j != model) ln(r, Q(7 + 16 * j), Q(TRACK_Y + 3), Q(7 + 16 * j + 12), Q(TRACK_Y + 3), 0x400, c_blue);
+    txt(r, TX_VAL, nr_model_name[model]);
+    const int at = nr_order_pos(model), live_at = nr_order_pos(live_model);
+    const int pitch = 76 / NR_ORDER_N, seg = pitch > 6 ? pitch - 4 : pitch - 2;   /* the bars share blue's 76 px */
+    for (int j = 0; j < NR_ORDER_N; j++) {
+        ln(r, Q(7 + pitch * j), Q(TRACK_Y), Q(7 + pitch * j + seg), Q(TRACK_Y), 0x800, j == at ? c_blue : c_seg);
+        if (j == live_at && j != at) ln(r, Q(7 + pitch * j), Q(TRACK_Y + 3), Q(7 + pitch * j + seg), Q(TRACK_Y + 3), 0x400, c_blue);
     }
     for (int i = 1; i < 4; i++) {
         const int32_t x = 7 + 80 * i;

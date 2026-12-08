@@ -22,7 +22,8 @@ static const int32_t nw_hand_y[3] = { 75069, 107080, 139469 };        /* 73.31, 
 static const int32_t nw_end_y[3] = { NW_Q(120), NW_Q(108), NW_Q(96) };
 
 typedef struct {
-    int model;                                /* 0 waveshaper, 1 FM, 2 formant, 3 wave terrain */
+    int model;                                /* norn_models.h: 0 waveshaper, 1 FM, 2 formant, 3 wave terrain, 4 noise,
+                                               * 5 analog, 6 phase, 7 kick, 8 modal */
     int32_t g, w, o;                          /* green, white, orange: Q15 0 .. 32767 */
     uint32_t t_ms;                            /* time, for the held-note drift */
     int drift;                                /* 1 while a note is held: the threads sway a pixel */
@@ -55,6 +56,42 @@ static inline int32_t nw_wave(const int16_t *tab, const nw_in *in, int i, int32_
     case 2: {   /* 8 sin(u (8 + 20 w) + i 2.0944) + 25 (g - .5)(i - 1) */
         const int32_t f = ((u * (5215 + ((w * 13038) >> 15))) >> 11) + i3;
         return ((8192 * nw_sin(tab, f)) >> 15) + (((g - 16384) * (i - 1) * 25600) >> 15);
+    }
+    /* the newer models (no mockup; drawn in the same spirit, Q10 pixels within about +-20) */
+    case 4: {   /* noise: hiss (sines at odd rates) giving way to a ringing tone as resonance rises; clock speeds it */
+        const int32_t f = ((u * (5215 + ((w * 26076) >> 15))) >> 11) + i3;       /* u (8 + 40 w) / 2 pi */
+        const int32_t ring = (in->o * nw_sin(tab, (f >> 1) + ((f >> 1) * (g >> 4) >> 11))) >> 15;
+        const int32_t hiss = (nw_sin(tab, (f * 53) / 10 + i * 9000) + (nw_sin(tab, (f * 117) / 10 + i * 20000) >> 1)) >> 1;
+        return (((7168 + ((in->o * 6144) >> 15)) * (ring + (((32767 - in->o) * hiss) >> 15))) >> 15);
+    }
+    case 5: {   /* analog: a saw (three harmonics) and a square beating against it by the detune */
+        const int32_t p = ((u * 5215) >> 11) + i3;                                 /* u 8 / 2 pi */
+        const int32_t q = p + (((g - 16384) * (u >> 3)) >> 11);                    /* detuned along the thread */
+        const int32_t saw = nw_sin(tab, q) + (nw_sin(tab, 2 * q) >> 1) + (nw_sin(tab, 3 * q) / 3);
+        const int32_t sq = nw_sin(tab, p) + (nw_sin(tab, 3 * p) / 3);
+        const int32_t mix = ((((32767 - (in->o >> 1)) * saw) >> 15) + ((w * sq) >> 15)) >> 1;
+        return (9216 * mix) >> 15;
+    }
+    case 6: {   /* phase: a sine whose phase is bent by a faster one (ratio), more with amount, slanted by morph */
+        const int32_t p = ((u * 5215) >> 11) + i3;
+        const int32_t bend = (w * nw_sin(tab, p * (1 + (g >> 13)) + ((a * 4096) >> 15))) >> 15;
+        return (10240 * nw_sin(tab, p + ((bend * 3) >> 2))) >> 15;
+    }
+    case 7: {   /* kick: a falling sine dying away, longer with decay, its first swing pushed by punch */
+        const int32_t p = ((u * (2607 + ((g * 3911) >> 15))) >> 11) + i3;          /* u (4 + 6 g) / 2 pi */
+        int32_t env = 32767 - (((u >> 1) * (32767 - ((in->o * 26214) >> 15))) >> 14);
+        if (env < 0) env = 0;
+        const int32_t s = nw_sin(tab, p) + ((w * nw_sin(tab, 5 * p)) >> 17);
+        return ((((14336 * env) >> 15) * s) >> 15);
+    }
+    case 8: {   /* modal: a struck partial and a higher one, spread by structure, louder with brightness, dying away
+                 * slower with damping */
+        const int32_t p = ((u * 3911) >> 11) + i3;                                  /* u 6 / 2 pi */
+        const int32_t p2 = ((p >> 2) * (8192 + ((g * 8192) >> 15))) >> 10;          /* p (2 + g) */
+        int32_t env = 32767 - (((u >> 1) * (32767 - ((in->o * 26214) >> 15))) >> 14);
+        if (env < 0) env = 0;
+        const int32_t s = nw_sin(tab, p) + ((w * nw_sin(tab, p2)) >> 16);
+        return ((((13312 * env) >> 15) * s) >> 15);
     }
     default: {  /* (7 + 15 w)(sin(q + 2.4 a) + 0.36 sin(q (1 + 2.45 g) + 7 g)) */
         const int32_t q = ((u * (3260 + ((w * 7823) >> 15))) >> 11) + i3;        /* u (5 + 12 w) / 2 pi */

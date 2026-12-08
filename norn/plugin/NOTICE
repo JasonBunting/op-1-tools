@@ -22,7 +22,16 @@ plaits/dsp/oscillator/oscillator.h, with stmlib's integrated BLEP and Hermite in
 an integer port of Plaits' FM engine (plaits/dsp/engine/fm_engine.cc and plaits/dsp/oscillator/sine_oscillator.h);
 the formant model in gr_dsp.h is an integer port of Plaits' grain engine (plaits/dsp/engine/grain_engine.cc and
 plaits/dsp/oscillator/grainlet_oscillator.h); wave terrain in wt_dsp.h is an integer port of Plaits' wave terrain
-engine (plaits/dsp/engine2/wave_terrain_engine.cc); and the tables in ws_tables.h, fm_tables.h and wt_tables.h are
+engine (plaits/dsp/engine2/wave_terrain_engine.cc); filtered noise in nz_dsp.h is an integer port of Plaits' noise
+engine (plaits/dsp/engine/noise_engine.cc and plaits/dsp/noise/clocked_noise.h, with stmlib's Svf and Limiter);
+virtual analog in va_dsp.h is an integer port of Plaits' virtual analog engine
+(plaits/dsp/engine/virtual_analog_engine.cc, plaits/dsp/oscillator/variable_shape_oscillator.h and
+variable_saw_oscillator.h, with stmlib's polyblep.h); phase distortion in pd_dsp.h is an integer port of Plaits'
+phase distortion engine (plaits/dsp/engine2/phase_distortion_engine.cc); the kick in bd_dsp.h is an integer port of
+Plaits' bass drum engine (plaits/dsp/engine/bass_drum_engine.cc, plaits/dsp/drums/analog_bass_drum.h and
+plaits/dsp/fx/overdrive.h); modal in md_dsp.h and md_modes.S is an integer port of Plaits' modal engine
+(plaits/dsp/engine/modal_engine.cc, plaits/dsp/physical_modelling/modal_voice.cc, resonator.cc and resonator.h,
+with stmlib's Svf and Limiter); and the tables in ws_tables.h, fm_tables.h and wt_tables.h are
 generated (gen_tables.py) from Plaits' plaits/resources.cc (wt_waves: its wav_integrated_waves),
 https://github.com/pichenettes/eurorack, under the MIT License:
 

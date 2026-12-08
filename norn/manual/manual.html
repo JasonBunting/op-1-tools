@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Norn Manual</title>
-<meta name="description" content="Norn, a synth engine for the OP-1 under Hundekraft: four of Mutable Instruments Plaits' synthesis models.">
+<meta name="description" content="Norn, a synth engine for the OP-1 under Hundekraft: nine of Mutable Instruments Plaits' synthesis models.">
 <link rel="stylesheet" href="manual.css">
 </head>
 <body>
-<header><a href="manual.html" class="wordmark">Norn <span>four voices from plaits</span></a><span class="edition">ORIGINAL OP–1 · HUNDEKRAFT 3.3.2 · NORN 0.5.2</span></header>
+<header><a href="manual.html" class="wordmark">Norn <span>nine voices from plaits</span></a><span class="edition">ORIGINAL OP–1 · CUSTOM HUNDEKRAFT CORE 3.3.2-VP13+ · NORN 0.8.0</span></header>
 <main>
-<section class="intro"><div class="eyebrow">NORN / MANUAL</div><h1>Four engines, three threads.</h1><p>Norn is a synth engine that holds four synthesis models from Mutable Instruments' Plaits: a waveshaper, two-operator FM, a formant voice and wave terrain. Blue picks the model; green, white and orange shape it. On the screen, three keepers weave the threads your knobs set.</p><div class="manual-actions"><a href="#start">Get started ↓</a><a href="#models">The models ↓</a><a href="#controls">All controls ↓</a></div></section>
+<section class="intro"><div class="eyebrow">NORN / MANUAL</div><h1>Nine engines, three threads.</h1><p>Norn is a synth engine that holds nine synthesis models from Mutable Instruments' Plaits: a waveshaper, two-operator FM, a formant voice, wave terrain, virtual analog, phase distortion, filtered noise, a kick drum and a modal resonator. Blue picks the model; green, white and orange shape it. On the screen, three keepers weave the threads your knobs set.</p><div class="manual-actions"><a href="#start">Get started ↓</a><a href="#models">The models ↓</a><a href="#controls">All controls ↓</a></div></section>
 <div class="manual-grid">
 <details class="toc" open><summary>Contents</summary><ol>
 <li><a href="#about">About this manual</a><ol><li><a href="#notation">How to read the controls</a></li></ol></li>
@@ -43,19 +43,20 @@
 <li>Press <img class="okey" src="keys/synth.png" alt="synth" title="synth"> and pick a sound with a sound key, 1 to 8.</li>
 <li>Hold <span class="okey okey-text">Shift</span> and press <span class="okey okey-text">T1</span>. Turn <span class="enc enc-b">blue</span> to <code>norn</code> and press <span class="okey okey-text">T1</span>.</li>
 <li>Play a key. Norn starts on the shaper with a little fold: a warm, slightly buzzy tone.</li>
-<li>Turn <span class="enc enc-b">blue</span> to step through the four models, and play each one.</li>
+<li>Turn <span class="enc enc-b">blue</span> one click at a time to step through the nine models, and play each one.</li>
 </ol>
 </section>
 
 <section class="chapter" id="screen"><h2>The screen</h2>
-<figure class="screen side"><img src="img/screen.png" alt="Norn's screen on the shaper with a chord held: curve 80%, fold 75% and slope 26% across the top, the three keepers on the left holding green, white and orange threads, and a highlight running along each thread."><figcaption><b>Fig. 1</b> Norn's screen.</figcaption><ol class="legend"><li><i class="dot dot-b">1</i><span>The model, and four short bars: the bright one is the model <span class="enc enc-b">blue</span> has picked</span></li><li><i class="dot dot-n">2</i><span>Each knob's name and value in its colour, over a track with marks at its ends and centre. The solid marker is where the knob is set</span></li><li><i class="dot dot-n">3</i><span>The three keepers, holding the green, white and orange threads</span></li><li><i class="dot dot-n">4</i><span>The weave: the threads, shaped by the knobs. Small diamonds mark where threads cross</span></li></ol></figure>
+<figure class="screen side"><img src="img/screen.png" alt="Norn's screen on the shaper with a chord held: curve 80%, fold 75% and slope 26% across the top, the three keepers on the left holding green, white and orange threads, and a highlight running along each thread."><figcaption><b>Fig. 1</b> Norn's screen.</figcaption><ol class="legend"><li><i class="dot dot-b">1</i><span>The model, and a short bar for each model: the bright one is the model <span class="enc enc-b">blue</span> has picked</span></li><li><i class="dot dot-n">2</i><span>Each knob's name and value in its colour, over a track with marks at its ends and centre. The solid marker is where the knob is set</span></li><li><i class="dot dot-n">3</i><span>The three keepers, holding the green, white and orange threads</span></li><li><i class="dot dot-n">4</i><span>The weave: the threads, shaped by the knobs. Small diamonds mark where threads cross</span></li></ol></figure>
 <p>The knob names change with the model: each model uses green, white and orange for something different, and the screen always shows what they do now.</p>
 <p>Turn a knob and its keeper's hand rings, with her letter for a moment: <span class="lcd">h</span>, <span class="lcd">t</span> or <span class="lcd">m</span>, for harmonics, timbre and morph, the names these knobs have on Plaits. Play notes and a highlight runs along the threads. When an LFO (<span class="okey okey-text">T4</span>) moves a knob, a small hollow marker under its track shows where the LFO has taken it, and the weave follows.</p>
 <aside class="note note-tip"><span>Note</span><p>The weave is a picture of the settings, not of the waveform. Use it to see at a glance how far each knob is turned and what the LFO is doing.</p></aside>
 </section>
 
 <section class="chapter" id="models"><h2>The models</h2>
-<p><span class="enc enc-b">blue</span> picks the model. Its range is cut into four equal parts, one per model, so a saved sound keeps its model. Within a part, blue changes nothing else.</p>
+<p><span class="enc enc-b">blue</span> picks the model, one per click, in alphabetical order: <span class="lcd">2-op fm</span>, <span class="lcd">analog</span>, <span class="lcd">formant</span>, <span class="lcd">kick</span>, <span class="lcd">modal</span>, <span class="lcd">noise</span>, <span class="lcd">phase</span>, <span class="lcd">shaper</span>, <span class="lcd">terrain</span>. It stops at either end. A saved sound keeps its model, even as models are added.</p>
+<aside class="note note-note"><span>Custom core</span><p>Norn 0.6.0 and later need our own custom build of the Hundekraft core, 3.3.2-vp13 or later, which adds the one-click, alphabetical model choice. That core isn't published, and the official core won't load these versions. Norn 0.5.2, on the front page, runs on the official core, with blue cut into four zones instead. If you're interested in the custom core, <a href="https://github.com/JasonBunting/op-1-tools/issues/new">open an issue on GitHub</a> and say so.</p></aside>
 <p>The other three knobs follow Plaits: <span class="enc enc-g">green</span> is the model's harmonics, <span class="enc enc-w">white</span> its timbre, and <span class="enc enc-o">orange</span> its morph.</p>
 <div class="sub">
 <h3 id="shaper">Shaper</h3>
@@ -78,6 +79,15 @@
 </tbody></table></div>
 </div>
 <div class="sub">
+<h3 id="analog">Analog</h3>
+<p>Two classic synth oscillators side by side, a saw and a square, the square able to sync to the note: fat leads, sync sweeps, detuned basses.</p>
+<div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">detune</span></td><td data-label="Does">How far the saw sits from the note: none at the centre, then a fifth, an octave, an octave and a fifth, two octaves, below on the left and above on the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">square</span></td><td data-label="Does">The square: silent at the left, then wider, then a synced square sweeping up 4 octaves at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">saw</span></td><td data-label="Does">The saw's shape: notched at the left, a triangle-saw at the centre, a narrowing spike at the right</td></tr>
+</tbody></table></div>
+</div>
+<div class="sub">
 <h3 id="formant">Formant</h3>
 <figure class="screen small"><img src="img/formant.png" alt="Norn on formant: interval, formant and width across the top."><figcaption><b>Fig. 4</b> <span class="lcd">formant</span>.</figcaption></figure>
 <p>Two resonant peaks that stay put whatever note you play, carried on a pulse at the note's pitch: vowel-like sweeps, nasal buzzes, talking filters.</p>
@@ -87,6 +97,42 @@
 <tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">width</span></td><td data-label="Does">The pulse that carries the formants: narrow and thin (left) to wide and full (right). It works on low notes; higher notes keep a middle shape</td></tr>
 </tbody></table></div>
 <aside class="note note-tip"><span>Tip</span><p>Put a slow Value LFO on <span class="enc enc-w">white</span> and the formant sweeps up and down by itself, like a voice saying "wah".</p></aside>
+</div>
+<div class="sub">
+<h3 id="kick">Kick</h3>
+<p>An analog-style bass drum, struck by every note: short thumps to long, booming 808-like tails. Play low notes for deep kicks.</p>
+<div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">punch</span></td><td data-label="Does">The strike: a pitch kick on the attack (left quarter), then more pitch push, then overdrive on the right half</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">tone</span></td><td data-label="Does">Dark at the left to bright, with the click let through, at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">decay</span></td><td data-label="Does">A short thump at the left to a long boom at the right</td></tr>
+</tbody></table></div>
+</div>
+<div class="sub">
+<h3 id="modal">Modal</h3>
+<p>Every note strikes 24 resonators tuned like the partials of a real object: bells, glass, strings, wooden and metal bars, gongs. The strike rings on after you let go, as long as the envelope's release allows.</p>
+<div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">structure</span></td><td data-label="Does">How the partials are spaced: bunched and bell-like at the left, in tune like a string about a quarter of the way, spread and metallic at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">bright</span></td><td data-label="Does">A soft, dark strike whose high partials die quickly at the left to a bright, ringing one at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">damping</span></td><td data-label="Does">A short, dead knock at the left to a long ring at the right</td></tr>
+</tbody></table></div>
+</div>
+<div class="sub">
+<h3 id="noise">Noise</h3>
+<p>Noise through a resonant filter tuned to the note: hiss, wind, whistles, and steppy computer noise when the clock slows.</p>
+<div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">filter</span></td><td data-label="Does">The filter: low-pass at the left, band-pass at the centre, high-pass at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">clock</span></td><td data-label="Does">The noise's clock: slow, stepped noise at the left to plain white noise at the right. Each note restarts it</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">resonance</span></td><td data-label="Does">A broad hiss at the left to a whistling tone at the note's pitch at the right</td></tr>
+</tbody></table></div>
+</div>
+<div class="sub">
+<h3 id="phase">Phase</h3>
+<p>A sine whose phase is bent by a second wave, as in Casio's CZ synths: from a pure sine to bright, buzzy, resonant tones.</p>
+<div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">ratio</span></td><td data-label="Does">The bending wave's frequency, a ratio of the note, settling on musical ratios</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">amount</span></td><td data-label="Does">How far the phase is bent: a plain sine at the left to bright and buzzy at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">slant</span></td><td data-label="Does">The bending wave's slant, and how lopsided the phase is: even at the left to a ramp at the right</td></tr>
+</tbody></table></div>
 </div>
 <div class="sub">
 <h3 id="terrain">Terrain</h3>
@@ -106,31 +152,41 @@
 <li><strong>Shaper:</strong> an LFO on <span class="enc enc-w">fold</span> makes the tone breathe in and out of buzz.</li>
 <li><strong>2-op FM:</strong> the synth envelope as the source, on <span class="enc enc-w">depth</span>, gives every note a bright attack that settles to a pure tone: an electric piano.</li>
 <li><strong>Formant:</strong> a slow LFO on <span class="enc enc-w">formant</span> talks.</li>
+<li><strong>Analog:</strong> an LFO on <span class="enc enc-w">square</span> sweeps the sync.</li>
+<li><strong>Kick:</strong> the synth envelope on <span class="enc enc-o">decay</span> gives longer kicks on longer notes.</li>
+<li><strong>Modal:</strong> a slow LFO on <span class="enc enc-g">structure</span> bends a held, ringing note from bell to string to gong.</li>
+<li><strong>Noise:</strong> a slow LFO on <span class="enc enc-g">filter</span> makes wind.</li>
+<li><strong>Phase:</strong> the synth envelope on <span class="enc enc-w">amount</span> gives a bright attack that settles, like a CZ.</li>
 <li><strong>Terrain:</strong> a slow LFO on <span class="enc enc-o">offset</span> wanders across the landscape, so a held chord keeps changing.</li>
 </ol>
-<aside class="note note-warning"><span>Note</span><p>Keep LFOs off <span class="enc enc-b">blue</span>: it would switch models as it moves.</p></aside>
+<aside class="note note-note"><span>Tip</span><p>An LFO on <span class="enc enc-b">blue</span> switches models as it moves, a favourite trick on the real Plaits. It sweeps them in the order of their permanent numbers, not alphabetically: <span class="lcd">shaper</span>, <span class="lcd">noise</span>, <span class="lcd">analog</span>, <span class="lcd">phase</span>, <span class="lcd">kick</span>, <span class="lcd">modal</span>, <span class="lcd">2-op fm</span>, <span class="lcd">formant</span>, <span class="lcd">terrain</span>, with gaps that later models will fill.</p></aside>
 </section>
 
 <section class="chapter" id="limits"><h2>Limits</h2>
 <ol>
 <li>Six voices, as every OP-1 synth engine.</li>
-<li>Four of Plaits' sixteen models.</li>
+<li>Nine of Plaits' models; the rest may follow.</li>
 <li>Velocity sets the loudness only when notes arrive with velocity, such as over MIDI: the original OP-1's keys always play at full.</li>
-<li>Norn uses about a quarter to a third of the OP-1's processing with all six voices playing, depending on the model. Busy effects on top can be too much.</li>
+<li>Norn uses about a quarter to a third of the OP-1's processing with all six voices playing, depending on the model (the five models added in 0.7.0 and 0.8.0 are still to be measured on the OP-1). Busy effects on top can be too much.</li>
 </ol>
 </section>
 
 <section class="chapter" id="controls"><h2>All controls</h2>
 <div class="table"><table><thead><tr><th scope="col">Model (<span class="enc enc-b">blue</span>)</th><th scope="col"><span class="enc enc-g">green</span></th><th scope="col"><span class="enc enc-w">white</span></th><th scope="col"><span class="enc enc-o">orange</span></th></tr></thead><tbody>
-<tr><td data-label="Model"><span class="lcd">shaper</span> (first quarter)</td><td data-label="green">Curve</td><td data-label="white">Fold</td><td data-label="orange">Slope: triangle to ramp</td></tr>
-<tr><td data-label="Model"><span class="lcd">2-op fm</span> (second quarter)</td><td data-label="green">Ratio</td><td data-label="white">Depth</td><td data-label="orange">Feedback, off at the centre</td></tr>
-<tr><td data-label="Model"><span class="lcd">formant</span> (third quarter)</td><td data-label="green">Interval of the second formant</td><td data-label="white">Formant, 33 Hz to 4.2 kHz</td><td data-label="orange">Width of the carrier</td></tr>
-<tr><td data-label="Model"><span class="lcd">terrain</span> (last quarter)</td><td data-label="green">Terrain, eight to morph through</td><td data-label="white">Radius of the circle</td><td data-label="orange">Offset of the circle</td></tr>
+<tr><td data-label="Model"><span class="lcd">shaper</span></td><td data-label="green">Curve</td><td data-label="white">Fold</td><td data-label="orange">Slope: triangle to ramp</td></tr>
+<tr><td data-label="Model"><span class="lcd">2-op fm</span></td><td data-label="green">Ratio</td><td data-label="white">Depth</td><td data-label="orange">Feedback, off at the centre</td></tr>
+<tr><td data-label="Model"><span class="lcd">analog</span></td><td data-label="green">Detune of the saw</td><td data-label="white">Square: width, then sync</td><td data-label="orange">Saw shape</td></tr>
+<tr><td data-label="Model"><span class="lcd">kick</span></td><td data-label="green">Punch</td><td data-label="white">Tone</td><td data-label="orange">Decay</td></tr>
+<tr><td data-label="Model"><span class="lcd">modal</span></td><td data-label="green">Structure: bell, string, metal</td><td data-label="white">Brightness</td><td data-label="orange">Damping: knock to ring</td></tr>
+<tr><td data-label="Model"><span class="lcd">noise</span></td><td data-label="green">Filter: low, band, high-pass</td><td data-label="white">Clock</td><td data-label="orange">Resonance</td></tr>
+<tr><td data-label="Model"><span class="lcd">phase</span></td><td data-label="green">Ratio</td><td data-label="white">Amount</td><td data-label="orange">Slant</td></tr>
+<tr><td data-label="Model"><span class="lcd">formant</span></td><td data-label="green">Interval of the second formant</td><td data-label="white">Formant, 33 Hz to 4.2 kHz</td><td data-label="orange">Width of the carrier</td></tr>
+<tr><td data-label="Model"><span class="lcd">terrain</span></td><td data-label="green">Terrain, eight to morph through</td><td data-label="white">Radius of the circle</td><td data-label="orange">Offset of the circle</td></tr>
 </tbody></table></div>
 </section>
 
 <section class="chapter" id="credits"><h2>Where it comes from</h2>
-<p>Norn's four models are ported from <a href="https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/manual/" target="_blank" rel="noopener noreferrer">Plaits</a>, a Eurorack module by Émilie Gillet of Mutable Instruments, whose code and tables are MIT licensed. They were rewritten in whole-number maths so they fit the OP-1, and checked against Plaits' own engines. Norn is not a Mutable Instruments product. The three keepers are drawn by Astra.</p>
+<p>Norn's nine models are ported from <a href="https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/manual/" target="_blank" rel="noopener noreferrer">Plaits</a>, a Eurorack module by Émilie Gillet of Mutable Instruments, whose code and tables are MIT licensed. They were rewritten in whole-number maths so they fit the OP-1, and checked against Plaits' own engines. Norn is not a Mutable Instruments product. The three keepers are drawn by Astra.</p>
 </section>
 
 </article>
