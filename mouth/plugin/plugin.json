@@ -4,11 +4,17 @@
   "order": 0,
   "symbol": "ENGINE_mouth",
   "author": "Jason Bunting",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "sources": ["mouth.c"],
   "defaults": [20480, 10000, 3000, 12000],
   "page2_defaults": [16384, 963, 16384],
   "screen": {"svg": "mouth.svg", "symbol": "SCREEN_mouth"},
   "loadable": true,
-  "claims": []
+  "claims": [],
+  "settings_title": "MOUTH",
+  "settings": [
+    { "id": "voice", "label": "VOICE", "type": "choice", "default": 0,
+      "choices": [ {"label": "NEW", "value": 0}, {"label": "0.5.0", "value": 1} ],
+      "help": "Which sound plays: NEW, or 0.5.0's, to compare them. Shortcuts can flip it: mouth.voice next." }
+  ]
 }

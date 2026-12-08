@@ -5,14 +5,23 @@
  *   white  : breath (fully right whispers)                  press: WILD: how far and how sharply it babbles
  *   orange : vibrato depth, then speed (warble)
  * Page 2 uses word 7, so there is no hidden preset trim.
+ * Settings page (clock T3): VOICE picks the sound: NEW (fm_dsp.h) or 0.5.0 (fm05_dsp.h, 0.5.0's own DSP), so the two can
+ * be compared on the device; Shortcuts can flip it ("mouth.voice next"). Both keep their own voices; the one not
+ * playing waits where it was. The screen shows "0.5.0" while the old one plays.
  * Hundekraft 3.3.2. Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see
  * LICENSE and NOTICE). */
 #include "op1_plugin.h"
 #include "fm_dsp.h"
+#include "fm05_dsp.h"
 
 #define FM_GAIN 1831                     /* one voice: rms about 2500 of 32767 on every vowel and body (level_fit) */
+#define FM05_GAIN 2645                   /* 0.5.0's, with its own loudness table */
 
 static fm_voice voices[OP1_VOICES];
+static fm05_voice voices05[OP1_VOICES];
+
+/* the VOICE setting (plugin.json "settings"): 1 plays 0.5.0. Any thread. */
+static int fm_old(void) { return op1_setting_value("mouth", "voice") == 1; }
 
 /* page 2 in steps, one per encoder detent (OP1_PRESS_PAGE_STEPS: step i's word is (2i+1) * 32768 / (2n), and an unset
  * word, 0, is step 0) */
@@ -35,12 +44,13 @@ static void fm_note_on(void *self, const int16_t *params)
     if (i < 0 || i >= OP1_VOICES) return;
     if (!voices[i].rng) fm_voice_seed(&voices[i], i);
     fm_voice_note(&voices[i]);
+    fm05_voice_note(&voices05[i]);                         /* both start the note, so a switch mid-note keeps playing it */
 }
 
 static void fm_note_off(void *self)
 {
     int i = op1_voice_index(self);
-    if (i >= 0 && i < OP1_VOICES) voices[i].released = 1;     /* talk starts no new syllable in the release */
+    if (i >= 0 && i < OP1_VOICES) voices[i].released = voices05[i].released = 1;   /* no new syllable in the release */
 }
 
 static void fm_render_cb(void *self, int16_t *out, const int16_t *params)
@@ -54,6 +64,22 @@ static void fm_render_cb(void *self, int16_t *out, const int16_t *params)
     op1_beat_t beat;
     op1_beat_clock(&beat);
     int32_t vowel, closure;
+    if (fm_old()) {                                        /* 0.5.0, exactly as it was (fm05_dsp.h) */
+        fm05_voice *o = &voices05[i];
+        fm05_talk_knobs ot = { tk.speed, tk.word, tk.wild };
+        int32_t lv = fm05_talk(o, params[0], &ot, (uint32_t)inc[0], beat.len > 0 ? beat.len >> 14 : 22050, &vowel, &closure);
+        o->show_vowel = vowel; o->show_closure = closure;
+        int32_t vl = op1_voice_vel_gain(self);
+        fm05_knobs ok;
+        fm05_knobs_make(&ok, vowel, params[1], params[2], params[3], vl);
+        fm05_close(&ok, o->kind, closure);
+        int32_t g = (FM05_GAIN * vl) >> 15;
+        g = (((g * lv) >> 15) * ok.level) >> 15;
+        fm05_render(o, &ok, inc, OP1_BLOCK, g, out, OP1_SINE_TABLE);
+        for (int f = 0; f < FM_FORMANTS; f++) v->hz[f] = o->hz[f];   /* what the screen reads (the kinds share numbers) */
+        v->show_vowel = o->show_vowel; v->show_closure = o->show_closure; v->kind = o->kind; v->vib = o->vib; v->blk = o->blk;
+        return;
+    }
     int32_t level = fm_talk(v, params[0], &tk, (uint32_t)inc[0], beat.len > 0 ? beat.len >> 14 : 22050, &vowel, &closure);
     v->show_vowel = vowel; v->show_closure = closure;
     int32_t vel = op1_voice_vel_gain(self);
@@ -86,7 +112,7 @@ static const uint8_t c_blue[4] = { 0x4D, 0x9E, 0xFF, 0xFF }, c_green[4] = { 0x00
                      c_white[4] = { 0xFF, 0xFF, 0xFF, 0xFF }, c_red[4] = { 0xFF, 0x3A, 0x5D, 0xFF },
                      c_grey[4] = { 0x6F, 0x71, 0x73, 0xFF };
 static const uint8_t *const col4[4] = { c_blue, c_green, c_white, c_red };
-enum { TX_LAB, TX_VAL = 4, TX_EE = 8, TX_AH, TX_OO, TX_N };
+enum { TX_LAB, TX_VAL = 4, TX_EE = 8, TX_AH, TX_OO, TX_OLD, TX_N };
 static uint32_t tx[TX_N][OP1_TEXT_SIZE / 4];
 static char shown[TX_N][14];
 static uint8_t tx_made;
@@ -200,6 +226,7 @@ static void fm_screen_update(void *scr, int dt)
         op1_text_ctor(tx[TX_EE], Q(STRIP_X0 - 8), STRIP_Y + 4, TS, c_grey);
         op1_text_ctor(tx[TX_AH], Q(STRIP_X0 + (STRIP_X1 - STRIP_X0) * 5 / 8 - 8), STRIP_Y + 4, TS, c_grey);
         op1_text_ctor(tx[TX_OO], Q(STRIP_X1 - 8), STRIP_Y + 4, TS, c_grey);
+        op1_text_ctor(tx[TX_OLD], Q(276), 4, TS, c_grey);
         tx_made = 1;
     }
     op1_screen_draw(scr, dt);
@@ -256,6 +283,7 @@ static void fm_screen_update(void *scr, int dt)
     for (int i = 0; i < OP1_VOICES; i++)
         if (live[i]) ellipse(r, strip_x(clampi(voices[i].show_vowel, 0, 32767)), Q(STRIP_Y - 5), Q(2), Q(2), 6, 0x800, c_white);
     txt(r, TX_EE, "ee"); txt(r, TX_AH, "ah"); txt(r, TX_OO, "oo");
+    if (fm_old()) txt(r, TX_OLD, "0.5.0");                 /* the VOICE setting plays 0.5.0 */
 
     /* the bottom row; a doubled line marks a knob on page 2 */
     for (int i = 0; i < 4; i++) {

@@ -189,6 +189,25 @@ Turn talk back on (blue's page 2 to **1/8**) when done.
 2. Turn blue slowly from **ee** to **oo** while holding the key.
    - Expect: the mouth still moves smoothly, without jumping or shimmering.
 
+## 14. Comparing with 0.5.0 (0.5.4)
+
+1. Hold **Shift** and press **Help**, then press **T3**: the settings page. Turn through its pages to the one titled
+   **MOUTH**.
+   - Expect: one row, **VOICE NEW**, under blue.
+2. Turn **blue** one click.
+   - Expect: it reads **VOICE 0.5.0**.
+3. Press the synth key and play Mouth.
+   - Expect: `0.5.0` in grey in the top-right corner of Mouth's screen, and the 0.5.0 sound: brighter and thinner
+     than NEW, as it was before 0.5.1.
+4. Hold a long note with talk on, and switch VOICE back to **NEW** on the settings page while it plays (or with the
+   Shortcuts chord below).
+   - Expect: the sound changes at once without a click or stopping; the `0.5.0` tag goes away.
+5. With the Shortcuts plugin: add `SHIFT + MIC + 5 = mouth.voice next` to `shortcuts.txt` (disk mode,
+   `plugins/shortcuts`), leave disk mode, then hold **Shift** and **MIC** and tap **5** while playing Mouth.
+   - Expect: each tap flips between NEW and 0.5.0, and the screen's tag follows.
+6. Switch the OP-1 off and on.
+   - Expect: VOICE keeps the last choice.
+
 ## What to report
 
 1. Any step where something was different (step number and what happened), and any photos of the screen.
