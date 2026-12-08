@@ -2,6 +2,8 @@
 
 Plugins and companion apps for the original OP-1 running [Hundekraft](https://hundekraft.github.io/op1-workshop/).
 
+**Manuals and downloads: https://jasonbunting.github.io/op-1-tools/**
+
 | Project | What it is | Status | Get it |
 | --- | --- | --- | --- |
 | [OP-1 Mirror](mirror/README.md) | Shows the OP-1's screen live on Windows or an Android phone: a plugin plus two viewer apps | Works, v1.0.0 | [Releases](https://github.com/JasonBunting/op-1-tools/releases) |
