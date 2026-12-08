@@ -19,6 +19,15 @@
 .card .links a:hover{text-decoration-color:var(--ink)}
 .card .ver{color:var(--muted)}
 .closing{margin:0;padding:0 0 40px;color:var(--muted);font-size:14px}
+.duet{border-top:2px solid var(--ink);padding:36px 0 8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px 48px}
+.duet h2{font-size:24px;letter-spacing:-.6px;font-weight:600;margin:0 0 14px}
+.duet p,.duet li{color:var(--muted);font-size:14.5px;line-height:1.55}
+.duet p{margin:0 0 12px}
+.duet ol{margin:0;padding-left:20px}
+.duet li{margin:0 0 6px}
+.duet .chord{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:27px;margin:0 0 16px!important;color:var(--ink)!important}
+.duet .chord .plus{font:600 16px "SFMono-Regular",Consolas,monospace;color:var(--muted);margin:0 4px}
+@media (max-width:760px){.duet{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -94,8 +103,23 @@
 <div class="links"><a href="mirror/manual/manual.html">Manual</a><a href="https://github.com/JasonBunting/op-1-tools/releases/tag/mirror-v1.0.0">Download</a><span class="ver">v1.0.0</span></div></article>
 
 </section>
+<section class="duet" aria-label="Who made these, and what they build on">
+<div><h2>Made as a chord</h2>
+<p class="chord"><span class="okey-text">Jason Bunting</span><span class="plus">+</span><span class="okey-text">Claude</span></p>
+<p>Hold both keys at once: every plugin here was made that way. Jason plays the OP-1, decides what each one should be, and tests it on the device; Claude, Anthropic's AI, writes the code with him, down to the hand-written Blackfin assembly in Norn.</p></div>
+<div><h2>Standing on shoulders</h2>
+<ol>
+<li><a href="https://hundekraft.github.io/op1-workshop/" target="_blank" rel="noopener noreferrer">Hundekraft</a>: the open OP-1 core and plugin SDK that every plugin here is built on (GPL-3.0-or-later), and the look of these manuals. Ratatoskr follows parts of its granular engine, rotor147 its Rackverb.</li>
+<li><a href="https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/manual/" target="_blank" rel="noopener noreferrer">Plaits</a> by Émilie Gillet of Mutable Instruments: Norn's models are ported from its code and tables (MIT).</li>
+<li><a href="https://github.com/jamesondh/chimera-vocal-synth" target="_blank" rel="noopener noreferrer">CHIMERA</a> by Jameson Hodge: Mouth's vowel formants (MIT).</li>
+<li>Opus, LizardMan's OP-1 firmware mod: how Bifrost switches on USB host mode was learned partly from it, and Shortcuts' disk folder follows its "folders on the USB disk". No Opus code is used.</li>
+<li>Astra, who drew Norn's three keepers; GrainBrick, whose roaming playhead inspired Ratatoskr; the Motion Sound R3-147, which inspired rotor147.</li>
+<li>DryWetMidi by Maxim Dobroselsky, and Microsoft's .NET MAUI and SkiaSharp: OP-1 Mirror's viewers (MIT).</li>
+<li>Teenage Engineering, for the OP-1 and its own Pattern sequencer, which Pattern+ grows from.</li>
+</ol></div>
+</section>
 <p class="closing">Shared as-is, in the hope it helps. It is a personal project and not actively supported, so fork freely.</p>
 </main>
-<footer><span>By Jason Bunting. Plugins GPL-3.0-or-later with the OP-1 firmware permission; the rest MIT.</span><span>Styled after the hundekraft manual. Not affiliated with Teenage Engineering.</span></footer>
+<footer><span>By Jason Bunting and Claude. Plugins GPL-3.0-or-later with the OP-1 firmware permission; the rest MIT.</span><span>Built on Hundekraft; styled after its manual. Not affiliated with Teenage Engineering.</span></footer>
 </body>
 </html>
