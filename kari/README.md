@@ -1,11 +1,14 @@
-# rotor147 (working name)
+# Kári
+
+**Kári** takes its name from the ruler of the winds in Norse legend. Inspired by the Motion Sound R3-147, this rotary
+effect for Hundekraft puts sound in motion—from a gentle swirl to a driven whirl. A little wind inside your OP-1.
 
 A rotary speaker effect for the original OP-1 running Hundekraft 3.3.2, inspired by the Motion Sound R3-147: a horn
 and a bass rotor with their own speeds and inertia, a driven preamp, and close or distant microphones. Not a Motion
-Sound product. `rotor147` is a development name and plugin ID, not a final name; keep the ID once sounds are saved with
-it.
+Sound product. Its plugin ID is `kari` (IDs are plain a–z and 0–9); it was `rotor147` up to 0.2.3, and plugin.json's
+`upgrades_from` makes our core (3.3.2-vp15 or later) load sounds saved with rotor147 as Kári.
 
-**Status: milestone 2 (voicing), 0.2.3.** 0.1.0 passed its first device test (FX 11% on the resource monitor). 0.2.0
+**Status: milestone 2 (voicing), 0.4.0: a medium speed; 0.3.0 renamed rotor147 Kári.** 0.1.0 passed its first device test (FX 11% on the resource monitor). 0.2.0
 added a second page on blue, green and white, more bass throb and a wider master image; 0.2.1 added its own screen so
 page 2 can be seen; 0.2.2 shows the microphones and makes contour open the default; 0.2.3 writes the units in lower case, so "hz" no longer shows as an icon and a Z. Host tests pass, not yet on the OP-1 (see [Validation](#validation)). The design brief is
 [research/r3-147/README.md](../research/r3-147/README.md).
@@ -26,7 +29,7 @@ rotor braked facing away shows short marks, and sounds quieter.
 
 | Knob | Page 1 | Page 2 (push) |
 | --- | --- | --- |
-| Blue | **Motion** in three zones: brake (first third), slow, fast (last third). The rotors speed up and slow down at their own pace; the bass takes longest. Default slow | **Speed:** both rotors' slow and fast speeds, ×0.25 (left) to ×4 (right); centre is the normal speed. Default centre |
+| Blue | **Motion** in four equal zones: brake, slow, medium, fast. Medium (horn 2.32 Hz, bass 1.96 Hz) is as far above slow as fast is above it. The rotors speed up and slow down at their own pace; the bass takes longest. Default slow | **Speed:** both rotors' slow, medium and fast speeds, ×0.25 (left) to ×4 (right); centre is the normal speed. Default centre |
 | Green | **Mics:** close and pronounced (left) to distant and blended (right). Default 25% | **Acceleration:** how quickly the rotors change speed: every ramp ×5 slower (left) to ×0.1, nearly instant (right). Default centre |
 | White | **Drive:** clean (left) to growling (right), with level make-up. Default clean | **Contour:** a high-cut before the drive, 1 kHz (left) to open (right). Default open (fully right; the last half-step of the knob is open, the input untouched) |
 | Orange | **Mix:** dry (left) to fully rotary (right). Default fully rotary | none |
@@ -103,11 +106,11 @@ Reported separately, as the brief asks.
    10. mics 0–100% changes loudness by 1.3 dB; the mono fold-down of the master is within 0.3 dB of the stereo
        channels;
    11. drive 0 passes samples up to half scale unchanged.
-2. **Listening renders (done):** `build/rotor147/`, made by the host test from the integer DSP. `raw/` is the output
+2. **Listening renders (done):** `build/kari/`, made by the host test from the integer DSP. `raw/` is the output
    as is, `matched/` is level-matched to the dry source, and `settings.txt` lists every file's settings and level.
    Sources are generated (an organ and a synth chord); no vocal sample yet. Files 7 to 11 show page 2: speed ×4 and
    ×0.25, quick and slow acceleration, a dark contour.
-3. **Target build (done):** `build/rotor147.knl` 16.0 KB with the screen (code 12.6 KB, data 5.8 KB: state 3.5 KB for
+3. **Target build (done):** `build/kari.knl` 16.0 KB with the screen (code 12.6 KB, data 5.8 KB: state 3.5 KB for
    the three positions, 1,172 bytes each, and the screen's text objects), no warnings; the only imports are the core's
    FX-page flags and knob reader, for the screen. Stack: about 200 bytes in the master callback
    (0.1.0 measured). The audio loop has no helper calls; the only divisions are the SDK's knob scaling (four a block)
@@ -124,18 +127,18 @@ Reported separately, as the brief asks.
 | Path | What |
 | --- | --- |
 | `plugin/rc_dsp.h` | The DSP: rotors, drive, crossover, horn and bass taps, mix. Shared by the plugin and the host test. |
-| `plugin/rotor147.c` | The SDK adapter: knobs, positions, the mono and stereo callbacks, and the screen. |
-| `plugin/rotor147.svg` | The screen's SVG, empty for now: everything is drawn in code. |
+| `plugin/kari.c` | The SDK adapter: knobs, positions, the mono and stereo callbacks, and the screen. |
+| `plugin/kari.svg` | The screen's SVG, empty for now: everything is drawn in code. |
 | `plugin/test/host_test.c` | Host tests and the listening renders. |
 | `manual/` | The manual (`manual.html`, its style and key images; screenshots go in `img/`). |
 | `HARDWARE-TEST.md` | The device test. |
 
 ## Build and test
 
-Build with `tools/build.sh rotor147` (makes `build/rotor147.knl`). Host test and renders, in WSL from the repository
+Build with `tools/build.sh kari` (makes `build/kari.knl`). Host test and renders, in WSL from the repository
 root:
 
 ```bash
-mkdir -p build/rotor147/raw build/rotor147/matched
-gcc -O2 -Wall -fsanitize=address,undefined -DRC_CHECK -I rotor147/plugin rotor147/plugin/test/host_test.c -lm -o /tmp/rc_test && /tmp/rc_test build
+mkdir -p build/kari/raw build/kari/matched
+gcc -O2 -Wall -fsanitize=address,undefined -DRC_CHECK -I kari/plugin kari/plugin/test/host_test.c -lm -o /tmp/rc_test && /tmp/rc_test build
 ```

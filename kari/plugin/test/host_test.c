@@ -1,9 +1,9 @@
-/* Host test of rotor147's DSP (rc_dsp.h, the same code the plugin runs) and the listening renders.
+/* Host test of Kári's DSP (rc_dsp.h, the same code the plugin runs) and the listening renders.
  * Checks: silence and decay to exact zero, extreme inputs, mix 0 bit-exact and full wet without dry, rotor speeds and
  * ramp times (interrupted too), brake at several angles, state isolation of the three positions, the mono-sum master
  * (opposite polarity cancels), control sweeps, the drive's levels, near/far loudness and the mono fold-down.
- * Then WAVs under <dir>/rotor147/ (raw/ and level-matched matched/), with settings.txt.
- *   gcc -O2 -Wall -fsanitize=address,undefined -DRC_CHECK -I rotor147/plugin rotor147/plugin/test/host_test.c -lm \
+ * Then WAVs under <dir>/kari/ (raw/ and level-matched matched/), with settings.txt.
+ *   gcc -O2 -Wall -fsanitize=address,undefined -DRC_CHECK -I kari/plugin kari/plugin/test/host_test.c -lm \
  *       -o /tmp/rc_test && /tmp/rc_test build
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
 #include <math.h>
@@ -17,8 +17,9 @@
 
 #define FS 44100
 #define BRAKE 5461
-#define SLOW  16384
-#define FAST  27306
+#define SLOW  12288
+#define MEDIUM 20480
+#define FAST  28672
 static int16_t sine[8192];
 static int failures;
 static const char *outdir;
@@ -136,7 +137,7 @@ static int16_t *synth(int n, double amp)
 static void wav(const char *sub, const char *name, const int16_t *l, const int16_t *r, int n, double gain)
 {
     char path[600];
-    snprintf(path, sizeof path, "%s/rotor147/%s/%s", outdir, sub, name);
+    snprintf(path, sizeof path, "%s/kari/%s/%s", outdir, sub, name);
     FILE *f = fopen(path, "wb");
     if (!f) { printf("cannot write %s\n", path); failures++; return; }
     const uint16_t ch = r ? 2 : 1, pcm = 1, bits = 16, ba = (uint16_t)(2 * ch);
@@ -256,6 +257,7 @@ static void t_mix(void)
 }
 
 /* run silence blocks with a mode plan, returning the block where each rotor first reached its target speed */
+static double settled_hz(int32_t mode, int32_t speed, int horn);
 static void t_rotors(void)
 {
     rc_state s; rc_init(&s);
@@ -280,6 +282,15 @@ static void t_rotors(void)
     }
     printf("slow: horn %.4f Hz, bass %.4f Hz (0.8, 0.7)\n", h / 4294967296.0 / secs, b / 4294967296.0 / secs);
     check(fabs(h / 4294967296.0 / secs - 0.8) < 0.002 && fabs(b / 4294967296.0 / secs - 0.7) < 0.002, "slow rotor rates");
+    {
+        const double mh = settled_hz(MEDIUM, 16384, 1), mb = settled_hz(MEDIUM, 16384, 0);
+        printf("medium: horn %.4f Hz, bass %.4f Hz (2.32, 1.96)\n", mh, mb);
+        check(fabs(mh - 2.32) < 0.005 && fabs(mb - 1.96) < 0.005, "medium rotor rates");
+        static const int32_t at[] = { 0, 8191, 8192, 16383, 16384, 24575, 24576, 32767 }, want[] = { 0, 0, 1, 1, 2, 2, 3, 3 };
+        int ok = 1;
+        for (int i = 0; i < 8; i++) if (rc_mode(at[i]) != want[i]) ok = 0;
+        check(ok, "blue in quarters: brake, slow, medium, fast");
+    }
 
     /* ramp times: from settled speed to a new mode; interrupted at 0.5 s */
     static const struct { int32_t from, to, mid; int at; double horn, bass; const char *what; } cases[] = {
@@ -288,6 +299,10 @@ static void t_rotors(void)
         { FAST, BRAKE, 0, 0, 2.0, 5.0, "fast -> brake" },
         { SLOW, BRAKE, 0, 0, 2.0, 5.0, "slow -> brake" },
         { BRAKE, SLOW, 0, 0, 1.0, 3.0, "brake -> slow" },
+        { SLOW, MEDIUM, 0, 0, 1.0, 3.0, "slow -> medium" },
+        { MEDIUM, FAST, 0, 0, 1.0, 3.0, "medium -> fast" },
+        { FAST, MEDIUM, 0, 0, 1.5, 4.0, "fast -> medium" },
+        { MEDIUM, BRAKE, 0, 0, 2.0, 5.0, "medium -> brake" },
         { SLOW, FAST, SLOW, 345, 0.5 + 1.5, 0.5 + 4.0, "slow -> fast, back to slow at 0.5 s" },
     };
     for (unsigned c = 0; c < sizeof cases / sizeof cases[0]; c++) {
@@ -546,7 +561,7 @@ static void render_set(const source *so)
         fprintf(notes, "%-34s %s; raw level %+.1f dB re dry\n", name, desc, db(lvl / dry)); } while (0)
 
     EMIT("1_dry", so->src, so->src, "the source, untouched");
-    static const struct { const char *tag, *desc; step s[4]; int ns; } sets[] = {
+    static const struct { const char *tag, *desc; step s[5]; int ns; } sets[] = {
         { "2_slow", "slow, mics 25%, clean, full wet", { { 0, { SLOW, 8192, 0, 32767 } } }, 1 },
         { "3_fast", "fast, mics 25%, clean, full wet", { { 0, { FAST, 8192, 0, 32767 } } }, 1 },
         { "4_transition", "slow 0-4 s, fast 4-10 s, brake 10 s on (whole bass coast-down)",
@@ -561,6 +576,10 @@ static void render_set(const source *so)
             { 8, { SLOW, 8192, 0, 32767, 16384, 32767, 23807 } }, { 12, { BRAKE, 8192, 0, 32767, 16384, 32767, 23807 } } }, 4 },
         { "10_slow_accel", "page 2: acceleration x5; slow, fast at 2 s (bass takes 15 s)",
           { { 0, { SLOW, 8192, 0, 32767, 16384, 1, 23807 } }, { 2, { FAST, 8192, 0, 32767, 16384, 1, 23807 } } }, 2 },
+        { "12_medium", "medium (horn 2.3 Hz), mics 25%, full wet", { { 0, { MEDIUM, 8192, 0, 32767 } } }, 1 },
+        { "13_slow_medium_fast", "slow, medium at 3 s, fast at 6 s, medium at 9 s, slow at 12 s",
+          { { 0, { SLOW, 8192, 0, 32767 } }, { 3, { MEDIUM, 8192, 0, 32767 } }, { 6, { FAST, 8192, 0, 32767 } },
+            { 9, { MEDIUM, 8192, 0, 32767 } }, { 12, { SLOW, 8192, 0, 32767 } } }, 5 },
         { "11_contour_dark", "page 2: contour 1.5 kHz, fast, drive 50%", { { 0, { FAST, 8192, 16384, 32767, 16384, 16384, 5000 } } }, 1 },
     };
     for (unsigned k = 0; k < sizeof sets / sizeof sets[0]; k++) {
@@ -587,15 +606,15 @@ static void render_set(const source *so)
 static void renders(void)
 {
     char path[600];
-    snprintf(path, sizeof path, "%s/rotor147/settings.txt", outdir);
+    snprintf(path, sizeof path, "%s/kari/settings.txt", outdir);
     notes = fopen(path, "w");
-    if (!notes) { printf("cannot write %s (make %s/rotor147/raw and matched first)\n", path, outdir); failures++; return; }
-    fprintf(notes, "rotor147 listening renders: the actual integer DSP (rc_dsp.h), 44.1 kHz stereo 16-bit.\n"
+    if (!notes) { printf("cannot write %s (make %s/kari/raw and matched first)\n", path, outdir); failures++; return; }
+    fprintf(notes, "Kári listening renders: the actual integer DSP (rc_dsp.h), 44.1 kHz stereo 16-bit.\n"
                    "raw/: the output as is (levels, headroom). matched/: each file scaled to the dry source's RMS.\n"
                    "Sources: generated by host_test.c (a tonewheel-like organ, chords C Am F G, about -12 dBFS RMS;\n"
                    "a sustained Cm9 synth chord of detuned saws; one high organ note C6 for drive aliasing). No vocal\n"
-                   "sample yet. Knobs: motion brake/slow/fast, mics 0..100%% (close to distant), drive, mix.\n"
-                   "Command: see the header of rotor147/plugin/test/host_test.c.\n\n");
+                   "sample yet. Knobs: motion brake/slow/medium/fast, mics 0..100%% (close to distant), drive, mix.\n"
+                   "Command: see the header of kari/plugin/test/host_test.c.\n\n");
     const int n = round_up(FS * 20);
     source so[3] = { { "organ", organ(n, 0.5, 0), n }, { "synth", synth(n, 0.5), n }, { "organ_high", organ(round_up(FS * 6), 0.5, 1), round_up(FS * 6) } };
     render_set(&so[0]);
@@ -616,7 +635,7 @@ static void renders(void)
     }
     fclose(notes);
     for (int i = 0; i < 3; i++) free(so[i].src);
-    printf("renders: %s/rotor147/ (raw, matched, settings.txt)\n", outdir);
+    printf("renders: %s/kari/ (raw, matched, settings.txt)\n", outdir);
 }
 
 int main(int argc, char **argv)

@@ -1,0 +1,16 @@
+{
+  "name": "kari",
+  "kind": "fx",
+  "order": 0,
+  "symbol": "FX_kari",
+  "stereo": true,
+  "author": "Jason Bunting",
+  "version": "0.4.0",
+  "upgrades_from": "rotor147",
+  "sources": ["kari.c"],
+  "defaults": [12288, 8192, 0, 32767],
+  "page2_defaults": [16384, 16384, 32767],
+  "screen": {"svg": "kari.svg", "symbol": "SCREEN_kari"},
+  "loadable": true,
+  "claims": []
+}

@@ -12,7 +12,7 @@ The repository is organized by project, so anyone can take one piece without the
    3. `bragi/` (was `mouth/`): `plugin/` (with `gen_tables.py`, `presets.py` and `test/`), `presets/`, `manual/`, `README.md`, `HARDWARE-TEST.md`
    4. `ratatoskr/`: `plugin/` (with `test/`), `manual/`, `README.md`, `HARDWARE-TEST.md`
    5. `norn/`: `plugin/` (with `gen_tables.py` and `test/`), `manual/`, `docs/`, `design/`, `README.md`, `HARDWARE-TEST.md`
-   6. `rotor147/`: `plugin/` (with `rc_dsp.h` and `test/`), `manual/`, `README.md`, `HARDWARE-TEST.md`
+   6. `kari/` (was `rotor147/`): `plugin/` (with `rc_dsp.h` and `test/`), `manual/`, `README.md`, `HARDWARE-TEST.md`
    7. `bifrost/`: `plugin/` (with `test/`), `manual/`, `README.md`, `HARDWARE-TEST.md`
    8. `hamr/`: `plugin/` (with `gen_tables.py` and `test/`), `docs/`, `README.md`, `HARDWARE-TEST.md`
    9. `boundless/`: `plugin/` (with `test/`), `README.md`, `HARDWARE-TEST.md`

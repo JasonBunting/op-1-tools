@@ -1,5 +1,5 @@
-/* rotor147 DSP: a two-rotor rotary speaker for the OP-1's FX slot, inspired by the Motion Sound R3-147.
- * Portable integer code, no firmware addresses: rotor147.c adapts it to the SDK, test/host_test.c runs the same code.
+/* Kári DSP: a two-rotor rotary speaker for the OP-1's FX slot, inspired by the Motion Sound R3-147.
+ * Portable integer code, no firmware addresses: kari.c adapts it to the SDK, test/host_test.c runs the same code.
  *
  * Wet path, sample by sample (FX rate 44,100 Hz, blocks of RC_N samples):
  *   input (master: (L + R) / 2) -> contour high-cut (one pole, 1 kHz .. open) -> drive (gain, soft knee, bias, make-up)
@@ -47,12 +47,14 @@
 #define RC_SV_K        46341               /* sqrt 2 */
 #define RC_R_DC        32721               /* DC block pole, 10 Hz: 32768 * exp(-2 pi f / fs) */
 #define RC_BIAS_MAX    3277                /* drive asymmetry at full drive: 0.1 of full scale, before the knee */
-#define RC_ZONE1       10923               /* blue: below = brake */
-#define RC_ZONE2       21845               /* blue: below = slow, from here = fast */
+#define RC_ZONE1       8192                /* blue in quarters: below = brake */
+#define RC_ZONE2       16384               /* below = slow */
+#define RC_ZONE3       24576               /* below = medium, from here = fast */
 
-typedef struct { int32_t slow, fast, up, down, stop; } rc_motor;   /* speeds (RC_HZ) and ramp times (blocks) */
-static const rc_motor RC_HORN = { RC_HZ(80), RC_HZ(670), RC_BLOCKS(1000), RC_BLOCKS(1500), RC_BLOCKS(2000) };
-static const rc_motor RC_BASS = { RC_HZ(70), RC_HZ(550), RC_BLOCKS(3000), RC_BLOCKS(4000), RC_BLOCKS(5000) };
+typedef struct { int32_t slow, med, fast, up, down, stop; } rc_motor;   /* speeds (RC_HZ) and ramp times (blocks) */
+/* medium is the geometric mean of slow and fast (as far above slow as fast is above it): horn 2.32, bass 1.96 Hz */
+static const rc_motor RC_HORN = { RC_HZ(80), RC_HZ(232), RC_HZ(670), RC_BLOCKS(1000), RC_BLOCKS(1500), RC_BLOCKS(2000) };
+static const rc_motor RC_BASS = { RC_HZ(70), RC_HZ(196), RC_HZ(550), RC_BLOCKS(3000), RC_BLOCKS(4000), RC_BLOCKS(5000) };
 
 /* One horn microphone: angle from the rotor's zero, mean delay and excursion (Q16 samples), gain = gbase + gdep*cos,
  * brightness (one-pole coefficient) = kbase + kdep*cos; cos = 1 when the horn points at the microphone, where the
@@ -139,7 +141,8 @@ static inline void rc_init(rc_state *s)
 }
 
 /* ---- rotors ---- */
-static inline int32_t rc_mode(int32_t blue_q15) { return blue_q15 < RC_ZONE1 ? 0 : (blue_q15 < RC_ZONE2 ? 1 : 2); }
+static inline int32_t rc_mode(int32_t blue_q15)   /* 0 brake, 1 slow, 2 medium, 3 fast */
+{ return blue_q15 < RC_ZONE1 ? 0 : (blue_q15 < RC_ZONE2 ? 1 : (blue_q15 < RC_ZONE3 ? 2 : 3)); }
 RC_INLINE int32_t rc_mul12(int32_t a, int32_t k) { return (a >> 12) * k + (((a & 4095) * k) >> 12); }   /* a >= 0, k Q12 */
 RC_INLINE int32_t rc_tab(const uint16_t *t, int32_t q)                                                /* q 0..32767 */
 {
@@ -158,7 +161,7 @@ RC_INLINE int32_t rc_contour(int32_t q)
  * that changes mid-ramp starts a new ramp from where the speed is. */
 static inline void rc_rotor_mode(rc_rotor *r, const rc_motor *m, int32_t mode, int32_t speed, int32_t acc, int jump)
 {
-    const int32_t tgt = mode == 0 ? 0 : rc_mul12(mode == 1 ? m->slow : m->fast, speed);
+    const int32_t tgt = mode == 0 ? 0 : rc_mul12(mode == 1 ? m->slow : (mode == 2 ? m->med : m->fast), speed);
     if (jump) { r->sp = r->tgt = tgt; r->step = 0; r->acc = acc; return; }
     if (tgt == r->tgt && acc == r->acc) return;
     int32_t blocks = rc_mul12(tgt == 0 ? m->stop : (tgt > r->sp ? m->up : m->down), acc);

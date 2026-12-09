@@ -12,7 +12,7 @@ Plugins and companion apps for the original OP-1 running [Hundekraft](https://hu
 | [Bragi](bragi/README.md) | The poet (was Mouth): a singing, babbling voice synth: vowels, voices from bass to soprano, and made-up words | In progress, 0.7.0 | [Build from source](bragi/README.md) |
 | [Ratatoskr](ratatoskr/README.md) | Grains from the sampler's recording around a squirrel playhead that holds, travels, bounces, wanders or jumps up a tree | In progress, 0.3.9 | [Build from source](ratatoskr/README.md) |
 | [Norn](norn/README.md) | Synthesis models from Mutable Instruments' Plaits; the waveshaper, two-operator FM, formant, wave terrain, filtered noise, virtual analog, phase distortion, kick and modal | Prototype, 0.8.1 (needs our custom core, 3.3.2-vp13; 0.5.2 runs on the official core) | [Build from source](norn/README.md) |
-| [rotor147](rotor147/README.md) (working name) | A rotary speaker effect: horn and bass rotors with their own inertia, drive, close or distant mics | Prototype, 0.2.3 | [Build from source](rotor147/README.md) |
+| [Kári](kari/README.md) (was rotor147) | A rotary speaker effect: horn and bass rotors with their own inertia, drive, close or distant mics | Prototype, 0.4.0 | [Build from source](kari/README.md) |
 | [Bifrost](bifrost/README.md) | Plug a USB MIDI keyboard straight into the OP-1 through an OTG adapter and play it, no computer needed | Prototype, 0.4.1 | [Build from source](bifrost/README.md) |
 | [Hamr](hamr/README.md) | Blends two of your saved sampler sounds into one shapeshifting voice, morphing between them live | Prototype, 0.1.0 (needs our local core) | [Build from source](hamr/README.md) |
 | [Sleipnir](sleipnir/README.md) | Shortcuts: hold Shift and a key, tap another. Three-key chords, set on the clock screen's T2 page or in a text file, that change any plugin's settings | Prototype, 0.3.1, awaiting device test (needs our custom core, 3.3.2-vp15; not published, ask in an issue) | [Manual](sleipnir/manual/manual.html) |
@@ -41,7 +41,7 @@ Each project is a folder of its own, so you can take just the piece you want:
 | `bragi/` | Bragi (was Mouth): `plugin/` (engine, formant table, preset generator, host test), `presets/`, `manual/`, `HARDWARE-TEST.md`. |
 | `ratatoskr/` | Ratatoskr: `plugin/` (engine, screen, host test), `manual/`, `HARDWARE-TEST.md`. |
 | `norn/` | Norn: `plugin/` (engine, ported Plaits models, host test, comparison with Plaits), `manual/`, `design/`, `HARDWARE-TEST.md`. |
-| `rotor147/` | rotor147: `plugin/` (DSP, adapter, host test and renders), `manual/`, `HARDWARE-TEST.md`. |
+| `kari/` | Kári: `plugin/` (DSP, adapter, host test and renders), `manual/`, `HARDWARE-TEST.md`. |
 | `bifrost/` | Bifrost: `plugin/` (the feature, the USB host code, host test), `manual/`, `HARDWARE-TEST.md`. |
 | `hamr/` | Hamr: `plugin/` (engine, DSP, tables, host test), `docs/`, `HARDWARE-TEST.md`. |
 | `sleipnir/` | Sleipnir (shortcuts): `plugin/` (input filter, chord logic, the file, the T2 editor, host test), `manual/`, `HARDWARE-TEST.md`. |
@@ -119,7 +119,7 @@ sound recall idea (issue 5). See [its README](research/soundprobe/README.md).
 `plugins/dbcopy/` on the USB disk at each boot, to read them on a computer. It found that a sequencer picked from the list
 showed the old one's screen until an encoder moved (fixed in local core 3.3.2-vp16). Needs local core vp15 or later.
 
-`research/r3-147/` holds [rotor147](rotor147/README.md)'s design brief and screen mockups. See
+`research/r3-147/` holds [Kári](kari/README.md)'s design brief (written when it was rotor147) and screen mockups. See
 [its README](research/r3-147/README.md).
 
 `research/vpitch/` holds the design of a chord-glide plug-in (issue 14) and the device test of the per-voice pitch

@@ -1,4 +1,4 @@
-/* rotor147 (working name): a rotary speaker effect for the OP-1 running Hundekraft, inspired by the Motion Sound R3-147.
+/* Kári (plugin ID kari): a rotary speaker effect for the OP-1 running Hundekraft, inspired by the Motion Sound R3-147.
  *   blue   : motion - brake, slow, fast (three zones);         push: speed (both rotors x0.25 .. x4)
  *   green  : mics - close and pronounced to distant, blended;  push: acceleration (ramp times x5 .. x0.1)
  *   white  : drive - clean to growling, level compensated;     push: contour (high-cut before the drive)
@@ -37,13 +37,13 @@ static void rc_render_stereo_cb(int pos, int16_t *l, int16_t *r, const int16_t *
     rc_render_stereo(s, l, r, OP1_SINE_TABLE);
 }
 
-const op1_fx_stereo_t FX_rotor147 = {
+const op1_fx_stereo_t FX_kari = {
     { rc_init_cb, rc_render_cb, { OP1_PRESS_PAGE, OP1_PRESS_PAGE, OP1_PRESS_PAGE, OP1_PRESS_NONE } },
     rc_render_stereo_cb,
 };
 
 /* ======================= screen (GUI thread) =======================
- * rotor147.svg is empty; everything is drawn here, as in Ratatoskr:
+ * kari.svg is empty; everything is drawn here, as in Ratatoskr:
  *   the left column: a row per knob, its name and value beside a strip in its colour; a knob on page 2 shows its
  *   page-2 name and value and a second strip;
  *   the two rotors, read live from the shown position's state: the horn (a bar with a flared mouth) and the bass drum
@@ -72,7 +72,7 @@ static uint8_t tx_made;
 static const uint16_t RC_CONTOUR_HZ10[32] = {
     100, 109, 120, 131, 143, 156, 171, 187, 205, 224, 245, 267, 292, 320, 350, 383,
     418, 457, 500, 547, 598, 654, 715, 782, 856, 936, 1023, 1119, 1223, 1338, 1463, 1600 };
-static const char *const motion_name[3] = { "brake", "slow", "fast" };
+static const char *const motion_name[4] = { "brake", "slow", "medium", "fast" };
 
 static int32_t on_x(int32_t x) { return x < -Q(4) ? -Q(4) : (x > Q(324) ? Q(324) : x); }   /* never far off the panel */
 static int32_t on_y(int32_t y) { return y < -Q(4) ? -Q(4) : (y > Q(164) ? Q(164) : y); }
@@ -217,4 +217,4 @@ static void rc_screen_update(void *scr, int dt)
     txt(r, TX_VAL + 3, v);
 }
 
-const op1_screen_t SCREEN_rotor147 = { rc_screen_init, rc_screen_update };
+const op1_screen_t SCREEN_kari = { rc_screen_init, rc_screen_update };
