@@ -115,6 +115,10 @@ USB MIDI code. See [its README](research/op1inventory/README.md).
 `research/soundprobe/` is a throwaway feature plugin that copies a whole synth sound and puts it back, for Pattern+'s
 sound recall idea (issue 5). See [its README](research/soundprobe/README.md).
 
+`research/dbcopy/` is a throwaway feature plugin that copies the OP-1's databases (`op1_factory.db`, `op1.db`) to
+`plugins/dbcopy/` on the USB disk at each boot, to read them on a computer. It found that a sequencer picked from the list
+showed the old one's screen until an encoder moved (fixed in local core 3.3.2-vp16). Needs local core vp15 or later.
+
 `research/r3-147/` holds [rotor147](rotor147/README.md)'s design brief and screen mockups. See
 [its README](research/r3-147/README.md).
 
