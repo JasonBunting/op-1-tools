@@ -20,6 +20,7 @@ static class Program
     static int Main(string[] args)
     {
         if (args.Length == 3 && args[0] == "--replay") return Replay(args[1], args[2]);
+        new SplashScreen("splash.png").Show(autoClose: true);       // fades once the window is up
         new Application().Run(new MirrorWindow());
         return 0;
     }

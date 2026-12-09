@@ -6,7 +6,7 @@ Plugins and companion apps for the original OP-1 running [Hundekraft](https://hu
 
 | Project | What it is | Status | Get it |
 | --- | --- | --- | --- |
-| [OP-1 Mirror](mirror/README.md) | Shows the OP-1's screen live on Windows or an Android phone: a plugin plus two viewer apps | Works, v1.0.0 | [Releases](https://github.com/JasonBunting/op-1-tools/releases) |
+| [OP-1 Mirror](mirror/README.md) | Shows the OP-1's screen live on Windows or an Android phone: a plugin plus two viewer apps | Works, v1.2.3 | [Releases](https://github.com/JasonBunting/op-1-tools/releases) |
 | [Pattern+](patternplus/README.md) | A sequencer plugin like stock Pattern, plus pages, chains and saving | In progress, 0.7.4 | [Build from source](patternplus/README.md) |
 | [Boundless](boundless/README.md) | One endless grid sequencer that scrolls right, built from Pattern+: no pages, no chains, only the grid | Proof of concept, 0.2.1 | [Build from source](boundless/README.md) |
 | [Mouth](mouth/README.md) | A singing, babbling voice synth: vowels, bodies from giant to tiny, and made-up words | In progress, 0.5.6 | [Build from source](mouth/README.md) |

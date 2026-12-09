@@ -16,7 +16,8 @@ With a powered USB hub, the Android viewer also passes a USB MIDI keyboard's pla
 so a phone, the OP-1 and a keyboard work together with no computer; see [HARDWARE-TEST.md](HARDWARE-TEST.md).
 
 Status: works on Windows and Android with a real OP-1 running Hundekraft 3.1.4, 3.2.3 or 3.3.2 (0.7.3 checked on the
-device on 3.3.2; 1.0.0 is 0.7.3 with new viewer defaults): about 40 fps on the OP-1 side, no lost messages, no audible effect on audio. 0.7.3 fixes the
+device on 3.3.2; 1.0.0 is 0.7.3 with new viewer defaults; 1.1.0 adds MIDI thru on Android; 1.2.3 gives both viewers the tape-reel icon
+and a start-up picture): about 40 fps on the OP-1 side, no lost messages, no audible effect on audio. 0.7.3 fixes the
 picture freezing on Hundekraft 3.3 and later while the OP-1's screen holds still: since 3.3 the core skips drawing
 unchanged frames, and Mirror used to stop there.
 
