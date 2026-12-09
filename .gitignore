@@ -27,3 +27,28 @@ local/
 # clangd compile database (tools/compile_commands.py; absolute paths) and its index
 compile_commands.json
 .cache/
+
+# Archives
+*.7z
+
+# Copies of the OP-1's databases
+dbcopy/
+
+# Source art, image prompts and mockups (only the images the manuals use are committed)
+bifrost/Bifrost USB MIDI Bridge.png
+bifrost/Neon Bifrost Bridge Between Synths.png
+bifrost/Neon Bifrost Synth Connection.png
+mirror/manual/img/mirror-tape-reflection-prompt.md
+sleipnir/astra - sleipnir design.png
+sleipnir/manual/img/sleipnir-art-prompt.md
+sleipnir/manual/img/sleipnir-circuitry-pixels-prompt.md
+sleipnir/manual/img/sleipnir-circuitry-pixels-v1.png
+sleipnir/manual/img/sleipnir-circuitry-pixels-v2-prompt.md
+sleipnir/manual/img/sleipnir-circuitry-pixels-v2.png
+sleipnir/manual/img/sleipnir-ivory-on-black-v1.png
+sleipnir/manual/img/sleipnir-shortcuts-banner-master-v1.png
+sleipnir/manual/img/sleipnir-shortcuts-banner-prompt.md
+ui mockups/
+
+# Personal notes
+norn/docs/plaits-model-porting-priorities.md
