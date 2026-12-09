@@ -18,6 +18,11 @@ main{max-width:1440px;margin:auto;padding:0 5vw}
 .eyebrow{margin-bottom:20px}
 h1{font-size:clamp(44px,5vw,76px);font-weight:500;line-height:.98;letter-spacing:-.065em;margin:0 0 22px}
 .intro p{font-size:17px;line-height:1.5;color:var(--muted);margin:0;max-width:640px}
+.intro{display:flow-root}
+.intro-art{float:right;width:min(40%,460px);margin:6px 0 24px 48px;background:#000;border-radius:10px;padding:14px;box-sizing:border-box}
+.intro-art img,.intro-art svg{display:block;width:100%;height:auto;aspect-ratio:2/1;border-radius:2px}
+@media(max-width:900px){.intro-art{float:none;width:100%;max-width:460px;margin:0 0 24px}}
+.intro .myth{margin-top:16px;font-size:14.5px;font-style:italic}
 .manual-actions{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:26px;font-size:14px}
 .manual-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:56px;align-items:start;border-top:2px solid var(--ink);padding-top:28px}
 .toc{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;font-size:13px;padding-bottom:20px}
