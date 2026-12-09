@@ -207,6 +207,7 @@ static int parse_line(const char *s, int n, int line, sh_table *t, sh_info_fn in
     if (t->n >= SH_MAPS) return fail(o, line, "more than 32 shortcuts", 0, 0, "");
     sh_map_t *m = &t->m[t->n++];
     m->hold = (uint8_t)code[0]; m->key = (uint8_t)code[1]; m->act = (uint8_t)act; m->pad = 0; m->value = v;
+    m->line = (uint16_t)line; m->pad2 = 0;
     copy_setting(&m->s, &st);
     t->holds[code[0] >> 5] |= 1u << (code[0] & 31);
     return 0;

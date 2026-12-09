@@ -1,6 +1,6 @@
-# Shortcuts: device test (0.2.1)
+# Shortcuts: device test (0.3.0)
 
-Not yet tried on the device. This version copies files during disk mode, which is new code in the core: back up the
+Not yet tried on the device. 0.3.0 adds the editor page (steps 17 to 27). This version copies files during disk mode, which is new code in the core: back up the
 OP-1 first, and always eject the disk on the computer before leaving disk mode.
 
 First install core 3.3.2-vp11 (or later) from the local workshop, then `shortcuts.knl`, and make sure Hundekraft's keyvel plugin
@@ -48,3 +48,27 @@ is installed.
 14. Turn the OP-1 off and on. Expected: Shift + MIC + T2 still works.
 15. In disk mode, check the disk's other folders (drum, synth, tape, album). Expected: as before.
 16. Leave disk mode after changing nothing. Expected: no toast, no restart, and the shortcuts still work.
+
+**The editor page**
+
+17. Hold Shift and press Help, then press T2. Expected: a page titled `SHORTCUTS`, a number like `1/12` at the top
+    right, five rows below, and at the bottom `ACTION` with a green word, and `WHITE SET CHORD   ORANGE CLEAR` in grey.
+    The core's spinning demo is gone from this page.
+18. Turn the blue knob. Expected: the highlighted row moves one row per click, and the list scrolls past the fifth
+    row. Rows that have a shortcut show its chord on the right, for example `MIC+T1` beside KEYVEL VELOCITY.
+19. Move to KEYVEL VELOCITY. Expected: the action reads `TOGGLE` and the row shows `MIC+T1` in orange. Turn the green
+    knob one click at a time. Expected: `ON`, `OFF`, then `TOGGLE` again; the chord shows `-` on ON and OFF.
+20. Set the action to `ON`. Push the white knob. Expected: the bottom line reads `HOLD SHIFT, HOLD A KEY, TAP A KEY`.
+21. Hold Shift, hold MIC, tap T3. Let go of all three. Expected: `SAVED` at the bottom, and the row shows `MIC+T3`.
+22. Leave the clock screen (press Synth). Hold Shift, hold MIC, tap T3. Expected: a toast `VELOCITY ON`.
+23. Back on the page (Shift + Help, T2), select KEYVEL CURVE, set the action to `NEXT`, push white, then hold Shift,
+    hold MIC and tap T1 (the chord the starter line uses). Expected: two lines at the bottom: `MIC+T1 IS VELOCITY`
+    and `WHITE REPLACE   ORANGE KEEP`. Push orange. Expected: `KEPT`, and nothing changes.
+24. Do step 23 again, but push white. Expected: `SAVED`; KEYVEL CURVE now shows `MIC+T1`, and KEYVEL VELOCITY's
+    TOGGLE shows `-`.
+25. Push white, then press T4 without Shift. Expected: `CANCELLED`, and T4 does nothing else.
+26. On KEYVEL CURVE with action `NEXT`, push orange. Expected: `CLEARED`, and the row shows `-`. Push orange again.
+    Expected: `NO SHORTCUT TO CLEAR`.
+27. Enter disk mode and open `shortcuts.txt`. Expected: the notes at the top unchanged, the lines you didn't touch
+    where they were, the `SHIFT + MIC + T1 = keyvel.on toggle` line gone, and `SHIFT + MIC + T3 = keyvel.on on` at
+    the end. No `errors.txt`.

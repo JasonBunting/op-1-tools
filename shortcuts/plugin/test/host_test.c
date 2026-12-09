@@ -1,10 +1,11 @@
 /* Host test of Shortcuts' chords and shortcuts.txt.
- *   gcc -Wall -I shortcuts/plugin shortcuts/plugin/test/host_test.c shortcuts/plugin/sh_chord.c shortcuts/plugin/sh_map.c -o /tmp/sh_test && /tmp/sh_test
+ *   gcc -Wall -I shortcuts/plugin shortcuts/plugin/test/host_test.c shortcuts/plugin/sh_chord.c shortcuts/plugin/sh_map.c shortcuts/plugin/sh_edit.c -o /tmp/sh_test && /tmp/sh_test
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
 #include <stdio.h>
 #include <string.h>
 #include "sh_chord.h"
 #include "sh_map.h"
+#include "sh_edit.h"
 
 #define MIC 0x2B
 #define STOP 0x23
@@ -161,10 +162,113 @@ static void parsing(void)
     check("available cut", sh_available(info, tiny, sizeof tiny), 29);
 }
 
+static void check_str(const char *what, const char *got, const char *want)
+{
+    if (strcmp(got, want)) { printf("FAIL: %s:\n  got  \"%s\"\n  want \"%s\"\n", what, got, want); failures++; }
+}
+
+static void editing(void)
+{
+    char b[256];
+    /* actions */
+    check("on / off: 3 actions", sh_ed_actions(&settings[0]), 3);
+    check("choice: next, prev + 3", sh_ed_actions(&settings[1]), 5);
+    check("number: 2", sh_ed_actions(&settings[3]), 2);
+    sh_ed_action_text(&settings[1], 4, b, sizeof b); check_str("choice text", b, "HARD");
+    sh_ed_action_word(&settings[2], 2, b, sizeof b); check_str("choice word as declared", b, "LP IV");
+    uint8_t a; int32_t v;
+    sh_ed_action(&settings[1], 3, &a, &v); check("medium: set 20", a == SH_SETV && v == 20, 1);
+    sh_ed_action(&settings[0], 2, &a, &v); check("off: set 0", a == SH_SETV && v == 0, 1);
+    sh_ed_line_text(b, sizeof b, MIC, T1, &settings[0], 0);
+    check_str("line text", b, "SHIFT + MIC + T1 = keyvel.on toggle");
+    sh_ed_chord_text(STOP, 0x3E, b, sizeof b); check_str("chord text", b, "STOP+ORANGE");
+
+    /* lines */
+    strcpy(b, "a\nb\nc");
+    check("delete middle", sh_ed_delete_line(b, 5, 2), 3); b[3] = 0; check_str("after middle", b, "a\nc");
+    strcpy(b, "a\nb\nc");
+    check("delete last", sh_ed_delete_line(b, 5, 3), 4); b[4] = 0; check_str("after last", b, "a\nb\n");
+    strcpy(b, "a\nb");
+    check("delete past the end: nothing", sh_ed_delete_line(b, 3, 5), 3);
+    strcpy(b, "\xEF\xBB\xBF" "a\nb\n");
+    check("delete line 1 keeps the BOM", sh_ed_delete_line(b, 7, 1), 5); b[5] = 0; check_str("BOM kept", b, "\xEF\xBB\xBF" "b\n");
+
+    /* assign, replace, take over, clear: the text, then parsed again */
+    static sh_table t;
+    char err[512], txt[512];
+    strcpy(txt, "# mine\nSHIFT + MIC + T1 = keyvel.on toggle\nMIC + T2 = keyvel.curve next\nbroken line");
+    int n = (int)strlen(txt);
+    sh_parse(txt, n, &t, info, err, sizeof err);
+    check("two shortcuts", t.n, 2);
+    check("lines kept", t.m[0].line * 10 + t.m[1].line, 23);
+    n = sh_ed_assign(txt, n, sizeof txt, &t, &settings[3], 0, STOP, 0x2D);   /* new: filt.depth next on STOP+1 */
+    txt[n] = 0;
+    check_str("new line appended", txt, "# mine\nSHIFT + MIC + T1 = keyvel.on toggle\nMIC + T2 = keyvel.curve next\nbroken line\n"
+                                        "SHIFT + STOP + 1 = filt.depth next\n");
+    sh_parse(txt, n, &t, info, err, sizeof err);
+    check("three shortcuts", t.n, 3);
+    n = sh_ed_assign(txt, n, sizeof txt, &t, &settings[0], 0, MIC, 0x3B);    /* keyvel toggle moves to MIC+BLUE */
+    txt[n] = 0;
+    check_str("own line replaced", txt, "# mine\nMIC + T2 = keyvel.curve next\nbroken line\n"
+                                        "SHIFT + STOP + 1 = filt.depth next\nSHIFT + MIC + BLUE = keyvel.on toggle\n");
+    sh_parse(txt, n, &t, info, err, sizeof err);
+    n = sh_ed_assign(txt, n, sizeof txt, &t, &settings[2], 2, MIC, T2);      /* MIC+T2 taken from curve next */
+    txt[n] = 0;
+    check_str("chord taken over", txt, "# mine\nbroken line\n"
+                                       "SHIFT + STOP + 1 = filt.depth next\nSHIFT + MIC + BLUE = keyvel.on toggle\n"
+                                       "SHIFT + MIC + T2 = filt.mode LP IV\n");
+    check("parses with only the old error", sh_parse(txt, n, &t, info, err, sizeof err), 1);
+    const sh_map_t *m = sh_find(&t, MIC, T2);
+    check("MIC+T2 sets LP IV", m ? sh_apply(m, 1) : -1, 0);
+    check("found as action 2", m ? sh_ed_action_of(&settings[2], m) : -9, 2);
+    check("count on filt.mode", sh_ed_count(&t, &settings[2]), 1);
+    n = sh_ed_clear(txt, n, &t, &settings[3], 0);
+    txt[n] = 0;
+    check_str("cleared", txt, "# mine\nbroken line\nSHIFT + MIC + BLUE = keyvel.on toggle\nSHIFT + MIC + T2 = filt.mode LP IV\n");
+    sh_parse(txt, n, &t, info, err, sizeof err);
+    check("clear with nothing there: unchanged", sh_ed_clear(txt, n, &t, &settings[3], 0), n);
+    char tight[64];
+    strcpy(tight, "SHIFT + MIC + T1 = keyvel.on toggle");
+    sh_parse(tight, (int)strlen(tight), &t, info, err, sizeof err);
+    check("no room", sh_ed_assign(tight, (int)strlen(tight), sizeof tight, &t, &settings[3], 1, STOP, T2), -1);
+
+    /* the recorder */
+    sh_rec_t r;
+    memset(&r, 0, sizeof r);
+    check("not recording: owns nothing", sh_rec_owns(&r, T1, 1), 0);
+    sh_rec_start(&r);
+    check("owns presses", sh_rec_owns(&r, T1, 1), 1);
+    check("shift passes", sh_rec_key(&r, SHIFT, 1, 1), 0);
+    check("hold taken", sh_rec_key(&r, MIC, 1, 1), 1);
+    check("hold kept", r.hold, MIC + 1);
+    check("hold repeat taken", sh_rec_key(&r, MIC, 1, 1), 1);
+    check("unnamed key refused", sh_rec_key(&r, 0x30, 1, 1), 1);
+    check("... said so", r.result, SH_REC_NONAME);
+    check("... still on", r.on, 1);
+    check("key taken", sh_rec_key(&r, T1, 1, 1), 1);
+    check("done", r.on == 0 && r.result == SH_REC_DONE && r.key == T1 && r.hold == MIC + 1, 1);
+    check("release of T1 owned", sh_rec_owns(&r, T1, 0), 1);
+    check("release of T1 taken", sh_rec_key(&r, T1, 0, 1), 1);
+    check("release of MIC taken", sh_rec_key(&r, MIC, 0, 1), 1);
+    check("release of the unnamed key taken", sh_rec_key(&r, 0x30, 0, 1), 1);
+    check("release of shift not owned", sh_rec_owns(&r, SHIFT, 0), 0);
+    sh_rec_start(&r);
+    check("no shift: taken", sh_rec_key(&r, T2, 1, 0), 1);
+    check("... and cancelled", r.on == 0 && r.result == SH_REC_CANCEL, 1);
+    check("its release taken", sh_rec_key(&r, T2, 0, 0), 1);
+    sh_rec_start(&r);
+    sh_rec_key(&r, MIC, 1, 1);
+    sh_rec_key(&r, MIC, 0, 1);
+    check("hold let go: starts again", r.hold, 0);
+    sh_rec_key(&r, STOP, 1, 1);
+    check("new hold", r.hold, STOP + 1);
+}
+
 int main(void)
 {
     chords();
     parsing();
+    editing();
     printf(failures ? "%d FAILED\n" : "all passed\n", failures);
     return failures != 0;
 }

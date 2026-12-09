@@ -22,6 +22,7 @@ typedef struct {                            /* a setting a shortcut can change (
 typedef struct {
     uint8_t hold, key, act, pad;
     int32_t value;                          /* SH_SETV */
+    uint16_t line, pad2;                    /* its line in shortcuts.txt, 1.. (the editor replaces it) */
     sh_setting s;
 } sh_map_t;
 

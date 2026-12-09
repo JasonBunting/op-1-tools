@@ -1,7 +1,7 @@
 # Shortcuts
 
 A small AutoHotkey for the OP-1: hold **Shift** and a hold key, then tap a key, and a setting changes. The shortcuts
-are lines in a text file you edit on a computer.
+are lines in a text file, which you edit on the OP-1 itself (the clock screen's T2 page) or on a computer.
 
 1. **The file:** in disk mode the OP-1's disk has a `plugins/shortcuts` folder with three files:
    1. `shortcuts.txt`, your shortcuts, one per line:
@@ -25,14 +25,19 @@ are lines in a text file you edit on a computer.
    `shortcuts` has 9: before it the folder was refused): `op1_setting_change` (tells the plugin at once, as its settings page
    does), `op1_setting_info` (the list) and `op1_disk_folder` (the folder on the disk). An older core won't load the
    plugin.
+5. **The editor page** (0.3.0): Shift + Help for the clock screen, then T2. Every setting from `available.txt` is a
+   row. Blue turns the row, green the action (TOGGLE / ON / OFF, NEXT / PREV / a choice); push white, then hold Shift,
+   hold a key and tap a key to set that chord; push orange to clear it. A chord another shortcut has asks first (white
+   replaces, orange keeps). Each change rewrites `shortcuts.txt` at once: the old line goes, the new one is added at the
+   end, and comments and other lines stay. The page claims `page:t2`, so it replaces the core's demo there.
 
-Status: 0.2.1 (a toast if the core refuses the folder), awaiting the device test on vp11. See the [manual](manual/manual.html).
+Status: 0.3.0 (the editor page), awaiting the device test on vp11 or later. See the [manual](manual/manual.html).
 
 | Path | What |
 | --- | --- |
 | [manual/manual.html](manual/manual.html) | The manual. |
-| `plugin/` | The plugin (C): files and actions in `shortcuts.c`, the file's lines in `sh_map.c`, chords in `sh_chord.c`. |
-| `plugin/test/host_test.c` | Host test of the chords, the file and the list. |
+| `plugin/` | The plugin (C): files, actions and the T2 page in `shortcuts.c`, the file's lines in `sh_map.c`, chords in `sh_chord.c`, the editor's recorder and file edits in `sh_edit.c`. |
+| `plugin/test/host_test.c` | Host test of the chords, the file, the list and the editor's edits. |
 | [HARDWARE-TEST.md](HARDWARE-TEST.md) | The device test. |
 
 ## The disk folder
@@ -51,7 +56,7 @@ and install `build/shortcuts.knl` from the workshop's **Your plugins**.
 Host test, in WSL:
 
 ```bash
-gcc -Wall -I shortcuts/plugin shortcuts/plugin/test/host_test.c shortcuts/plugin/sh_chord.c shortcuts/plugin/sh_map.c -o /tmp/sh_test && /tmp/sh_test
+gcc -Wall -I shortcuts/plugin shortcuts/plugin/test/host_test.c shortcuts/plugin/sh_chord.c shortcuts/plugin/sh_map.c shortcuts/plugin/sh_edit.c -o /tmp/sh_test && /tmp/sh_test
 ```
 
 ## License
