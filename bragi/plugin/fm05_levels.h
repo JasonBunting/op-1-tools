@@ -1,4 +1,4 @@
-/* Mouth 0.5.0's loudness table (commit 4b8b11b's fm_levels.h, renamed fm05_); do not edit. Loudness evening per body and vowel (Q15, applied as a gain). */
+/* 0.5.0's loudness table (when Bragi was called Mouth) (commit 4b8b11b's fm_levels.h, renamed fm05_); do not edit. Loudness evening per body and vowel (Q15, applied as a gain). */
 #ifndef FM05_LEVELS_H
 #define FM05_LEVELS_H
 #include <stdint.h>

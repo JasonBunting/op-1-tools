@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Mouth: factory sounds as OP-1 patch files.
-    python mouth/plugin/presets.py [OUT_DIR]     -> OUT_DIR/*.aif (default: mouth/presets/mouth/)
+"""Bragi: factory sounds as OP-1 patch files.
+    python bragi/plugin/presets.py [OUT_DIR]     -> OUT_DIR/*.aif (default: bragi/presets/bragi/)
 
-Install: copy the mouth/ folder (named after the engine, the .aif files directly inside, as Hundekraft's preset
+Install: copy the bragi/ folder (named after the engine, the .aif files directly inside, as Hundekraft's preset
 collections do) into the OP-1 disk's synth/ folder in disk mode (see the README).
 
 An OP-1 synth patch is an AIFC file (16-bit mono, 44.1 kHz, 'sowt') with an APPL chunk holding "op-1" + JSON and an
-empty SSND chunk. A saved sound finds its engine by the saved type name, "mouth"; knobs[4] holds 0x5300 (a file
+empty SSND chunk. A saved sound finds its engine by the saved type name, "bragi"; knobs[4] holds 0x5300 (a file
 plugin without a fixed number). Every value stays inside the ranges the factory presets use: outside them the
 firmware imports the file as a plain sample. The format and ranges follow Hundekraft's VOX presets.py (kennel SDK,
 GPL-3.0-or-later with the OP-1 firmware permission).
 
-Knobs (mouth.c): blue vowel, green body, white breath, orange vibrato/warble; page-2 words: 5 TALK speed (9 steps:
+Knobs (bragi.c): blue vowel, green body, white breath, orange vibrato/warble; page-2 words: 5 TALK speed (9 steps:
 off, 1/2, 1/4, 1/4t, 1/8, 1/8t, 1/16, 1/16t, 1/32), 6 WORD (17 steps: the key, 1 .. 16), 7 WILD (11 steps: 0 .. 100%).
 
 LFO: the stock Value LFO, [speed, amount, destination, parameter]. Destination 2000 is the synth engine and
@@ -37,7 +37,7 @@ SYNTH, BLUE = 2000, 2000                                 # Value LFO destination
 
 
 def step_word(i, n):
-    """the middle of step i of a page-2 word read as n steps (mouth.c fm_step: (word * n) >> 15)"""
+    """the middle of step i of a page-2 word read as n steps (bragi.c fm_step: (word * n) >> 15)"""
     return ((2 * i + 1) * 32768) // (2 * n)
 
 
@@ -119,14 +119,14 @@ def meta(p):
         "name": name,
         "octave": octave,
         "synth_version": 2,
-        "type": "mouth",
+        "type": "bragi",
     }
 
 
 def main():
     if len(sys.argv) > 2:
         sys.exit(__doc__)
-    out = Path(sys.argv[1]) if len(sys.argv) == 2 else Path(__file__).resolve().parents[1] / "presets" / "mouth"
+    out = Path(sys.argv[1]) if len(sys.argv) == 2 else Path(__file__).resolve().parents[1] / "presets" / "bragi"
     out.mkdir(parents=True, exist_ok=True)
     for p in PRESETS:
         (out / (p[0] + ".aif")).write_bytes(aifc(meta(p)))

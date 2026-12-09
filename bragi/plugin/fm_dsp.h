@@ -1,4 +1,4 @@
-/* Mouth's DSP: a vocal-fold pulse through five formant resonators in series (a cascade formant synth).
+/* Bragi's DSP: a vocal-fold pulse through five formant resonators in series (a cascade formant synth).
  * Integer only; no division per sample; no OP-1 headers, so the host test can include it.
  *
  * Source: the slope of a Rosenberg flow pulse (rises over 40% of the period, falls over 16%, closed for the rest),

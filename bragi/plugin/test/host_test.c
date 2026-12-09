@@ -1,6 +1,6 @@
-/* Host test of the Mouth engine's DSP: coefficients, stability at every knob corner, loudness, talk (tempo, words,
+/* Host test of the Bragi engine's DSP: coefficients, stability at every knob corner, loudness, talk (tempo, words,
  * gaps, release), voice stealing, and WAVs to hear.
- *   gcc -O2 -Wall -I mouth/plugin mouth/plugin/test/host_test.c -lm -o /tmp/fm_test && /tmp/fm_test [wav dir]
+ *   gcc -O2 -Wall -I bragi/plugin bragi/plugin/test/host_test.c -lm -o /tmp/fm_test && /tmp/fm_test [wav dir]
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
 #include <math.h>
 #include <stdio.h>
@@ -8,7 +8,7 @@
 #include <string.h>
 #include "fm_dsp.h"
 
-#define GAIN 1831                          /* mouth.c FM_GAIN, at full velocity */
+#define GAIN 1831                          /* bragi.c FM_GAIN, at full velocity */
 #define BEAT 22050                         /* 120 BPM */
 static int16_t sine[8192];
 static int failures;
@@ -34,7 +34,7 @@ static void wav(const char *dir, const char *name, const int16_t *s, int n)
     printf("wrote %s\n", path);
 }
 
-/* one block of the engine (mouth.c fm_render_cb without the OP-1) */
+/* one block of the engine (bragi.c fm_render_cb without the OP-1) */
 static int32_t block(fm_voice *v, int32_t vowel15, int32_t body15, int32_t breath, int32_t vib, uint32_t inc0,
                      const int32_t *inc, int16_t *buf)
 {
@@ -273,16 +273,16 @@ int main(int argc, char **argv)
     /* 6. WAVs */
     int at = 0;
     for (int b = 0; b < 3; b++) { note(0, 32767, 5461 + b * 10923, 5461 + b * 10923, 2000, 12000, b ? 220 : 110, 3.0, out + at, 0, -1); at += FM_RATE * 3; }
-    wav(dir, "mouth-vowel-sweep.wav", out, at);          /* ee -> oo, man, woman, child: now even in loudness */
+    wav(dir, "bragi-vowel-sweep.wav", out, at);          /* ee -> oo, man, woman, child: now even in loudness */
     at = 0;
     for (int b = 0; b < 2; b++) { note(20480, 20480, b * 32767, b * 32767, 2000, 12000, b ? 330 : 98, 2.0, out + at, 0, -1); at += FM_RATE * 2; }
-    wav(dir, "mouth-body-ends.wav", out, at);            /* giant (low note), tiny (high note) */
+    wav(dir, "bragi-body-ends.wav", out, at);            /* giant (low note), tiny (high note) */
     at = 0;
     for (int b = 0; b < 3; b++) { note(20480, 20480, 10000, 10000, 2000, 16384 + b * 8191, 196, 2.0, out + at, 0, -1); at += FM_RATE * 2; }
-    wav(dir, "mouth-orange.wav", out, at);               /* orange halfway, three-quarters, full */
+    wav(dir, "bragi-orange.wav", out, at);               /* orange halfway, three-quarters, full */
     at = 0;
     for (int b = 0; b < 3; b++) { note(20480, 20480, 0, 0, b * 16383, 0, 147, 1.5, out + at, 0, -1); at += (int)(FM_RATE * 1.5); }
-    wav(dir, "mouth-breath.wav", out, at);               /* "ah": no breath, half, full (a whisper) */
+    wav(dir, "bragi-breath.wav", out, at);               /* "ah": no breath, half, full (a whisper) */
 
     /* talk at 120 BPM: 1/8 on one key (2 s, let go at 1.5 s), the same key twice (the same word), another key, then
      * 1/16 wild, then word 3 on two keys */
@@ -291,14 +291,14 @@ int main(int argc, char **argv)
     note(20480, 20480, 10000, 10000, 2000, 12000, 220, 2.0, out + at, 0, 1033); at += FM_RATE * 2;
     for (int n = 0; n < 2; n++) { note(20480, 20480, 10000, 10000, 2000, 12000, 220, 1.0, out + at, 0, -1); at += FM_RATE; }
     note(20480, 20480, 10000, 10000, 2000, 12000, 247, 1.0, out + at, 0, -1); at += FM_RATE;
-    wav(dir, "mouth-talk.wav", out, at);
+    wav(dir, "bragi-talk.wav", out, at);
     at = 0;
     talk = (fm_talk_knobs){ 6, 0, 32767 };
     note(16384, 16384, 26000, 26000, 2000, 20000, 262, 3.0, out + at, 0, -1); at += FM_RATE * 3;
     talk = (fm_talk_knobs){ 4, 3, 16384 };
     note(20480, 20480, 2000, 2000, 2000, 8000, 98, 2.0, out + at, 0, -1); at += FM_RATE * 2;
     note(20480, 20480, 2000, 2000, 2000, 8000, 131, 2.0, out + at, 0, -1); at += FM_RATE * 2;
-    wav(dir, "mouth-talk-wild.wav", out, at);            /* a child at 1/16 wild with warble; a giant saying word 3 twice */
+    wav(dir, "bragi-talk-wild.wav", out, at);            /* a child at 1/16 wild with warble; a giant saying word 3 twice */
     talk = (fm_talk_knobs){ 0, 0, 0 };
 
     printf(failures ? "%d FAILED\n" : "all passed\n", failures);

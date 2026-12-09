@@ -9,4 +9,7 @@ id="$(sed -n 's/.*"name": *"\([^"]*\)".*/\1/p' "$plugin/plugin.json" | head -1)"
 stage="$(mktemp -d)"; trap 'rm -rf "$stage"' EXIT
 cp -r "$plugin" "$stage/$id"
 mkdir -p "$(dirname "$out")"
-cd "$kennel" && python3 tools/kennel/pack.py "$stage/$id" -o "$out"
+(cd "$kennel" && python3 tools/kennel/pack.py "$stage/$id" -o "$out")
+# plugin.json "upgrades_from" (our core vp15+): the stock packer leaves it out, so it is added here (extension tag 8)
+old="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("upgrades_from") or "")' "$plugin/plugin.json")"
+if [ -n "$old" ]; then python3 "$(dirname "$(realpath "$0")")/knl_upgrades_from.py" "$out" "$old"; fi

@@ -1,21 +1,22 @@
 {
-  "name": "mouth",
+  "name": "bragi",
   "kind": "synth",
   "order": 0,
-  "symbol": "ENGINE_mouth",
+  "symbol": "ENGINE_bragi",
   "author": "Jason Bunting",
-  "version": "0.5.6",
-  "sources": ["mouth.c"],
+  "version": "0.6.0",
+  "upgrades_from": "mouth",
+  "sources": ["bragi.c"],
   "defaults": [20480, 10000, 3000, 12000],
   "page2_defaults": [16384, 963, 16384],
-  "screen": {"svg": "mouth.svg", "symbol": "SCREEN_mouth"},
+  "screen": {"svg": "bragi.svg", "symbol": "SCREEN_bragi"},
   "engine_input": true,
   "loadable": true,
   "claims": [],
-  "settings_title": "MOUTH",
+  "settings_title": "BRAGI",
   "settings": [
     { "id": "voice", "label": "VOICE", "type": "choice", "default": 0,
       "choices": [ {"label": "ARTICULATE", "value": 0}, {"label": "BABBLE", "value": 1} ],
-      "help": "Which voice plays: ARTICULATE (fuller, words with pauses) or BABBLE (brighter, from 0.5.0). Shortcuts: mouth.voice next." }
+      "help": "Which voice plays: ARTICULATE (fuller, words with pauses) or BABBLE (brighter, from 0.5.0). Shortcuts: bragi.voice next." }
   ]
 }

@@ -4,7 +4,7 @@
  * available.txt beside it lists every setting; errors.txt lists the lines that were refused.
  * The clock screen's T2 page (Shift + Help, T2) edits the same file on the OP-1: pick a setting and an action, press
  * the chord (sh_edit.h). Each edit rewrites shortcuts.txt, so the file and the page always agree.
- * Needs our local core (3.3.2-vp8 or later) for op1_setting_change, op1_setting_info and op1_disk_folder; an older
+ * Needs our local core (3.3.2-vp15 or later) for op1_setting_change, op1_setting_info, op1_disk_folder and op1_renamed; an older
  * core leaves the plugin out (unknown import).
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
 #pragma GCC optimize("no-tree-loop-distribute-patterns")          /* the firmware has no memcpy / memset */
@@ -27,6 +27,7 @@ typedef struct {
 int op1_setting_info(int index, op1_setting_info_t *out);
 typedef struct { const char *name, *ext; uint32_t max; void (*changed)(void); } op1_disk_folder_t;
 int op1_disk_folder(const op1_disk_folder_t *f);
+const char *op1_renamed(const char *name);          /* local core vp15+: a renamed plugin's new name */
 
 #define SH_NAME  "sleipnir"
 #define SH_DIR   "/yaffs2/user/disk/sleipnir/"
@@ -383,6 +384,7 @@ static void sh_event(int id, int32_t arg)
     if (id == OP1_EV_SERVICE) { ed_run(); return; }
     if (id == OP1_EV_MODE) { ed_rec.on = 0; if (ed_mode != ED_BROWSE) ed_mode = ED_BROWSE; return; }
     if (id != OP1_EV_BOOT_DONE) return;     /* every plugin's settings are declared by now */
+    sh_renamed = op1_renamed;               /* "mouth.voice" finds bragi.voice (core vp15+) */
     if (op1_disk_folder(&sh_folder)) op1_toast("SLEIPNIR: NO DISK FOLDER");   /* the core refused it */
     sh_write(SH_DIR "available.txt", sh_out, sh_available(sh_info, sh_out, SH_OUT));
     sh_load(1);

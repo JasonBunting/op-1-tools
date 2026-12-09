@@ -31,6 +31,18 @@
 
 Playback starts at the cursor and, at the white line (the end of the last bar with notes), loops back to the first step and plays the whole grid from there (0.1.9). With the cursor past the white line, it starts from the first step.
 
+## Coming from Scroll (0.2.2)
+
+Do this first, on an OP-1 that has Scroll with some grids and save slots, and core 3.3.2-vp15.
+
+1. Before installing: in Synth mode, open Scroll and note roughly what the grid holds (which bars have notes). Do the
+   same in Drum mode. Push orange and note which save slots are used.
+2. In the workshop, remove **scroll**, add `build/boundless.knl`, and send. Expected: the OP-1 restarts.
+3. In Synth mode, open the sequencer. Expected: `BOUNDLESS` is the sequencer type (not finger), with Scroll's grid.
+4. In Drum mode. Expected: the same, with Scroll's drum grid.
+5. Push orange. Expected: the same save slots, with their names; load one. Expected: its grid.
+6. Change the grid, switch the OP-1 off and on. Expected: your change is still there (the copy happened once).
+
 ## First test (0.1.0, bar numbers moved in 0.1.1)
 
 Not yet tried on the device. In Synth mode, pick `BOUNDLESS` as the sequencer type and open its screen.

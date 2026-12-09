@@ -1,10 +1,10 @@
-# Sleipnir: device test (0.3.0)
+# Sleipnir: device test (0.3.1)
 
 Not yet tried on the device. 0.3.0 adds the editor page (steps 17 to 27). This version copies files during disk mode, which is new code in the core: back up the
 OP-1 first, and always eject the disk on the computer before leaving disk mode.
 
 The plugin was called Shortcuts before 0.3.0. If Shortcuts is installed, remove it first in the workshop's **Your
-plugins**. First install core 3.3.2-vp11 (or later) from the local workshop, then `sleipnir.knl`, and make sure Hundekraft's keyvel plugin
+plugins**. First install core 3.3.2-vp15 (or later) from the local workshop, then `sleipnir.knl`, and make sure Hundekraft's keyvel plugin
 is installed.
 
 **The rename (only if Shortcuts was installed before)**
@@ -78,3 +78,9 @@ is installed.
 27. Enter disk mode and open `shortcuts.txt`. Expected: the notes at the top unchanged, the lines you didn't touch
     where they were, the `SHIFT + MIC + T1 = keyvel.on toggle` line gone, and `SHIFT + MIC + T3 = keyvel.on on` at
     the end. No `errors.txt`.
+
+**Renamed plugins (0.3.1)**
+
+28. With Bragi installed in place of Mouth (Bragi's device test, section 1), keep or add the line
+    `SHIFT + MIC + COM = mouth.voice next` in `shortcuts.txt`. Press Shift + MIC + COM. Expected: Bragi's VOICE flips
+    (the `babble` tag on Bragi's screen appears or goes away). No `errors.txt` entry for that line.

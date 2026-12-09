@@ -3,7 +3,7 @@
 A sequencer type for Hundekraft 3.3.2: one long grid per mode that scrolls right as you go, instead of pages and
 chains. It is built from [Pattern+](../patternplus/README.md) and plays the same way, and the screen is only the grid.
 
-Status: proof of concept, 0.2.1 (renamed from Scroll); 0.1.0 played well on the device. Named for stock Endless, and
+Status: proof of concept, 0.2.2 (renamed from Scroll; carries on from it since 0.2.2); 0.1.0 played well on the device. Named for stock Endless, and
 because stock Pattern has bounds. It may become a mode of Pattern+ later.
 
 1. **The grid:** 1,024 steps (64 bars of 16), up to 2,048 notes per mode. Bar numbers sit under the grid; a white
@@ -31,6 +31,13 @@ Set up the build once as described in [Build](../README.md#build) in the main RE
    ```
 2. Install `build/boundless.knl` from the Hundekraft workshop's **Your plugins**, as for Pattern+.
 3. Pick it as the sequencer type on the OP-1, where it shows as `BOUNDLESS`.
+
+### Coming from Scroll
+
+Boundless carries on from Scroll (with our core 3.3.2-vp15 or later; `plugin.json` says `"upgrades_from": "scroll"`).
+The first time the OP-1 starts with Boundless installed, it copies Scroll's grids (synth and drum) and its save slots
+to Boundless, once; Scroll's own data is left as it was. Sounds that had Scroll as their sequencer get Boundless.
+Remove Scroll's plugin file: while both are installed, those sounds keep Scroll.
 
 Host test, in WSL:
 

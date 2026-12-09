@@ -34,6 +34,9 @@ typedef struct {
 
 /* the settings: index 0.. -> 0 and *out, -1 past the last */
 typedef int (*sh_info_fn)(int index, sh_setting *out);
+/* the plugin that replaced a renamed one (core op1_renamed: plugin.json "upgrades_from"), or 0; set by sleipnir.c, so
+ * a line naming the old plugin ("mouth.voice") finds the new one's setting ("bragi.voice"). 0: no renames. */
+extern const char *(*sh_renamed)(const char *name);
 
 int sh_key_code(const char *name, int len);                 /* a key's name -> its code, -1 unknown */
 const char *sh_key_name(int code);                          /* 0 for a key without a name */

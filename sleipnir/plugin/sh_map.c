@@ -110,11 +110,25 @@ static void copy_setting(sh_setting *d, const sh_setting *s)
     for (int i = 0; i < (int)sizeof *s; i++) b[i] = a[i];
 }
 
-static int find_setting(sh_info_fn info, const char *f, int fl, const char *id, int il, sh_setting *out)
+const char *(*sh_renamed)(const char *name);
+
+static int find_in(sh_info_fn info, const char *f, int fl, const char *id, int il, sh_setting *out)
 {
     for (int i = 0; info(i, out) == 0; i++)
         if (out->feature && out->id && eq_n(f, fl, out->feature) && eq_n(id, il, out->id)) return 0;
     return -1;
+}
+static int find_setting(sh_info_fn info, const char *f, int fl, const char *id, int il, sh_setting *out)
+{
+    if (!find_in(info, f, fl, id, il, out)) return 0;
+    if (!sh_renamed || fl < 1 || fl > 15) return -1;
+    char old[16];                                     /* a renamed plugin: its new name */
+    for (int i = 0; i < fl; i++) old[i] = f[i];
+    old[fl] = 0;
+    const char *now = sh_renamed(old);
+    int nl = 0;
+    while (now && now[nl]) nl++;
+    return now ? find_in(info, now, nl, id, il, out) : -1;
 }
 
 static int parse_int(const char *s, int n, int32_t *v)

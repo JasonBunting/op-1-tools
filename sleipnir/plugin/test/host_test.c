@@ -264,10 +264,26 @@ static void editing(void)
     check("new hold", r.hold, STOP + 1);
 }
 
+/* a renamed plugin: "flt" is now "filt" (core op1_renamed); a line naming the old plugin finds the new one's setting */
+static const char *renamed(const char *name) { return strcmp(name, "flt") == 0 ? "filt" : 0; }
+static void renames(void)
+{
+    static sh_table t;
+    char err[256];
+    const char *txt = "STOP + 1 = flt.depth next\nSTOP + 2 = fl.depth next\n";
+    check("without renames: 2 errors", sh_parse(txt, (int)strlen(txt), &t, info, err, sizeof err), 2);
+    sh_renamed = renamed;
+    check("old name: 1 error (the unknown one)", sh_parse(txt, (int)strlen(txt), &t, info, err, sizeof err), 1);
+    check("1 shortcut", t.n, 1);
+    check("it is the new plugin's", t.n == 1 && strcmp(t.m[0].s.feature, "filt") == 0, 1);
+    sh_renamed = 0;
+}
+
 int main(void)
 {
     chords();
     parsing();
+    renames();
     editing();
     printf(failures ? "%d FAILED\n" : "all passed\n", failures);
     return failures != 0;

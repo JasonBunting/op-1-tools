@@ -8,14 +8,14 @@ Plugins and companion apps for the original OP-1 running [Hundekraft](https://hu
 | --- | --- | --- | --- |
 | [OP-1 Mirror](mirror/README.md) | Shows the OP-1's screen live on Windows or an Android phone: a plugin plus two viewer apps | Works, v1.2.3 | [Releases](https://github.com/JasonBunting/op-1-tools/releases) |
 | [Pattern+](patternplus/README.md) | A sequencer plugin like stock Pattern, plus pages, chains and saving | In progress, 0.7.4 | [Build from source](patternplus/README.md) |
-| [Boundless](boundless/README.md) | One endless grid sequencer that scrolls right, built from Pattern+: no pages, no chains, only the grid | Proof of concept, 0.2.1 | [Build from source](boundless/README.md) |
-| [Mouth](mouth/README.md) | A singing, babbling voice synth: vowels, bodies from giant to tiny, and made-up words | In progress, 0.5.6 | [Build from source](mouth/README.md) |
+| [Boundless](boundless/README.md) | One endless grid sequencer that scrolls right, built from Pattern+: no pages, no chains, only the grid | Proof of concept, 0.2.2 | [Build from source](boundless/README.md) |
+| [Bragi](bragi/README.md) | The poet (was Mouth): a singing, babbling voice synth: vowels, bodies from giant to tiny, and made-up words | In progress, 0.6.0 | [Build from source](bragi/README.md) |
 | [Ratatoskr](ratatoskr/README.md) | Grains from the sampler's recording around a squirrel playhead that holds, travels, bounces, wanders or jumps up a tree | In progress, 0.3.9 | [Build from source](ratatoskr/README.md) |
 | [Norn](norn/README.md) | Synthesis models from Mutable Instruments' Plaits; the waveshaper, two-operator FM, formant, wave terrain, filtered noise, virtual analog, phase distortion, kick and modal | Prototype, 0.8.0 (needs our custom core, 3.3.2-vp13; 0.5.2 runs on the official core) | [Build from source](norn/README.md) |
 | [rotor147](rotor147/README.md) (working name) | A rotary speaker effect: horn and bass rotors with their own inertia, drive, close or distant mics | Prototype, 0.2.3 | [Build from source](rotor147/README.md) |
 | [Bifrost](bifrost/README.md) | Plug a USB MIDI keyboard straight into the OP-1 through an OTG adapter and play it, no computer needed | Prototype, 0.4.1 | [Build from source](bifrost/README.md) |
 | [Hamr](hamr/README.md) | Blends two of your saved sampler sounds into one shapeshifting voice, morphing between them live | Prototype, 0.1.0 (needs our local core) | [Build from source](hamr/README.md) |
-| [Sleipnir](sleipnir/README.md) | Shortcuts: hold Shift and a key, tap another. Three-key chords, set on the clock screen's T2 page or in a text file, that change any plugin's settings | Prototype, 0.3.0, awaiting device test (needs our custom core, 3.3.2-vp11; not published, ask in an issue) | [Manual](sleipnir/manual/manual.html) |
+| [Sleipnir](sleipnir/README.md) | Shortcuts: hold Shift and a key, tap another. Three-key chords, set on the clock screen's T2 page or in a text file, that change any plugin's settings | Prototype, 0.3.1, awaiting device test (needs our custom core, 3.3.2-vp15; not published, ask in an issue) | [Manual](sleipnir/manual/manual.html) |
 | [Presets](presets/README.md) | Save an effect's or LFO's settings under a name and load them into any sound, from the Shift + T3 / T4 lists | Prototype (in our custom core, 3.3.2-vp6; not published, ask in an issue) | [Manual](presets/manual/manual.html) |
 
 Shared as-is, in the hope it helps. It is a personal project and not actively supported: issues and pull requests
@@ -38,7 +38,7 @@ Each project is a folder of its own, so you can take just the piece you want:
 | `mirror/` | OP-1 Mirror: `plugin/` (the OP-1 side), `windows/` and `mobile/` viewers, `manual/`, `docs/`, `release.sh`. |
 | `patternplus/` | Pattern+: `plugin/`, `manual/`, `docs/`, and `HARDWARE-TEST.md`, the controls and device tests. |
 | `boundless/` | Boundless: `plugin/` (grid, playback, saving, host test), `HARDWARE-TEST.md`. |
-| `mouth/` | Mouth: `plugin/` (engine, formant table, preset generator, host test), `presets/`, `manual/`, `HARDWARE-TEST.md`. |
+| `bragi/` | Bragi (was Mouth): `plugin/` (engine, formant table, preset generator, host test), `presets/`, `manual/`, `HARDWARE-TEST.md`. |
 | `ratatoskr/` | Ratatoskr: `plugin/` (engine, screen, host test), `manual/`, `HARDWARE-TEST.md`. |
 | `norn/` | Norn: `plugin/` (engine, ported Plaits models, host test, comparison with Plaits), `manual/`, `design/`, `HARDWARE-TEST.md`. |
 | `rotor147/` | rotor147: `plugin/` (DSP, adapter, host test and renders), `manual/`, `HARDWARE-TEST.md`. |

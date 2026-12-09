@@ -1,17 +1,17 @@
-/* Mouth: a singing, babbling voice for the OP-1 under Hundekraft. A vocal-fold pulse through five formant
+/* Bragi: a singing, babbling voice for the OP-1 under Hundekraft. A vocal-fold pulse through five formant
  * resonators whose frequencies come from CHIMERA's vocal-tract model (fm_tables.h); the DSP is fm_dsp.h.
  *   blue   : vowel, "ee" (left) .. "ah" .. "oo" (right)     press: TALK speed: off, 1/2 .. 1/32 of the OP-1 tempo
  *   green  : body, giant .. man .. woman .. child .. tiny    press: WORD: the key picks it, or word 1 .. 16
  *   white  : breath (fully right whispers)                  press: WILD: how far and how sharply it babbles
  *   orange : vibrato depth, then speed (warble)         press: PAUSES: OFF / ON, ARTICULATE's gap after each word
  * Page 2 uses word 7, so there is no hidden preset trim.
- * Orange's page 2 is Mouth's own (blue, green and white take words 5..7): the engine input hook takes orange's push
+ * Orange's page 2 is Bragi's own (blue, green and white take words 5..7): the engine input hook takes orange's push
  * and, while it is on, its turns; PAUSES is saved with the sound in the engine record, value 0: ON (the default, so a
  * sound without a record pauses as before), 1: OFF. It is a set-and-forget choice, so page 2 suits it (CLAUDE.md:
  * LFOs reach page 1 only).
  * Settings page (clock T3): VOICE picks the sound: ARTICULATE (fm_dsp.h) or BABBLE (fm05_dsp.h: 0.5.0's DSP, kept for
  * good as a voice of its own: brighter, babbling without pauses). Stored values are permanent: ARTICULATE 0, BABBLE 1
- * (listed alphabetically). Shortcuts can flip it ("mouth.voice next"). Both keep their own voices; the one not playing waits
+ * (listed alphabetically). Shortcuts can flip it ("bragi.voice next"). Both keep their own voices; the one not playing waits
  * where it was. The screen shows "babble" while BABBLE plays.
  * Hundekraft 3.3.2. Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see
  * LICENSE and NOTICE). */
@@ -26,10 +26,10 @@ static fm_voice voices[OP1_VOICES];
 static fm05_voice voices05[OP1_VOICES];
 
 /* the VOICE setting (plugin.json "settings"): 1 plays BABBLE. Any thread. */
-static int fm_old(void) { return op1_setting_value("mouth", "voice") == 1; }
+static int fm_old(void) { return op1_setting_value("bragi", "voice") == 1; }
 
 /* PAUSES (orange page 2), from the slot's engine record: value 0 ON (default), 1 OFF. Any thread. */
-static uint32_t fm_owner(void) { static uint32_t o; if (!o) o = op1_engine_rec_owner("mouth"); return o; }
+static uint32_t fm_owner(void) { static uint32_t o; if (!o) o = op1_engine_rec_owner("bragi"); return o; }
 static int fm_pauses(int slot) { const int16_t *r = op1_engine_record(slot, fm_owner()); return !(r && r[0] == 1); }
 static volatile uint8_t fm_orange_page;              /* orange on its page 2: PAUSES */
 
@@ -116,12 +116,12 @@ static int fm_input(int page, int ev, int a, int b)
     const int slot = op1_current_slot(), on = d > 0;
     if (on != fm_pauses(slot)) {
         const int16_t rec[1] = { (int16_t)(on ? 0 : 1) };
-        op1_engine_record_store(slot, "mouth", rec, 1);
+        op1_engine_record_store(slot, "bragi", rec, 1);
     }
     return 1;
 }
 
-const op1_engine_ext2_t ENGINE_mouth = {
+const op1_engine_ext2_t ENGINE_bragi = {
     { { fm_note_on, fm_render_cb, fm_note_off,
         { OP1_PRESS_PAGE_STEPS(FM_TALK_STEPS), OP1_PRESS_PAGE_STEPS(FM_WORD_STEPS),
           OP1_PRESS_PAGE_STEPS(FM_PCT_STEPS), OP1_PRESS_NONE } }, 0, 0, 0 },
@@ -132,7 +132,7 @@ const op1_engine_ext2_t ENGINE_mouth = {
 
 /* ======================= screen (GUI thread) =======================
  * The core only gives an engine its page 2 while the engine's own screen is shown, hence this screen (layout after
- * Hundekraft's dddd). mouth.svg is empty; everything is drawn here:
+ * Hundekraft's dddd). bragi.svg is empty; everything is drawn here:
  *   a mouth: lips, teeth and tongue; wide and smiling for "ee", open for "ah", puckered for "oo"; sized by the body
  *            (giant biggest); pressed shut, puckered or smiling on talk syllables (the first sounding voice, or the
  *            knobs when nothing sounds);
@@ -352,4 +352,4 @@ static void fm_screen_update(void *scr, int dt)
     txt(r, TX_VAL + 3, v);
 }
 
-const op1_screen_t SCREEN_mouth = { fm_screen_init, fm_screen_update };
+const op1_screen_t SCREEN_bragi = { fm_screen_init, fm_screen_update };

@@ -58,7 +58,7 @@ If anything goes wrong at any point, switch the OP-1 off and on again: that puts
 
 ## 7. The AKAI's knobs
 
-You need a plugin engine with a page 2 on its knobs, such as Ratatoskr (orange's push gives SPEED) or Mouth.
+You need a plugin engine with a page 2 on its knobs, such as Ratatoskr (orange's push gives SPEED) or Bragi.
 
 1. Plug in the OTG cable and the AKAI, and wait for "connected".
 2. Open the **BIFROST** settings page (step 1.2) and turn **LEARN KNOBS** on.

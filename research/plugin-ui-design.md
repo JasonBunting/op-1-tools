@@ -46,7 +46,7 @@ The following table covers all seven nonempty combinations of S, G and P. **Obse
 ### Concrete examples
 
 - **Ratatoskr:** `rt_screen_init()` finds the `eagle`, `dragon` and `squirrel` SVG nodes. `rt_screen_update()` positions them, calls `op1_screen_draw()`, then draws the sample-derived trunk, grain indicators and labels. [Source][ratatoskr]
-- **Mouth:** `mouth.svg` is empty. `fm_screen_update()` and helpers such as `draw_mouth()` construct the screen in C. [Source][mouth]
+- **Bragi** (was Mouth): `bragi.svg` is empty. `fm_screen_update()` and helpers such as `draw_mouth()` construct the screen in C. [Source][bragi]
 - **Pattern+:** `pp_draw_grid()`, `pp_draw_notes()`, `pp_draw_arrow()` and other helpers generate its interface. [Source][patternplus]
 - **Iter Lab:** `lab_init()` resolves `bar0` through `bar3`; `lab_update()` rotates those SVG gauges, renders the SVG and adds procedural dots, bubbles and digit segments. [Source][iterlab]
 - **Demo:** `sn_update()` in `soon.c` acquires the raster and panel geometry, hashes animation state and renders sphere, knot and terrain scenes through its own pixel routines. [Source][soon]
@@ -191,7 +191,7 @@ Text has two established routes:
 
 | Route | Mechanism | Advantages | Tradeoffs |
 | --- | --- | --- | --- |
-| Native firmware text | `op1_text_ctor()`, `op1_text_set()`, `op1_text_draw()` | Matches firmware typography; used by Mouth and Ratatoskr. | Version-specific wrappers in the private `op1_synth.h`; allocate object storage correctly and construct once. x/y units differ. Verify SDK/export compatibility before adopting private helpers. |
+| Native firmware text | `op1_text_ctor()`, `op1_text_set()`, `op1_text_draw()` | Matches firmware typography; used by Bragi and Ratatoskr. | Version-specific wrappers in the private `op1_synth.h`; allocate object storage correctly and construct once. x/y units differ. Verify SDK/export compatibility before adopting private helpers. |
 | Shared stroke text | `sq_text()` and helpers from `seq/seq_text.h` | Explicit geometry, reusable shared implementation and panel-aware strokes. | Limited glyph set and style; unknown characters leave gaps. Measure longest labels and numeric values. |
 
 The native text object size in this snapshot is `OP1_TEXT_SIZE = 0xA4`. Existing code keeps object storage across frames and only calls `op1_text_set()` when the string changes. Do not reconstruct text objects on every update or every lazy SVG reload. [Native text wrappers][synth-header], [Mouth's text handling][mouth], [stroke text][seq-text]
@@ -436,7 +436,7 @@ Local source links below assume this guide remains in `op-1-tools/research` and 
 | [Native text wrappers][synth-header] / [stroke helpers][seq-text] | The two text approaches and unit conventions. |
 | [SVG checker][svg-check] / [SVG simplifier][svg-lite] | Known parser and geometry constraints. |
 | [PNG tracing][art-trace] / [pixel-art SVG][pixel-svg] | Build-time artwork conversion. |
-| [Ratatoskr][ratatoskr], [Mouth][mouth], [Pattern+][patternplus] | Project-local implementations. |
+| [Ratatoskr][ratatoskr], [Bragi][bragi], [Pattern+][patternplus] | Project-local implementations. |
 | [Iter Lab][iterlab], [demo][soon], [Ludwig][ludwig], [Stutter][stutter] | Mixed rendering, pixels and static-cache examples. |
 
 This guide documents source behavior and engineering recommendations. It does not claim that its illustrative snippets or every proposed combination were built or exercised on hardware. In particular, general image decoding, triple-mechanism composition and stacking background-cache systems need implementation-specific verification.
@@ -457,7 +457,7 @@ This guide documents source behavior and engineering recommendations. It does no
 [art-trace]: ../../hundekraft-source/ext/kennel/synth_sdk/display/art_trace.py
 [pixel-svg]: ../../hundekraft-source/ext/kennel/synth_sdk/display/pixel_svg.py
 [ratatoskr]: ../ratatoskr/plugin/ratatoskr.c
-[mouth]: ../mouth/plugin/mouth.c
+[bragi]: ../bragi/plugin/bragi.c
 [patternplus]: ../patternplus/plugin/patternplus.c
 [iterlab]: ../../hundekraft-source/ext/kennel/synth_sdk/screens/iterlab.c
 [soon]: ../../hundekraft-source/ext/kennel/synth_sdk/screens/soon.c

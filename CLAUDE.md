@@ -9,7 +9,7 @@ The repository is organized by project, so anyone can take one piece without the
 1. Anything about one project goes in that project's folder:
    1. `mirror/`: `plugin/`, `windows/`, `mobile/`, `manual/`, `docs/`, `release.sh`, `README.md`, `HARDWARE-TEST.md`
    2. `patternplus/`: `plugin/`, `manual/`, `docs/`, `HARDWARE-TEST.md`, `README.md`
-   3. `mouth/`: `plugin/` (with `gen_tables.py`, `presets.py` and `test/`), `presets/`, `manual/`, `README.md`, `HARDWARE-TEST.md`
+   3. `bragi/` (was `mouth/`): `plugin/` (with `gen_tables.py`, `presets.py` and `test/`), `presets/`, `manual/`, `README.md`, `HARDWARE-TEST.md`
    4. `ratatoskr/`: `plugin/` (with `test/`), `manual/`, `README.md`, `HARDWARE-TEST.md`
    5. `norn/`: `plugin/` (with `gen_tables.py` and `test/`), `manual/`, `docs/`, `design/`, `README.md`, `HARDWARE-TEST.md`
    6. `rotor147/`: `plugin/` (with `rc_dsp.h` and `test/`), `manual/`, `README.md`, `HARDWARE-TEST.md`
@@ -58,7 +58,7 @@ every plugin:
    `.env.example`.
 2. `dotnet build op-1-tools.slnx` builds every C# project.
 3. Each project's README has its host tests and, where there is one, its release steps. Release tags are per
-   project: `mirror-v<version>`, `patternplus-v<version>`, `mouth-v<version>`.
+   project: `mirror-v<version>`, `patternplus-v<version>`, `bragi-v<version>` (Mouth's releases were `mouth-v<version>`).
 4. `python tools/compile_commands.py` writes `compile_commands.json` (Git ignores it) for clangd: every plugin's C
    sources and host tests, against the SDK in `.env`. Run it again after adding a plugin, a source file or a test.
 

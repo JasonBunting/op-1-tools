@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="manual.css">
 </head>
 <body>
-<header><a href="manual.html" class="wordmark">Sleipnir <span>shortcuts for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · CUSTOM HUNDEKRAFT CORE 3.3.2-VP11+ · SLEIPNIR 0.3.0</span></header>
+<header><a href="manual.html" class="wordmark">Sleipnir <span>shortcuts for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · CUSTOM HUNDEKRAFT CORE 3.3.2-VP15+ · SLEIPNIR 0.3.1</span></header>
 <main>
 <section class="intro"><div class="intro-art"><img src="img/sleipnir-shortcuts-banner-510x255-v1.png" alt="Sleipnir, custom shortcuts: Shift + MIC + T1 turns velocity on"></div><div class="eyebrow">SLEIPNIR / MANUAL</div><h1>Three keys, one change.</h1><p>Sleipnir is a small AutoHotkey for the OP-1. Hold Shift and a key of your choice, tap another key, and a setting changes: key velocity on or off, a curve, a switch on any plugin's settings page. You set them up on the OP-1 itself, on a page of the clock screen, or in a text file on a computer.</p><p class="myth">In Norse myth, Sleipnir is Odin's eight-legged horse, the fastest there is, who carries him between the worlds. A shortcut is the fast way there: one chord of keys takes you straight to a setting, wherever it lives.</p></section>
 <div class="manual-grid">
@@ -28,7 +28,7 @@
 
 <section class="chapter" id="about"><h2>About this manual</h2>
 <p>Sleipnir is a plugin file, <code>sleipnir.knl</code>, that you add from the Hundekraft workshop's <strong>Your plugins</strong> page. It has no settings page of its own: its shortcuts are in a text file, which you edit on the clock screen's T2 page or on a computer.</p>
-<aside class="note note-note"><span>Custom core</span><p>Sleipnir needs our own custom build of the Hundekraft core, 3.3.2-vp11 or later, which adds what it uses to change other plugins' settings and to keep a folder on the OP-1's disk. That core isn't published, and the official core won't load the plugin. If you're interested in it, <a href="https://github.com/JasonBunting/op-1-tools/issues/new">open an issue on GitHub</a> and say so.</p></aside>
+<aside class="note note-note"><span>Custom core</span><p>Sleipnir needs our own custom build of the Hundekraft core, 3.3.2-vp15 or later, which adds what it uses to change other plugins' settings and to keep a folder on the OP-1's disk. That core isn't published, and the official core won't load the plugin. If you're interested in it, <a href="https://github.com/JasonBunting/op-1-tools/issues/new">open an issue on GitHub</a> and say so.</p></aside>
 <div class="sub">
 <h3 id="notation">How to read the controls</h3>
 <ol>
@@ -118,6 +118,7 @@ keyvel.on               VELOCITY        on / off: toggle, on, off
 keyvel.sens             SENSITIVITY     number 1 to 16: next, prev, or a number
 keyvel.curve            CURVE           choice: next, prev, SOFT, LINEAR, HARD</code></pre>
 <p>Copy the name in the first column into your line. Install or remove a plugin and the list follows at the next start.</p>
+<p>When a plugin is renamed (Mouth is now Bragi), lines that use its old name keep working: <code>mouth.voice next</code> changes Bragi's VOICE. The list shows the new name.</p>
 </section>
 
 <section class="chapter" id="errors"><h2>errors.txt: lines that didn't work</h2>

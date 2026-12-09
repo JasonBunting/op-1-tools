@@ -1,6 +1,6 @@
 /* Fits fm_levels.h: measures every body and vowel (no talk, no breath, no vibrato, full velocity) at three pitches
  * and writes the gains that bring each to the quietest one's loudness. Run it twice (the second pass refines).
- *   gcc -O2 -Wall -I mouth/plugin mouth/plugin/test/level_fit.c -lm -o /tmp/fm_fit && /tmp/fm_fit mouth/plugin/fm_levels.h
+ *   gcc -O2 -Wall -I bragi/plugin bragi/plugin/test/level_fit.c -lm -o /tmp/fm_fit && /tmp/fm_fit bragi/plugin/fm_levels.h
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
 #include <math.h>
 #include <stdio.h>

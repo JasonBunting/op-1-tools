@@ -1,7 +1,7 @@
-/* fm05_dsp.h: the BABBLE voice: Mouth 0.5.0's DSP, kept for good beside the current one (mouth.c, VOICE). Made from
+/* fm05_dsp.h: the BABBLE voice: 0.5.0's DSP (when Bragi was called Mouth), kept for good beside the current one (bragi.c, VOICE). Made from
  * commit 4b8b11b's fm_dsp.h with every fm_ / FM_ name prefixed fm05_ / FM05_ (the formant table, fm_tables.h,
  * is shared and unchanged). Do not edit it to change the sound: it is the reference for comparing. */
-/* Mouth's DSP: a vocal-fold pulse through five formant resonators in series (a cascade formant synth).
+/* Bragi's DSP: a vocal-fold pulse through five formant resonators in series (a cascade formant synth).
  * Integer only; no division per sample; no OP-1 headers, so the host test can include it.
  *
  * Source: the slope of a Rosenberg flow pulse (rises over 40% of the period, falls over 16%, closed for the rest),
