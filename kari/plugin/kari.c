@@ -1,6 +1,6 @@
 /* Kári (plugin ID kari): a rotary speaker effect for the OP-1 running Hundekraft, inspired by the Motion Sound R3-147.
  *   blue   : motion - brake, slow, fast (three zones);         push: speed (both rotors x0.25 .. x4)
- *   green  : mics - close and pronounced to distant, blended;  push: acceleration (ramp times x5 .. x0.1)
+ *   green  : mics - far and blended (0%) to near and pronounced (100%);  push: acceleration (ramp times x5 .. x0.1)
  *   white  : drive - clean to growling, level compensated;     push: contour (high-cut before the drive)
  *   orange : mix - dry to fully rotary
  * A push toggles the knob's second page (words 5..7, saved with the sound); Shift + turn stays the core's fine turn.
@@ -18,7 +18,9 @@ static int32_t rc_word(const int16_t *p, int i) { return p[i] < 0 ? 0 : p[i]; } 
 
 static void rc_knobs(rc_state *s, const int16_t *p)
 {
-    const int32_t q[7] = { op1_fx_param_q15(p, 0), op1_fx_param_q15(p, 1), op1_fx_param_q15(p, 2), op1_fx_param_q15(p, 3),
+    /* green reads as how close the microphones are (100% right up against the cabinet); the DSP's blend runs the other
+     * way, 0 near .. 32767 far */
+    const int32_t q[7] = { op1_fx_param_q15(p, 0), 32767 - op1_fx_param_q15(p, 1), op1_fx_param_q15(p, 2), op1_fx_param_q15(p, 3),
                            rc_word(p, 5), rc_word(p, 6), rc_word(p, 7) };
     rc_control(s, q);
 }
@@ -43,31 +45,41 @@ const op1_fx_stereo_t FX_kari = {
 };
 
 /* ======================= screen (GUI thread) =======================
- * kari.svg is empty; everything is drawn here, as in Ratatoskr:
+ * Kari's breath (research/r3-147/ui/kari-art-handoff.md). kari.svg, written by gen_art.py, holds the still art: the
+ * face in profile and its two streams of wind, the horn's ending in the large blue curl, the bass's in the small white
+ * one. It is drawn through the core's cached static prefix. Drawn here, live:
+ *   on each curl, a white highlight at the rotor's phase (one pass from the outer entry to the inner tip per turn),
+ *   fading in and out at the ends so the wrap doesn't jump; it speeds up, coasts and stops with the real rotor;
+ *   mic marks: a green tick across each curl where its rotor faces a microphone, so the highlight passing a tick is
+ *   that microphone hearing the most; a tick grows with what it hears (its share of the mics blend, times how
+ *   directly the rotor faces it), so a rotor braked facing away leaves short ticks, and sounds quieter. The synth and
+ *   drum positions use the left microphones only, the master all;
+ *   the green microphone at the right, nearer the curls (left) for near mics, further (right) for far;
+ *   each curl's name and live speed beneath it;
  *   the left column: a row per knob, its name and value beside a strip in its colour; a knob on page 2 shows its
- *   page-2 name and value and a second strip;
- *   the two rotors, read live from the shown position's state: the horn (a bar with a flared mouth) and the bass drum
- *   (a circle with its scoop), each turned to its angle, with its speed in Hz below. */
+ *   page-2 name and value and a second strip. */
+#include "kari_art.h"
 #include "op1_synth.h"
 #include "seq/seq_text.h"   /* sq_linemin: whole pixels on the running panel's grid */
 #define Q(v) ((v) << 10)
 #define TS 12                           /* values */
 #define TS_LAB 8                        /* labels */
+#define TS_CAP 10                       /* the curls' names */
+#define TS_HZ 9                         /* the curls' speeds */
 #define COL_X 17
 static const int16_t row_base[4] = { 21, 54, 87, 120 };   /* each row's label baseline; its value 5 px below */
 static const uint8_t c_blue[4] = { 0x4D, 0x9E, 0xFF, 0xFF }, c_green[4] = { 0x00, 0xED, 0x95, 0xFF },
                      c_white[4] = { 0xFF, 0xFF, 0xFF, 0xFF }, c_orange[4] = { 0xFF, 0x8C, 0x3A, 0xFF },
-                     c_grey[4] = { 0x8A, 0x8C, 0x8E, 0xFF }, c_dim[4] = { 0x4A, 0x4C, 0x4E, 0xFF };
+                     c_label[4] = { 0xAA, 0xAA, 0xAA, 0xFF },
+                     c_value[4] = { 0xEF, 0xEF, 0xF1, 0xFF };   /* the art's colours for the main graphic */
 static const uint8_t *const col4[4] = { c_blue, c_green, c_white, c_orange };
 enum { TX_LAB, TX_VAL = 4, TX_HORN = 8, TX_BASS, TX_HHZ, TX_BHZ, TX_N };
 static uint32_t tx[TX_N][OP1_TEXT_SIZE / 4];
 static char shown[TX_N][24];
 static uint8_t tx_made;
-#define HORN_X 170
-#define BASS_X 272
-#define ROT_Y  60
-#define HORN_R 32
-#define BASS_R 26
+#define HORN_CX 253                     /* the captions' centres: the horn's right of its curl, clear of the bass's wind;
+                                         * the bass's under its curl (the art's 648, x 0.4) */
+#define BASS_CX 259
 /* contour: the high-cut's frequency in 10 Hz at each RC_CONTOUR point (1 kHz .. 16 kHz in equal octave steps) */
 static const uint16_t RC_CONTOUR_HZ10[32] = {
     100, 109, 120, 131, 143, 156, 171, 187, 205, 224, 245, 267, 292, 320, 350, 383,
@@ -106,14 +118,9 @@ static char *dec(char *p, int32_t x, int d)                /* x in 1/10^d: 125, 
 }
 static char *pct(char *p, int32_t q15) { return put(num(p, (q15 * 100 + 16383) >> 15), "%"); }
 static int32_t hz100(int32_t sp) { return (int32_t)(((uint32_t)sp * 441u + 214748u) / 429497u); }   /* RC_HZ -> 1/100 Hz */
-/* a point at radius rq (Q10) from (cx, cy) along angle ph: 0 points down, at the listener; mirrored so that the left
- * microphones (negative angles) are on the left */
-static void at(uint32_t ph, int32_t cx, int32_t cy, int32_t rq, int32_t *x, int32_t *y)
-{
-    const int32_t c = rc_cos(OP1_SINE_TABLE, ph), s = rc_cos(OP1_SINE_TABLE, ph - 0x40000000u);
-    *x = Q(cx) - (rq >> 5) * s / 1024;                 /* rq < 2^16, s Q15: no overflow */
-    *y = Q(cy) + (rq >> 5) * c / 1024;
-}
+#define KA_LINE(r, x0, y0, x1, y1, w, c) curve((r), (x0), (y0), (x1), (y1), (w), (c))
+#define KA_SINE OP1_SINE_TABLE
+#include "kari_screen.h"
 
 static void rc_screen_init(void *scr) { (void)scr; }
 
@@ -128,61 +135,21 @@ static void rc_screen_update(void *scr, int dt)
             op1_text_ctor(tx[TX_LAB + i], Q(COL_X), row_base[i] - 6, TS_LAB, col4[i]);
             op1_text_ctor(tx[TX_VAL + i], Q(COL_X), row_base[i] + 5, TS, col4[i]);
         }
-        op1_text_ctor_a(tx[TX_HORN], Q(HORN_X), ROT_Y + HORN_R + 10, TS_LAB, c_grey, 1);
-        op1_text_ctor_a(tx[TX_BASS], Q(BASS_X), ROT_Y + HORN_R + 10, TS_LAB, c_grey, 1);
-        op1_text_ctor_a(tx[TX_HHZ], Q(HORN_X), ROT_Y + HORN_R + 21, TS, c_white, 1);
-        op1_text_ctor_a(tx[TX_BHZ], Q(BASS_X), ROT_Y + HORN_R + 21, TS, c_white, 1);
+        /* y is the text's top. The captions: names a little larger than the left column's, speeds smaller, so the
+         * name leads (about 11 and 11 px tall on the OP-1) */
+        op1_text_ctor_a(tx[TX_HORN], Q(HORN_CX), 29, TS_CAP, c_label, 1);
+        op1_text_ctor_a(tx[TX_HHZ], Q(HORN_CX), 42, TS_HZ, c_value, 1);
+        op1_text_ctor_a(tx[TX_BASS], Q(BASS_CX) + 205, 111, TS_CAP, c_label, 1);
+        op1_text_ctor_a(tx[TX_BHZ], Q(BASS_CX) + 205, 124, TS_HZ, c_value, 1);
         tx_made = 1;
     }
-    op1_screen_draw(scr, dt);
+    op1_screen_draw_cached(scr, dt, 0);                 /* the art never changes: all of it is the cached prefix */
     void *r = op1_raster();
 
     /* the rotors: one 32-bit read each of what the audio thread last wrote */
     const rc_state *s = &st[pos];
-    const uint32_t hph = s->rh.ph, bph = s->rb.ph;
     const int32_t hsp = s->rh.sp, bsp = s->rb.sp;
-    int32_t x0, y0, x1, y1, x2, y2;
-    for (uint32_t i = 0; i < 24; i++) {                 /* the bass drum's rim */
-        at(i * 178956971u, BASS_X, ROT_Y, Q(BASS_R), &x0, &y0);
-        at((i + 1) * 178956971u, BASS_X, ROT_Y, Q(BASS_R), &x1, &y1);
-        curve(r, x0, y0, x1, y1, 0x400, c_dim);
-    }
-    at(bph, BASS_X, ROT_Y, Q(BASS_R - 2), &x0, &y0);    /* its scoop: a spoke with an arrow head at the rim */
-    at(bph - 0x0C000000u, BASS_X, ROT_Y, Q(BASS_R - 9), &x1, &y1);
-    at(bph + 0x0C000000u, BASS_X, ROT_Y, Q(BASS_R - 9), &x2, &y2);
-    curve(r, Q(BASS_X), Q(ROT_Y), x0, y0, 0x800, c_grey);
-    curve(r, x1, y1, x0, y0, 0x800, c_grey);
-    curve(r, x2, y2, x0, y0, 0x800, c_grey);
-    at(hph, HORN_X, ROT_Y, Q(HORN_R), &x0, &y0);        /* the horn: the mouth end, the dummy end opposite, shorter */
-    at(hph + 0x80000000u, HORN_X, ROT_Y, Q(HORN_R - 12), &x1, &y1);
-    curve(r, x1, y1, x0, y0, 0x800, c_white);
-    at(hph - 0x0A000000u, HORN_X, ROT_Y, Q(HORN_R + 1), &x1, &y1);   /* the flare across the mouth */
-    at(hph + 0x0A000000u, HORN_X, ROT_Y, Q(HORN_R + 1), &x2, &y2);
-    curve(r, x1, y1, x2, y2, 0x800, c_white);
-    /* the microphones (green, the mics knob's colour): the horn's close pair just outside its sweep, the distant pair
-     * further out, the bass's one each side; the synth and drum positions use the left ones only, the master all. A
-     * microphone sits where the rotor faces it; its mark grows with what it hears: its share of the mics blend (close
-     * or distant; the bass always) times how directly the rotor faces it, so a horn stopped facing away shows short
-     * marks, and the sound is quieter */
-    const int sides = pos == OP1_FX_MASTER ? 2 : 1;
-    const int32_t blend = s->blend;                     /* 0 close .. 32767 distant */
-    for (int k = 0; k < sides; k++) {
-        for (int f = 0; f < 2; f++) {
-            const rc_mic *m = &RC_MICS[2 * k + f];
-            const int32_t face = (32767 + rc_cos(OP1_SINE_TABLE, hph + m->angle)) >> 1;   /* 0 away .. 32767 facing */
-            const int32_t share = f ? blend : 32767 - blend;
-            const int32_t r0 = HORN_R + (f ? 10 : 4), len = Q(2) + 9 * (((share >> 8) * (face >> 8)) >> 4);   /* 2 .. 11 px */
-            at(0u - m->angle, HORN_X, ROT_Y, Q(r0), &x0, &y0);
-            at(0u - m->angle, HORN_X, ROT_Y, Q(r0) + len, &x1, &y1);
-            curve(r, x0, y0, x1, y1, 0x800, c_green);
-        }
-        const rc_bassmic *b = &RC_BASSMICS[k];
-        const int32_t face = (32767 + rc_cos(OP1_SINE_TABLE, bph + b->angle)) >> 1;
-        const int32_t len = Q(2) + 9 * (face >> 5);
-        at(0u - b->angle, BASS_X, ROT_Y, Q(BASS_R + 4), &x0, &y0);
-        at(0u - b->angle, BASS_X, ROT_Y, Q(BASS_R + 4) + len, &x1, &y1);
-        curve(r, x0, y0, x1, y1, 0x800, c_green);
-    }
+    ka_live(r, s, pos == OP1_FX_MASTER ? 2 : 1);
     char v[24];
     txt(r, TX_HORN, "horn");
     txt(r, TX_BASS, "bass");
@@ -200,7 +167,7 @@ static void rc_screen_update(void *scr, int dt)
     else { txt(r, TX_LAB, "motion"); put(v, motion_name[rc_mode(kl[0])]); }
     txt(r, TX_VAL, v);
     if (op1_fx_page[pos][1]) { txt(r, TX_LAB + 1, "spin-up"); put(dec(v, (rc_tab(RC_ACCEL, p6) * 100 + 2048) >> 12, 2), " s"); }
-    else { txt(r, TX_LAB + 1, "mics"); pct(v, kl[1]); }
+    else { txt(r, TX_LAB + 1, "mics"); pct(v, kl[1]); }   /* how close: 100% right up against the cabinet */
     txt(r, TX_VAL + 1, v);
     if (op1_fx_page[pos][2]) {
         txt(r, TX_LAB + 2, "contour");
