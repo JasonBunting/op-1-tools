@@ -4,17 +4,18 @@
   "order": 0,
   "symbol": "ENGINE_mouth",
   "author": "Jason Bunting",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "sources": ["mouth.c"],
   "defaults": [20480, 10000, 3000, 12000],
   "page2_defaults": [16384, 963, 16384],
   "screen": {"svg": "mouth.svg", "symbol": "SCREEN_mouth"},
+  "engine_input": true,
   "loadable": true,
   "claims": [],
   "settings_title": "MOUTH",
   "settings": [
     { "id": "voice", "label": "VOICE", "type": "choice", "default": 0,
-      "choices": [ {"label": "BABBLE", "value": 1}, {"label": "NEW", "value": 0} ],
-      "help": "Which voice plays: BABBLE (brighter and chattier, from 0.5.0) or NEW (fuller). Shortcuts: mouth.voice next." }
+      "choices": [ {"label": "ARTICULATE", "value": 0}, {"label": "BABBLE", "value": 1} ],
+      "help": "Which voice plays: ARTICULATE (fuller, words with pauses) or BABBLE (brighter, from 0.5.0). Shortcuts: mouth.voice next." }
   ]
 }

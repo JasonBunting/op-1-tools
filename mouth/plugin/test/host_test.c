@@ -226,6 +226,26 @@ int main(int argc, char **argv)
                      memcmp(said[gap[0] + 1], said[gap[1] + 1], sizeof said[0] * (size_t)(len - 1)))
                 fail("a word is not the same when it comes round again");
         }
+        /* PAUSES OFF (orange page 2): no gap, no silence, and the word still comes round the same */
+        {
+            talk = (fm_talk_knobs){ 6, 0, 16384, 1 };
+            int32_t said[64][2], lo = 32767;
+            int ns = 0, rests = 0;
+            memset(&v, 0, sizeof v);
+            fm_voice_reset(&v);
+            for (int n = 0; n < 1378 && ns < 64; n++) {
+                int32_t w0, c0, t0 = v.syl_t;
+                int32_t lv = fm_talk(&v, 20480, &talk, key_a, BEAT, &w0, &c0);
+                if (n > 20 && v.kind != FM_SYL_STOP && v.kind != FM_SYL_PUFF && lv < lo) lo = lv;
+                if (v.kind == FM_SYL_REST) rests++;
+                if (v.syl_t == 1 && (t0 != 0 || n == 0)) { said[ns][0] = v.kind; said[ns][1] = v.off_to; ns++; }
+            }
+            int wn = v.word_n;
+            printf("pauses off: %d rest blocks, %d syllables, quietest non-stop level %d\n", rests, ns, lo);
+            if (rests) fail("pauses off still rests");
+            if (ns < 2 * wn + 1 || memcmp(said[0], said[wn], sizeof said[0] * (size_t)wn))
+                fail("with pauses off the word doesn't come round the same");
+        }
         /* release: let go after 0.5 s; the vowel and the mouth must stop changing once the last glide and edge end
          * (<= 48 blocks); let go in a gap, the note stays silent */
         talk = (fm_talk_knobs){ 6, 0, 32767 };                        /* 1/16, wild */

@@ -7,7 +7,7 @@ woman and a child. Six voices; every voice wanders slightly in pitch on its own,
 Talk mode makes words that sound like words but aren't: short runs of syllables with "b", "p", "m", "s", "w" and
 "y"-like starts, a gap, and the same word again.
 
-Status: 0.5.5, in progress. Host tests pass; waiting for its first full pass on the OP-1 ([HARDWARE-TEST.md](HARDWARE-TEST.md)).
+Status: 0.5.6, in progress. Host tests pass; waiting for its first full pass on the OP-1 ([HARDWARE-TEST.md](HARDWARE-TEST.md)).
 
 The [manual](manual/manual.html) covers playing it; this README is the short version, plus building and testing.
 
@@ -28,32 +28,33 @@ The [manual](manual/manual.html) covers playing it; this README is the short ver
 
 ## Controls
 
-Blue, green and white each have a second page: press the knob until it clicks to switch, press again to switch back.
-Page 2 knobs move one step per click. The bottom row of the screen always shows which page each knob is on.
+Every knob has a second page: press it until it clicks to switch, press again to switch back. Page 2 knobs move one
+step per click. The bottom row of the screen always shows which page each knob is on.
 
 | Knob | Page 1 | Page 2 (press) |
 | --- | --- | --- |
 | Blue | **vowel**: ee, ih, ay, eh, a, ah, aw, oh, oo, gliding between them | **talk**: off, or syllables at 1/2, 1/4, 1/4t, 1/8, 1/8t, 1/16, 1/16t, 1/32 of the OP-1 tempo |
 | Green | **body**: giant, man, woman, child, tiny (moves the formants, not the pitch) | **word**: "key" (each key says its own word) or word 1–16 (every key says the same one) |
 | White | **breath**: more air; fully right whispers | **wild**: 0–100%. Low mumbles around the blue vowel with soft edges; high jumps between vowels with sharp "b", "p", "m", "s", "w", "y"-like edges and an uneven rhythm |
-| Orange | **vibrato**: the left half sets its depth (up to a semitone, fading in after each note starts); the right half speeds it into a warble | none |
+| Orange | **vibrato**: the left half sets its depth (up to a semitone, fading in after each note starts); the right half speeds it into a warble | **pauses**: on (the default), a silent gap after each word; off, the word repeats straight on. Saved with the sound; ARTICULATE only (BABBLE never pauses) |
 
 Talk follows the OP-1's tempo (the BPM setting or MIDI clock) and starts with each note, so notes from the sequencer
 land their syllables on the beat. A word is two to five syllables, then a silent gap one syllable long; a held key
 says its word over and over. When you let go of a key, talk stops making new syllables and the note fades on its
 last vowel (or stays silent, if you let go in the gap). Every vowel and body plays at about the same loudness.
 
-## Two voices: NEW and BABBLE
+## Two voices: ARTICULATE and BABBLE
 
 Mouth has two voices. The OP-1's settings page (Shift + Help, then T3) has a **MOUTH** page with one row, **VOICE**:
 
-1. **NEW** (the default): fuller, with a strong low end; talk speaks in words with a short pause between them.
+1. **ARTICULATE** (the default): fuller, with a strong low end; talk speaks in words with a short pause between them
+   (orange's page 2 turns the pauses off).
 2. **BABBLE**: brighter and edgier, and talk babbles on without pauses. It is Mouth 0.5.0's sound, kept as is
    (`plugin/fm05_dsp.h`, sample for sample).
 
 The switch is instant, even mid-note, and the screen shows `babble` in its top-right corner while BABBLE plays. Every
 knob and talk setting means the same in both. With the Shortcuts plugin, one key chord can flip it: add a line like
-`SHIFT + MIC + COM = mouth.voice next` to `shortcuts.txt`, or use `mouth.voice BABBLE` and `mouth.voice NEW` to pick one.
+`SHIFT + MIC + COM = mouth.voice next` to `shortcuts.txt`, or use `mouth.voice ARTICULATE` and `mouth.voice BABBLE` to pick one.
 
 ## Screen
 

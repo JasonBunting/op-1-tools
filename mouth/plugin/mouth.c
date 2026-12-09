@@ -3,11 +3,15 @@
  *   blue   : vowel, "ee" (left) .. "ah" .. "oo" (right)     press: TALK speed: off, 1/2 .. 1/32 of the OP-1 tempo
  *   green  : body, giant .. man .. woman .. child .. tiny    press: WORD: the key picks it, or word 1 .. 16
  *   white  : breath (fully right whispers)                  press: WILD: how far and how sharply it babbles
- *   orange : vibrato depth, then speed (warble)
+ *   orange : vibrato depth, then speed (warble)         press: PAUSES: OFF / ON, ARTICULATE's gap after each word
  * Page 2 uses word 7, so there is no hidden preset trim.
- * Settings page (clock T3): VOICE picks the sound: BABBLE (fm05_dsp.h: 0.5.0's DSP, kept for good as a voice of its
- * own: brighter, babbling without pauses) or NEW (fm_dsp.h). Stored values are permanent: NEW 0, BABBLE 1 (listed
- * alphabetically). Shortcuts can flip it ("mouth.voice next"). Both keep their own voices; the one not playing waits
+ * Orange's page 2 is Mouth's own (blue, green and white take words 5..7): the engine input hook takes orange's push
+ * and, while it is on, its turns; PAUSES is saved with the sound in the engine record, value 0: ON (the default, so a
+ * sound without a record pauses as before), 1: OFF. It is a set-and-forget choice, so page 2 suits it (CLAUDE.md:
+ * LFOs reach page 1 only).
+ * Settings page (clock T3): VOICE picks the sound: ARTICULATE (fm_dsp.h) or BABBLE (fm05_dsp.h: 0.5.0's DSP, kept for
+ * good as a voice of its own: brighter, babbling without pauses). Stored values are permanent: ARTICULATE 0, BABBLE 1
+ * (listed alphabetically). Shortcuts can flip it ("mouth.voice next"). Both keep their own voices; the one not playing waits
  * where it was. The screen shows "babble" while BABBLE plays.
  * Hundekraft 3.3.2. Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see
  * LICENSE and NOTICE). */
@@ -23,6 +27,11 @@ static fm05_voice voices05[OP1_VOICES];
 
 /* the VOICE setting (plugin.json "settings"): 1 plays BABBLE. Any thread. */
 static int fm_old(void) { return op1_setting_value("mouth", "voice") == 1; }
+
+/* PAUSES (orange page 2), from the slot's engine record: value 0 ON (default), 1 OFF. Any thread. */
+static uint32_t fm_owner(void) { static uint32_t o; if (!o) o = op1_engine_rec_owner("mouth"); return o; }
+static int fm_pauses(int slot) { const int16_t *r = op1_engine_record(slot, fm_owner()); return !(r && r[0] == 1); }
+static volatile uint8_t fm_orange_page;              /* orange on its page 2: PAUSES */
 
 /* page 2 in steps, one per encoder detent (OP1_PRESS_PAGE_STEPS: step i's word is (2i+1) * 32768 / (2n), and an unset
  * word, 0, is step 0) */
@@ -62,6 +71,7 @@ static void fm_render_cb(void *self, int16_t *out, const int16_t *params)
     const int32_t *inc = OP1_PITCH_INC;
     fm_talk_knobs tk;
     fm_page2(params, &tk, 0);
+    tk.nopause = !fm_pauses(op1_current_slot());
     op1_beat_t beat;
     op1_beat_clock(&beat);
     int32_t vowel, closure;
@@ -93,9 +103,32 @@ static void fm_render_cb(void *self, int16_t *out, const int16_t *params)
     fm_render(v, &k, inc, OP1_BLOCK, gain, out, OP1_SINE_TABLE);
 }
 
-const op1_engine_t ENGINE_mouth = { fm_note_on, fm_render_cb, fm_note_off,
-                                    { OP1_PRESS_PAGE_STEPS(FM_TALK_STEPS), OP1_PRESS_PAGE_STEPS(FM_WORD_STEPS),
-                                      OP1_PRESS_PAGE_STEPS(FM_PCT_STEPS), OP1_PRESS_NONE } };
+/* KeyHandler: orange's push turns its page 2 on and off; there, a turn right sets PAUSES ON, left OFF (one detent does
+ * it; the choices read OFF, ON, left to right). Everything else goes on as without the hook. */
+static int32_t fm_orange_acc;
+static int fm_input(int page, int ev, int a, int b)
+{
+    if (page != OP1_ENG_T1 || a != 3) return 0;
+    if (ev == OP1_ENG_PUSH) { if (b) { fm_orange_page ^= 1; fm_orange_acc = 0; } return 1; }
+    if (ev != OP1_ENG_TURN || !fm_orange_page) return 0;
+    const int d = op1_eng_detents(&fm_orange_acc, b);
+    if (!d) return 1;
+    const int slot = op1_current_slot(), on = d > 0;
+    if (on != fm_pauses(slot)) {
+        const int16_t rec[1] = { (int16_t)(on ? 0 : 1) };
+        op1_engine_record_store(slot, "mouth", rec, 1);
+    }
+    return 1;
+}
+
+const op1_engine_ext2_t ENGINE_mouth = {
+    { { fm_note_on, fm_render_cb, fm_note_off,
+        { OP1_PRESS_PAGE_STEPS(FM_TALK_STEPS), OP1_PRESS_PAGE_STEPS(FM_WORD_STEPS),
+          OP1_PRESS_PAGE_STEPS(FM_PCT_STEPS), OP1_PRESS_NONE } }, 0, 0, 0 },
+    fm_input,
+    0,
+    0,
+};
 
 /* ======================= screen (GUI thread) =======================
  * The core only gives an engine its page 2 while the engine's own screen is shown, hence this screen (layout after
@@ -216,6 +249,8 @@ static void fm_screen_init(void *scr) { (void)scr; }
 static void fm_screen_update(void *scr, int dt)
 {
     int slot = OP1_SCREEN_SLOT & 7;
+    static int last_slot = -1;
+    if (slot != last_slot) { fm_orange_page = 0; last_slot = slot; }   /* as the core does for the other pages */
     int16_t k[4];
     op1_synth_knobs_live(slot, k);
     const int16_t *w = op1_synth_knobs(slot);
@@ -289,7 +324,7 @@ static void fm_screen_update(void *scr, int dt)
     /* the bottom row; a doubled line marks a knob on page 2 */
     for (int i = 0; i < 4; i++) {
         ln(r, Q(8 + 78 * i), Q(110), Q(78 + 78 * i), Q(110), 0x800, col4[i]);
-        if (i < 3 && op1_eng_page[i]) ln(r, Q(8 + 78 * i), Q(106), Q(78 + 78 * i), Q(106), 0x800, col4[i]);
+        if (i < 3 ? op1_eng_page[i] : fm_orange_page) ln(r, Q(8 + 78 * i), Q(106), Q(78 + 78 * i), Q(106), 0x800, col4[i]);
     }
     char v[16];
     static const char *const vname[FM_VOWELS] = { "ee", "ih", "ay", "eh", "a", "ah", "aw", "oh", "oo" };
@@ -311,7 +346,8 @@ static void fm_screen_update(void *scr, int dt)
     if (op1_eng_page[2]) { txt(r, TX_LAB + 2, "wild"); put(num(v, wild), "%"); }
     else { txt(r, TX_LAB + 2, "breath"); pct(v, k[2]); }
     txt(r, TX_VAL + 2, v);
-    if (k[3] > 16384) { txt(r, TX_LAB + 3, "warble"); pct(v, (k[3] - 16384) * 2); }
+    if (fm_orange_page) { txt(r, TX_LAB + 3, "pauses"); put(v, fm_pauses(slot) ? "on" : "off"); }
+    else if (k[3] > 16384) { txt(r, TX_LAB + 3, "warble"); pct(v, (k[3] - 16384) * 2); }
     else { txt(r, TX_LAB + 3, "vibrato"); pct(v, k[3] * 2); }
     txt(r, TX_VAL + 3, v);
 }

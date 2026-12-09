@@ -189,21 +189,42 @@ Turn talk back on (blue's page 2 to **1/8**) when done.
 2. Turn blue slowly from **ee** to **oo** while holding the key.
    - Expect: the mouth still moves smoothly, without jumping or shimmering.
 
-## 14. Two voices: NEW and BABBLE (0.5.5)
+## 14. Two voices: ARTICULATE and BABBLE (0.5.6)
 
 1. Hold **Shift** and press **Help**, then press **T3**: the settings page. Turn through its pages to the one titled
    **MOUTH**.
-   - Expect: one row, **VOICE NEW**, under blue. (If you set it to 0.5.0 on 0.5.4, it now reads **VOICE BABBLE**.)
-2. Turn **blue** until it reads **VOICE BABBLE**.
-   - Expect: one click away from NEW; the choices go BABBLE, NEW.
-3. Press the synth key and play Mouth.
-   - Expect: `babble` in grey in the top-right corner of Mouth's screen, and the brighter 0.5.0 sound.
-4. Hold a long note with talk on, and switch VOICE back to **NEW** (settings page or your Shortcuts chord) while it
-   plays.
+   - Expect: one row under blue, **VOICE ARTICULATE** (or **VOICE BABBLE** if you chose it before: your choice carries
+     over).
+2. Turn **blue** one click each way.
+   - Expect: the choices go ARTICULATE, BABBLE.
+3. Set **BABBLE**, press the synth key and play Mouth.
+   - Expect: `babble` in grey in the top-right corner of Mouth's screen, and the brighter, chattier sound.
+4. Hold a long note with talk on, and switch VOICE back to **ARTICULATE** (settings page or your Shortcuts chord)
+   while it plays.
    - Expect: the sound changes at once without a click or stopping; the `babble` tag goes away.
 5. With Shortcuts: your `mouth.voice next` chord flips between the two each time, and the tag follows.
 6. Switch the OP-1 off and on.
    - Expect: VOICE keeps the last choice.
+
+## 15. Pauses on orange's page 2 (0.5.6)
+
+With VOICE on **ARTICULATE**, talk on at **1/8**, on a Mouth sound:
+
+1. Push **orange** until it clicks.
+   - Expect: the orange label at the bottom changes to **pauses on**, with a second orange line above the orange one.
+2. Hold a key.
+   - Expect: a word of a few syllables, a short silence, the same word again.
+3. Turn **orange** left one click.
+   - Expect: **pauses off**. The silences go: the word repeats straight on, and the vowel glides into each repeat.
+4. Turn **orange** right one click.
+   - Expect: **pauses on**, and the silences come back.
+5. Push **orange** again.
+   - Expect: the label goes back to **vibrato** (or **warble**); turning orange changes the vibrato as before.
+6. Set pauses **off**, save the sound (hold its sound key for five seconds), pick another slot and come back, or switch
+   the OP-1 off and on.
+   - Expect: pauses still **off** on that sound; another Mouth sound still pauses.
+7. Point an LFO (T4) at orange and push orange to page 2 while it runs.
+   - Expect: the LFO keeps moving the vibrato; page 2 only changes what your hand turns.
 
 ## What to report
 

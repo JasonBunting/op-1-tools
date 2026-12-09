@@ -80,6 +80,7 @@ typedef struct {                         /* page 2 */
     int speed;                           /* 0 .. FM_TALK_STEPS - 1; 0 = no talk */
     int word;                            /* 0 = the key picks, 1 .. FM_WORDS */
     int32_t wild;                        /* Q15 */
+    int nopause;                         /* 1: no gap after a word, it repeats straight on (orange page 2: PAUSES OFF) */
 } fm_talk_knobs;
 
 typedef struct {                         /* per block: what the knobs ask for */
@@ -220,6 +221,8 @@ static inline int32_t fm_talk(fm_voice *v, int32_t center15, const fm_talk_knobs
     if (slot && !v->released) {
         int32_t len = (slot2 / per2) / (2 * FM_BLOCK_OUT);                      /* blocks in a slot */
         v->syl_len = len < 2 ? 2 : len;
+        int from_rest = first || v->kind == FM_SYL_REST;                        /* out of silence */
+        if (v->syl_i >= v->word_n && t->nopause) { v->syl_i = 0; v->seed = v->seed0; }   /* no gap: again at once */
         if (v->syl_i >= v->word_n) {                                            /* the gap, then the word again */
             v->kind = FM_SYL_REST; v->syl_i = 0; v->seed = v->seed0; v->syl_t = 0;
         } else {
@@ -231,7 +234,7 @@ static inline int32_t fm_talk(fm_voice *v, int32_t center15, const fm_talk_knobs
                 r = fm_rand(&v->seed);
                 int32_t spread = 4915 + ((wild * 27852) >> 15);                 /* 15% .. 100% of the strip */
                 v->off_to = (((int32_t)(r >> 16) - 32768) * spread) >> 15;
-                if (start) v->off_from = v->off_to;                             /* out of silence: no glide */
+                if (start && from_rest) v->off_from = v->off_to;               /* out of silence: no glide */
                 r = fm_rand(&v->seed);
                 int32_t u = (int32_t)((r >> 17) & 0x7FFF);                      /* pick the edge */
                 int32_t p_stop = 3277 + ((wild * 4915) >> 15);                  /* 10% .. 25%, and as many puffs */
