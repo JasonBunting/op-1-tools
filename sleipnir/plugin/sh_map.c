@@ -242,7 +242,7 @@ int sh_available(sh_info_fn info, char *out, int cap)
     if (cap < 1) return 0;
     out_t o = { out, out + cap - 1 };
     *out = 0;
-    put(&o, "# Every setting a shortcut can change. Shortcuts writes this file when the OP-1 starts.\n"
+    put(&o, "# Every setting a shortcut can change. Sleipnir writes this file when the OP-1 starts.\n"
             "# Use one in shortcuts.txt like this:  SHIFT + MIC + T1 = keyvel.on toggle\n");
     const char *last = 0;
     sh_setting s;

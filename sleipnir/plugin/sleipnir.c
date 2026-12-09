@@ -1,5 +1,6 @@
-/* Shortcuts: an AutoHotkey for the OP-1. The shortcuts are lines in a text file the user edits on a computer in disk
- * mode (plugins/shortcuts/shortcuts.txt, sh_map.h): hold Shift and a hold key, then tap a key, and a setting changes.
+/* Sleipnir (Odin's eight-legged horse, the quickest way between worlds): shortcuts for the OP-1, an AutoHotkey of
+ * sorts. The shortcuts are lines in a text file the user edits on a computer in disk
+ * mode (plugins/sleipnir/shortcuts.txt, sh_map.h): hold Shift and a hold key, then tap a key, and a setting changes.
  * available.txt beside it lists every setting; errors.txt lists the lines that were refused.
  * The clock screen's T2 page (Shift + Help, T2) edits the same file on the OP-1: pick a setting and an action, press
  * the chord (sh_edit.h). Each edit rewrites shortcuts.txt, so the file and the page always agree.
@@ -27,8 +28,9 @@ int op1_setting_info(int index, op1_setting_info_t *out);
 typedef struct { const char *name, *ext; uint32_t max; void (*changed)(void); } op1_disk_folder_t;
 int op1_disk_folder(const op1_disk_folder_t *f);
 
-#define SH_NAME  "shortcuts"
-#define SH_DIR   "/yaffs2/user/disk/shortcuts/"
+#define SH_NAME  "sleipnir"
+#define SH_DIR   "/yaffs2/user/disk/sleipnir/"
+#define SH_OLD   "/yaffs2/user/disk/shortcuts/shortcuts.txt"   /* where 0.2 kept it, when the plugin was Shortcuts */
 #define SH_TEXT  8192                       /* shortcuts.txt read at most */
 #define SH_OUT   16384                      /* available.txt, errors.txt */
 
@@ -40,7 +42,8 @@ static int sh_text_n;                       /* shortcuts.txt's length in sh_text
 static char sh_toast_text[40];
 
 static const char sh_starter[] =
-    "# Shortcuts for the OP-1. Edit this file on a computer in disk mode: it is in the plugins/shortcuts folder.\n"
+    "# Sleipnir's shortcuts for the OP-1. Edit them on the clock screen's T2 page (Shift + Help, T2),\n"
+    "# or edit this file on a computer in disk mode: it is in the plugins/sleipnir folder.\n"
     "#\n"
     "# A line:   SHIFT + HOLD + KEY = plugin.setting ACTION\n"
     "#   Hold Shift and HOLD, then tap KEY.\n"
@@ -95,6 +98,10 @@ static void sh_write(const char *path, const char *s, int n)   /* only when it d
 static void sh_load(int quiet)              /* main loop; quiet 1: toast errors only, 2: no toast */
 {
     int n = sh_read(SH_DIR "shortcuts.txt", sh_text, SH_TEXT);
+    if (n < 0 && (n = sh_read(SH_OLD, sh_text, SH_TEXT)) >= 0) {   /* the first run after the rename: bring the file over */
+        sh_write(SH_DIR "shortcuts.txt", sh_text, n);
+        op1_file_unlink(SH_OLD);
+    }
     if (n < 0) {                            /* first run, or deleted on the computer: the starter file */
         n = sh_slen(sh_starter);
         for (int i = 0; i < n; i++) sh_text[i] = sh_starter[i];
@@ -376,7 +383,7 @@ static void sh_event(int id, int32_t arg)
     if (id == OP1_EV_SERVICE) { ed_run(); return; }
     if (id == OP1_EV_MODE) { ed_rec.on = 0; if (ed_mode != ED_BROWSE) ed_mode = ED_BROWSE; return; }
     if (id != OP1_EV_BOOT_DONE) return;     /* every plugin's settings are declared by now */
-    if (op1_disk_folder(&sh_folder)) op1_toast("SHORTCUTS: NO DISK FOLDER");   /* the core refused it */
+    if (op1_disk_folder(&sh_folder)) op1_toast("SLEIPNIR: NO DISK FOLDER");   /* the core refused it */
     sh_write(SH_DIR "available.txt", sh_out, sh_available(sh_info, sh_out, SH_OUT));
     sh_load(1);
     ed_list();
@@ -412,5 +419,5 @@ static int sh_input(const op1_input *in)
     return sh_key(&sh_chord, in->code, in->pressed, in->shift, t->holds, sh_act);
 }
 
-const op1_feature_t FEATURE_shortcuts = { .api = OP1_FEATURE_API, .priority = 1000, .name = SH_NAME,
+const op1_feature_t FEATURE_sleipnir = { .api = OP1_FEATURE_API, .priority = 1000, .name = SH_NAME,
                                           .event = sh_event, .input = sh_input, .page = &ed_page, .claims = sh_claims };

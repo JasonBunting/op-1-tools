@@ -1,4 +1,4 @@
-/* Shortcuts: chords of three keys, free of firmware calls so a host test can run it. Hold Shift, hold a hold key,
+/* Sleipnir: chords of three keys, free of firmware calls so a host test can run it. Hold Shift, hold a hold key,
  * then tap an action key: the action runs. The hold key's and the action key's presses and releases are taken, so the
  * OP-1 never sees them; everything else passes.
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */

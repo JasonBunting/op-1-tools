@@ -1,4 +1,4 @@
-Shortcuts - three-key chords that run actions on the Teenage Engineering OP-1, as a Hundekraft (kennel) feature plugin
+Sleipnir - three-key chords that run actions on the Teenage Engineering OP-1, as a Hundekraft (kennel) feature plugin
 Copyright (C) 2026 Jason Bunting
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
@@ -15,6 +15,6 @@ firmware (original or patched) and convey the resulting combination, provided th
 that are this program or based on it are conveyed under the terms of the GPL with this additional permission. The
 OP-1 firmware itself is not covered by this license.
 
-The complete corresponding source of shortcuts.knl is this folder (shortcuts.c, sh_chord.c, sh_chord.h,
-plugin.json), built and packed with tools/pack-plugin.sh against the Hundekraft 3.3.2 source; see
+The complete corresponding source of sleipnir.knl is this folder (sleipnir.c, sh_chord.c, sh_chord.h, sh_map.c,
+sh_map.h, sh_edit.c, sh_edit.h, plugin.json), built and packed with tools/pack-plugin.sh against the Hundekraft 3.3.2 source; see
 HARDWARE-TEST.md here for the command.

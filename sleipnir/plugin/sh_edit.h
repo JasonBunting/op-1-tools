@@ -1,4 +1,4 @@
-/* Shortcuts: the on-device editor's logic (clock T2 page), free of firmware calls so a host test can run it.
+/* Sleipnir: the on-device editor's logic (clock T2 page), free of firmware calls so a host test can run it.
  * A target is a setting and one action on it; its actions, in the order green turns through them:
  *   on / off: TOGGLE, ON, OFF;  choice: NEXT, PREV, then each choice;  number: NEXT, PREV.
  * The recorder takes the next chord: hold Shift, hold a key, tap a key. Edits go into shortcuts.txt's text: the line

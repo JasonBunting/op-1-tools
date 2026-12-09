@@ -1,4 +1,4 @@
-/* Shortcuts: the shortcuts.txt mappings, free of firmware calls so a host test can run it.
+/* Sleipnir: the shortcuts.txt mappings, free of firmware calls so a host test can run it.
  * A line:  SHIFT + HOLD + KEY = feature.setting ACTION     (SHIFT may be left out; # starts a comment)
  * ACTION: on / off settings: toggle, on, off; choices: next, prev or a choice's name; numbers: next, prev (a step)
  * or a number. Names, keys and actions ignore case.

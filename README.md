@@ -15,7 +15,7 @@ Plugins and companion apps for the original OP-1 running [Hundekraft](https://hu
 | [rotor147](rotor147/README.md) (working name) | A rotary speaker effect: horn and bass rotors with their own inertia, drive, close or distant mics | Prototype, 0.2.3 | [Build from source](rotor147/README.md) |
 | [Bifrost](bifrost/README.md) | Plug a USB MIDI keyboard straight into the OP-1 through an OTG adapter and play it, no computer needed | Prototype, 0.4.1 | [Build from source](bifrost/README.md) |
 | [Hamr](hamr/README.md) | Blends two of your saved sampler sounds into one shapeshifting voice, morphing between them live | Prototype, 0.1.0 (needs our local core) | [Build from source](hamr/README.md) |
-| [Shortcuts](shortcuts/README.md) | Hold Shift and a key, tap another: three-key chords, written in a text file, that change any plugin's settings | Prototype, 0.2.1, awaiting device test (needs our custom core, 3.3.2-vp11; not published, ask in an issue) | [Manual](shortcuts/manual/manual.html) |
+| [Sleipnir](sleipnir/README.md) | Shortcuts: hold Shift and a key, tap another. Three-key chords, set on the clock screen's T2 page or in a text file, that change any plugin's settings | Prototype, 0.3.0, awaiting device test (needs our custom core, 3.3.2-vp11; not published, ask in an issue) | [Manual](sleipnir/manual/manual.html) |
 | [Presets](presets/README.md) | Save an effect's or LFO's settings under a name and load them into any sound, from the Shift + T3 / T4 lists | Prototype (in our custom core, 3.3.2-vp6; not published, ask in an issue) | [Manual](presets/manual/manual.html) |
 
 Shared as-is, in the hope it helps. It is a personal project and not actively supported: issues and pull requests
@@ -44,7 +44,7 @@ Each project is a folder of its own, so you can take just the piece you want:
 | `rotor147/` | rotor147: `plugin/` (DSP, adapter, host test and renders), `manual/`, `HARDWARE-TEST.md`. |
 | `bifrost/` | Bifrost: `plugin/` (the feature, the USB host code, host test), `manual/`, `HARDWARE-TEST.md`. |
 | `hamr/` | Hamr: `plugin/` (engine, DSP, tables, host test), `docs/`, `HARDWARE-TEST.md`. |
-| `shortcuts/` | Shortcuts: `plugin/` (input filter, chord logic, the file, host test), `manual/`, `HARDWARE-TEST.md`. |
+| `sleipnir/` | Sleipnir (shortcuts): `plugin/` (input filter, chord logic, the file, the T2 editor, host test), `manual/`, `HARDWARE-TEST.md`. |
 | `presets/` | Presets: `manual/`, `docs/` (design), `HARDWARE-TEST.md`. The code is in our local core (`kennel/kn_modpre.c`). |
 | `research/` | Throwaway probes; see [Research tools](#research-tools). |
 | `tools/` | Shared scripts: the toolchain build, the plugin packer and `build.sh`. |

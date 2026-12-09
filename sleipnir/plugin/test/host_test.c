@@ -1,5 +1,5 @@
-/* Host test of Shortcuts' chords and shortcuts.txt.
- *   gcc -Wall -I shortcuts/plugin shortcuts/plugin/test/host_test.c shortcuts/plugin/sh_chord.c shortcuts/plugin/sh_map.c shortcuts/plugin/sh_edit.c -o /tmp/sh_test && /tmp/sh_test
+/* Host test of Sleipnir's chords and shortcuts.txt.
+ *   gcc -Wall -I sleipnir/plugin sleipnir/plugin/test/host_test.c sleipnir/plugin/sh_chord.c sleipnir/plugin/sh_map.c sleipnir/plugin/sh_edit.c -o /tmp/sh_test && /tmp/sh_test
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
 #include <stdio.h>
 #include <string.h>

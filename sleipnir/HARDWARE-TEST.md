@@ -1,10 +1,16 @@
-# Shortcuts: device test (0.3.0)
+# Sleipnir: device test (0.3.0)
 
 Not yet tried on the device. 0.3.0 adds the editor page (steps 17 to 27). This version copies files during disk mode, which is new code in the core: back up the
 OP-1 first, and always eject the disk on the computer before leaving disk mode.
 
-First install core 3.3.2-vp11 (or later) from the local workshop, then `shortcuts.knl`, and make sure Hundekraft's keyvel plugin
+The plugin was called Shortcuts before 0.3.0. If Shortcuts is installed, remove it first in the workshop's **Your
+plugins**. First install core 3.3.2-vp11 (or later) from the local workshop, then `sleipnir.knl`, and make sure Hundekraft's keyvel plugin
 is installed.
+
+**The rename (only if Shortcuts was installed before)**
+
+0. After installing, hold Shift, hold MIC and tap T1. Expected: a velocity toast, as before: your old
+   `shortcuts.txt` came over. In disk mode later, expect a `plugins/sleipnir` folder and no `plugins/shortcuts`.
 
 **The starter shortcut (no computer needed)**
 

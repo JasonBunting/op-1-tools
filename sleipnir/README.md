@@ -1,9 +1,9 @@
-# Shortcuts
+# Sleipnir
 
-A small AutoHotkey for the OP-1: hold **Shift** and a hold key, then tap a key, and a setting changes. The shortcuts
+Shortcuts for the OP-1, named for Odin's eight-legged horse, the quickest way between worlds. A small AutoHotkey: hold **Shift** and a hold key, then tap a key, and a setting changes. The shortcuts
 are lines in a text file, which you edit on the OP-1 itself (the clock screen's T2 page) or on a computer.
 
-1. **The file:** in disk mode the OP-1's disk has a `plugins/shortcuts` folder with three files:
+1. **The file:** in disk mode the OP-1's disk has a `plugins/sleipnir` folder with three files:
    1. `shortcuts.txt`, your shortcuts, one per line:
       ```
       SHIFT + MIC + T1 = keyvel.on toggle
@@ -22,7 +22,7 @@ are lines in a text file, which you edit on the OP-1 itself (the clock screen's 
    Shift + that key did before; on its own it works as usual. A tapped key with no shortcut passes through.
 4. **Needs our custom core** (not published; ask in an issue), 3.3.2-vp11 or later (vp8 added these; vp10 fixed the
    disk folder when disk mode was started with Shift held; vp11 takes folder names up to 15 characters, and
-   `shortcuts` has 9: before it the folder was refused): `op1_setting_change` (tells the plugin at once, as its settings page
+   the old name `shortcuts` had 9: before it the folder was refused): `op1_setting_change` (tells the plugin at once, as its settings page
    does), `op1_setting_info` (the list) and `op1_disk_folder` (the folder on the disk). An older core won't load the
    plugin.
 5. **The editor page** (0.3.0): Shift + Help for the clock screen, then T2. Every setting from `available.txt` is a
@@ -31,19 +31,20 @@ are lines in a text file, which you edit on the OP-1 itself (the clock screen's 
    replaces, orange keeps). Each change rewrites `shortcuts.txt` at once: the old line goes, the new one is added at the
    end, and comments and other lines stay. The page claims `page:t2`, so it replaces the core's demo there.
 
-Status: 0.3.0 (the editor page), awaiting the device test on vp11 or later. See the [manual](manual/manual.html).
+Status: 0.3.0 (the editor page; renamed from Shortcuts: remove the old Shortcuts plugin first, and its
+`shortcuts.txt` moves to the new folder on the first start), awaiting the device test on vp11 or later. See the [manual](manual/manual.html).
 
 | Path | What |
 | --- | --- |
 | [manual/manual.html](manual/manual.html) | The manual. |
-| `plugin/` | The plugin (C): files, actions and the T2 page in `shortcuts.c`, the file's lines in `sh_map.c`, chords in `sh_chord.c`, the editor's recorder and file edits in `sh_edit.c`. |
+| `plugin/` | The plugin (C): files, actions and the T2 page in `sleipnir.c`, the file's lines in `sh_map.c`, chords in `sh_chord.c`, the editor's recorder and file edits in `sh_edit.c`. |
 | `plugin/test/host_test.c` | Host test of the chords, the file, the list and the editor's edits. |
 | [HARDWARE-TEST.md](HARDWARE-TEST.md) | The device test. |
 
 ## The disk folder
 
 The OP-1 clears anything it doesn't know from the disk's top level, so the files live on its flash
-(`/yaffs2/user/disk/shortcuts/`). Our core copies them to `plugins/shortcuts` when disk mode starts and copies new
+(`/yaffs2/user/disk/sleipnir/`). Our core copies them to `plugins/sleipnir` when disk mode starts and copies new
 or changed `.txt` files (8 KB at most) back when it ends; a file deleted on the computer is deleted from the OP-1 too,
 but deleting the whole folder changes nothing. Any plugin can have such a folder (`op1_disk_folder`, core
 `kennel/kn_diskdir.c`).
@@ -51,12 +52,12 @@ but deleting the whole folder changes nothing. Any plugin can have such a folder
 ## Build and install
 
 Set up the build once as described in [Build](../README.md#build) in the main README, then `tools/build.sh shortcuts`
-and install `build/shortcuts.knl` from the workshop's **Your plugins**.
+and install `build/sleipnir.knl` from the workshop's **Your plugins**.
 
 Host test, in WSL:
 
 ```bash
-gcc -Wall -I shortcuts/plugin shortcuts/plugin/test/host_test.c shortcuts/plugin/sh_chord.c shortcuts/plugin/sh_map.c shortcuts/plugin/sh_edit.c -o /tmp/sh_test && /tmp/sh_test
+gcc -Wall -I sleipnir/plugin sleipnir/plugin/test/host_test.c sleipnir/plugin/sh_chord.c sleipnir/plugin/sh_map.c sleipnir/plugin/sh_edit.c -o /tmp/sh_test && /tmp/sh_test
 ```
 
 ## License

@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shortcuts Manual</title>
-<meta name="description" content="Shortcuts for the OP-1 under Hundekraft: three-key chords, set in a text file, that change plugin settings.">
+<title>Sleipnir Manual</title>
+<meta name="description" content="Sleipnir, shortcuts for the OP-1 under Hundekraft: three-key chords, set on the OP-1 or in a text file, that change plugin settings.">
 <link rel="stylesheet" href="manual.css">
 </head>
 <body>
-<header><a href="manual.html" class="wordmark">Shortcuts <span>key chords for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · CUSTOM HUNDEKRAFT CORE 3.3.2-VP11+ · SHORTCUTS 0.3.0</span></header>
+<header><a href="manual.html" class="wordmark">Sleipnir <span>shortcuts for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · CUSTOM HUNDEKRAFT CORE 3.3.2-VP11+ · SLEIPNIR 0.3.0</span></header>
 <main>
-<section class="intro"><div class="eyebrow">SHORTCUTS / MANUAL</div><h1>Three keys, one change.</h1><p>Shortcuts is a small AutoHotkey for the OP-1. Hold Shift and a key of your choice, tap another key, and a setting changes: key velocity on or off, a curve, a switch on any plugin's settings page. You set them up on the OP-1 itself, on a page of the clock screen, or in a text file on a computer.</p></section>
+<section class="intro"><div class="eyebrow">SLEIPNIR / MANUAL</div><h1>Three keys, one change.</h1><p>Sleipnir, named for Odin's eight-legged horse, is a small AutoHotkey for the OP-1. Hold Shift and a key of your choice, tap another key, and a setting changes: key velocity on or off, a curve, a switch on any plugin's settings page. You set them up on the OP-1 itself, on a page of the clock screen, or in a text file on a computer.</p></section>
 <div class="manual-grid">
 <details class="toc" open><summary>Contents</summary><ol>
 <li><a href="#about">About this manual</a><ol><li><a href="#notation">How to read the controls</a></li></ol></li>
@@ -27,8 +27,8 @@
 <article class="manual-body">
 
 <section class="chapter" id="about"><h2>About this manual</h2>
-<p>Shortcuts is a plugin file, <code>shortcuts.knl</code>, that you add from the Hundekraft workshop's <strong>Your plugins</strong> page. It has no settings page of its own: its shortcuts are in a text file, which you edit on the clock screen's T2 page or on a computer.</p>
-<aside class="note note-note"><span>Custom core</span><p>Shortcuts needs our own custom build of the Hundekraft core, 3.3.2-vp11 or later, which adds what it uses to change other plugins' settings and to keep a folder on the OP-1's disk. That core isn't published, and the official core won't load the plugin. If you're interested in it, <a href="https://github.com/JasonBunting/op-1-tools/issues/new">open an issue on GitHub</a> and say so.</p></aside>
+<p>Sleipnir is a plugin file, <code>sleipnir.knl</code>, that you add from the Hundekraft workshop's <strong>Your plugins</strong> page. It has no settings page of its own: its shortcuts are in a text file, which you edit on the clock screen's T2 page or on a computer.</p>
+<aside class="note note-note"><span>Custom core</span><p>Sleipnir needs our own custom build of the Hundekraft core, 3.3.2-vp11 or later, which adds what it uses to change other plugins' settings and to keep a folder on the OP-1's disk. That core isn't published, and the official core won't load the plugin. If you're interested in it, <a href="https://github.com/JasonBunting/op-1-tools/issues/new">open an issue on GitHub</a> and say so.</p></aside>
 <div class="sub">
 <h3 id="notation">How to read the controls</h3>
 <ol>
@@ -40,9 +40,9 @@
 </section>
 
 <section class="chapter" id="start"><h2>Get started</h2>
-<p>The first time the OP-1 starts with Shortcuts, it writes a starter file with one shortcut in it, so you can try it straight away:</p>
+<p>The first time the OP-1 starts with Sleipnir, it writes a starter file with one shortcut in it, so you can try it straight away:</p>
 <ol>
-<li>Install <code>shortcuts.knl</code> and let the OP-1 restart.</li>
+<li>Install <code>sleipnir.knl</code> and let the OP-1 restart.</li>
 <li>Hold <span class="okey okey-text">Shift</span>, then hold <span class="okey okey-text">MIC</span> as well, and tap <span class="okey okey-text">T1</span>.</li>
 <li>A pop-up shows the setting and its new value: key velocity is now on (or off). Do it again to switch it back.</li>
 </ol>
@@ -78,7 +78,7 @@
 <section class="chapter" id="edit"><h2>Editing your shortcuts on a computer</h2>
 <ol>
 <li>Put the OP-1 in disk mode: hold <span class="okey okey-text">Shift</span> and press <span class="okey okey-text">COM</span>, then press <span class="okey okey-text">T3</span>. The OP-1 shows up on the computer as a disk.</li>
-<li>Open the <code>plugins/shortcuts</code> folder on that disk. It has <code>shortcuts.txt</code>, <code>available.txt</code>, and sometimes <code>errors.txt</code>.</li>
+<li>Open the <code>plugins/sleipnir</code> folder on that disk. It has <code>shortcuts.txt</code>, <code>available.txt</code>, and sometimes <code>errors.txt</code>.</li>
 <li>Edit <code>shortcuts.txt</code> in any plain text editor and save it.</li>
 <li>Eject the disk on the computer. As the OP-1 leaves disk mode, it reads the file again, and a pop-up says how many shortcuts it found: <span class="lcd">3 SHORTCUTS</span>. If some lines couldn't be used, it says <span class="lcd">2 SHORTCUT ERRORS</span> instead, and <code>errors.txt</code> says why.</li>
 </ol>
@@ -112,7 +112,7 @@ SHIFT + STOP + 1 = keyvel.curve HARD</code></pre>
 </section>
 
 <section class="chapter" id="available"><h2>available.txt: what you can change</h2>
-<p>Each time the OP-1 starts, Shortcuts writes <code>available.txt</code> next to your file: every setting on every installed plugin's settings page, under that page's title, with the setting's name, its label on the settings page, and the actions it takes. For example, Hundekraft's key velocity plugin:</p>
+<p>Each time the OP-1 starts, Sleipnir writes <code>available.txt</code> next to your file: every setting on every installed plugin's settings page, under that page's title, with the setting's name, its label on the settings page, and the actions it takes. For example, Hundekraft's key velocity plugin:</p>
 <pre><code>KEY VELOCITY
 keyvel.on               VELOCITY        on / off: toggle, on, off
 keyvel.sens             SENSITIVITY     number 1 to 16: next, prev, or a number
@@ -141,7 +141,7 @@ keyvel.curve            CURVE           choice: next, prev, SOFT, LINEAR, HARD</
 <tr><td data-label="Pop-up"><span class="lcd">FILE FULL: NOT SAVED</span></td><td data-label="Means">On the T2 page: <code>shortcuts.txt</code> has no room for another line (8 KB). Take out some notes on a computer.</td></tr>
 <tr><td data-label="Pop-up"><span class="lcd">FULL: 32 SHORTCUTS</span></td><td data-label="Means">On the T2 page: there are already 32 shortcuts. Clear one first.</td></tr>
 <tr><td data-label="Pop-up"><span class="lcd">THAT KEY HAS NO NAME</span></td><td data-label="Means">On the T2 page, while recording: that key can't be part of a chord (see <a href="#keys">Keys</a>). Try another.</td></tr>
-<tr><td data-label="Pop-up"><span class="lcd">SHORTCUTS: NO DISK FOLDER</span></td><td data-label="Means">At start: the core didn't give Shortcuts its folder on the disk, so the files can't be edited in disk mode. The core is older than 3.3.2-vp11; update it. Shortcuts already in the file still work.</td></tr>
+<tr><td data-label="Pop-up"><span class="lcd">SLEIPNIR: NO DISK FOLDER</span></td><td data-label="Means">At start: the core didn't give Sleipnir its folder on the disk, so the files can't be edited in disk mode. The core is older than 3.3.2-vp11; update it. Shortcuts already in the file still work.</td></tr>
 </tbody></table></div>
 </section>
 
@@ -154,12 +154,12 @@ keyvel.curve            CURVE           choice: next, prev, SOFT, LINEAR, HARD</
 </section>
 
 <section class="chapter" id="credits"><h2>Where it comes from</h2>
-<p>Shortcuts was made as an AutoHotkey for the OP-1: short chords for the settings you reach for while playing, first written in a file, then given their own page on the clock screen. The disk folder works like Opus's "folders on the USB disk", built into our core so any plugin can have one.</p>
+<p>Sleipnir was made as an AutoHotkey for the OP-1, and called Shortcuts until 0.3.0: short chords for the settings you reach for while playing, first written in a file, then given their own page on the clock screen. The disk folder works like Opus's "folders on the USB disk", built into our core so any plugin can have one.</p>
 </section>
 
 </article>
 </div>
 </main>
-<footer><span>Shortcuts by Jason Bunting and Claude. GPL-3.0-or-later with the OP-1 firmware permission.</span><span>Built on Hundekraft; styled after its manual. Not affiliated with Teenage Engineering or Hundekraft.</span></footer>
+<footer><span>Sleipnir by Jason Bunting and Claude. GPL-3.0-or-later with the OP-1 firmware permission.</span><span>Built on Hundekraft; styled after its manual. Not affiliated with Teenage Engineering or Hundekraft.</span></footer>
 </body>
 </html>
