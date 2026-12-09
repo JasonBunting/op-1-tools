@@ -33,6 +33,24 @@ The repository is organized by project, so anyone can take one piece without the
    the controls when they change.
 5. Personal files (device backups, videos, downloads, the Hundekraft source) stay outside the repository.
 
+## Designing controls: think about LFOs
+
+Today the OP-1's LFOs (and MIDI CCs) automate only the four page-1 knobs of a synth engine or effect. Page 2 (preset
+words 5-7 for blue, green, white; orange's page 2 in the engine record, as Ratatoskr keeps it) isn't automated yet; we
+own the core, so page-2 targets can be added (Quad's 5-bit target field uses 0..30). Hundekraft's Quad LFO matters
+most: four LFOs per sound, per-voice modes (GATE restarts per note, SHOT one cycle, RAND a held random value per note,
+VOIC per-voice phase), chaos waves, and LFOs that modulate each other; Pond is four chaotic ones. Design with them in
+mind: a per-voice LFO can give every voice of a chord a different value. Automation is a big part of playing, so for
+every plugin:
+
+1. Put the controls worth moving over time (timbre, shape, position, depth) on page 1. Page 2, the settings page and
+   orange's page 2 are for set-and-forget choices (modes, ranges, sync, which word or pattern).
+2. Make page-1 knobs safe and musical across their whole range at LFO speed: no clicks, no stuck states, no jumps
+   between steps unless the steps are the point.
+3. When a new control is proposed, say how an LFO on it would sound, and whether that is a reason to move it.
+4. Orange can have a page 2 now (the engine record, `op1_engine_data`); designs from before that may have room to
+   rebalance.
+
 ## Build
 
 1. `tools/build.sh [project...]` packs plugins into `build/<id>.knl`, from Git Bash or WSL. It reads

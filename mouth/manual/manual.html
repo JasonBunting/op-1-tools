@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="manual.css">
 </head>
 <body>
-<header><a href="manual.html" class="wordmark">Mouth <span>a voice for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · HUNDEKRAFT 3.3.2 · MOUTH 0.5.4</span></header>
+<header><a href="manual.html" class="wordmark">Mouth <span>a voice for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · HUNDEKRAFT 3.3.2 · MOUTH 0.5.5</span></header>
 <main>
 <section class="intro"><div class="eyebrow">MOUTH / MANUAL</div><h1>Words, without words.</h1><p>Mouth is a synth engine that sings vowels and babbles made-up syllables in time with the OP-1. Turn a knob and the vowel changes; switch on talk and every key says its own word. Chords sound like a small choir.</p><div class="manual-actions"><a href="#start">Get started ↓</a><a href="#talk">Talk ↓</a><a href="#lfo">Talking with LFOs ↓</a></div></section>
 <div class="manual-grid">
@@ -19,7 +19,7 @@
 <li><a href="#talk">Talk</a><ol><li><a href="#words">Words</a></li><li><a href="#wild">Wild</a></li><li><a href="#tempo">Tempo and the sequencer</a></li></ol></li>
 <li><a href="#lfo">Talking with LFOs</a></li>
 <li><a href="#presets">Presets</a></li>
-<li><a href="#compare">Compare with 0.5.0</a></li>
+<li><a href="#voices">Two voices</a></li>
 <li><a href="#limits">Limits</a></li>
 <li><a href="#controls">All controls</a></li>
 <li><a href="#credits">Where it comes from</a></li>
@@ -133,10 +133,14 @@
 </tbody></table></div>
 </section>
 
-<section class="chapter" id="compare"><h2>Compare with 0.5.0</h2>
-<p>Mouth carries the sound of its version 0.5.0 beside the current one, so you can hear which you prefer. On the OP-1's settings page (hold <span class="okey okey-text">Shift</span> and press <img class="okey" src="keys/help.png" alt="help" title="help">, then <span class="okey okey-text">T3</span>), the <span class="lcd">MOUTH</span> page has one row, <span class="lcd">VOICE</span>: <span class="lcd">NEW</span> or <span class="lcd">0.5.0</span>. Turn <span class="enc enc-b">blue</span> to choose.</p>
-<p>The switch is instant, even while a note plays. While the old sound is playing, the screen shows <span class="lcd">0.5.0</span> in its top-right corner. Every knob and talk setting means the same in both.</p>
-<p>With the Shortcuts plugin, one key chord can flip it: add <code>SHIFT + MIC + 5 = mouth.voice next</code> to <code>shortcuts.txt</code>, or use <code>mouth.voice NEW</code> and <code>mouth.voice 0.5.0</code> to pick one.</p>
+<section class="chapter" id="voices"><h2>Two voices</h2>
+<p>Mouth has two voices. On the OP-1's settings page (hold <span class="okey okey-text">Shift</span> and press <img class="okey" src="keys/help.png" alt="help" title="help">, then <span class="okey okey-text">T3</span>), the <span class="lcd">MOUTH</span> page has one row, <span class="lcd">VOICE</span>. Turn <span class="enc enc-b">blue</span> to choose:</p>
+<ol>
+<li><span class="lcd">NEW</span>, the default: fuller, with a strong low end. Talk speaks in words with a short pause between them.</li>
+<li><span class="lcd">BABBLE</span>: brighter and edgier, and talk babbles on without pausing. It's Mouth 0.5.0's sound, kept as it was.</li>
+</ol>
+<p>The switch is instant, even while a note plays, and the screen shows <span class="lcd">babble</span> in its top-right corner while BABBLE plays. Every knob and talk setting means the same in both.</p>
+<p>With the Shortcuts plugin, one key chord can flip it: add <code>SHIFT + MIC + COM = mouth.voice next</code> to <code>shortcuts.txt</code>, or use <code>mouth.voice BABBLE</code> and <code>mouth.voice NEW</code> to pick one.</p>
 </section>
 
 <section class="chapter" id="limits"><h2>Limits</h2>

@@ -189,22 +189,19 @@ Turn talk back on (blue's page 2 to **1/8**) when done.
 2. Turn blue slowly from **ee** to **oo** while holding the key.
    - Expect: the mouth still moves smoothly, without jumping or shimmering.
 
-## 14. Comparing with 0.5.0 (0.5.4)
+## 14. Two voices: NEW and BABBLE (0.5.5)
 
 1. Hold **Shift** and press **Help**, then press **T3**: the settings page. Turn through its pages to the one titled
    **MOUTH**.
-   - Expect: one row, **VOICE NEW**, under blue.
-2. Turn **blue** one click.
-   - Expect: it reads **VOICE 0.5.0**.
+   - Expect: one row, **VOICE NEW**, under blue. (If you set it to 0.5.0 on 0.5.4, it now reads **VOICE BABBLE**.)
+2. Turn **blue** until it reads **VOICE BABBLE**.
+   - Expect: one click away from NEW; the choices go BABBLE, NEW.
 3. Press the synth key and play Mouth.
-   - Expect: `0.5.0` in grey in the top-right corner of Mouth's screen, and the 0.5.0 sound: brighter and thinner
-     than NEW, as it was before 0.5.1.
-4. Hold a long note with talk on, and switch VOICE back to **NEW** on the settings page while it plays (or with the
-   Shortcuts chord below).
-   - Expect: the sound changes at once without a click or stopping; the `0.5.0` tag goes away.
-5. With the Shortcuts plugin: add `SHIFT + MIC + 5 = mouth.voice next` to `shortcuts.txt` (disk mode,
-   `plugins/shortcuts`), leave disk mode, then hold **Shift** and **MIC** and tap **5** while playing Mouth.
-   - Expect: each tap flips between NEW and 0.5.0, and the screen's tag follows.
+   - Expect: `babble` in grey in the top-right corner of Mouth's screen, and the brighter 0.5.0 sound.
+4. Hold a long note with talk on, and switch VOICE back to **NEW** (settings page or your Shortcuts chord) while it
+   plays.
+   - Expect: the sound changes at once without a click or stopping; the `babble` tag goes away.
+5. With Shortcuts: your `mouth.voice next` chord flips between the two each time, and the tag follows.
 6. Switch the OP-1 off and on.
    - Expect: VOICE keeps the last choice.
 
