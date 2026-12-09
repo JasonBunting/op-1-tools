@@ -1,7 +1,7 @@
 /* Bragi: a singing, babbling voice for the OP-1 under Hundekraft. A vocal-fold pulse through five formant
  * resonators whose frequencies come from CHIMERA's vocal-tract model (fm_tables.h); the DSP is fm_dsp.h.
  *   blue   : vowel, "ee" (left) .. "ah" .. "oo" (right)     press: TALK speed: off, 1/2 .. 1/32 of the OP-1 tempo
- *   green  : body, giant .. man .. woman .. child .. tiny    press: WORD: the key picks it, or word 1 .. 16
+ *   green  : body, bass .. baritone .. tenor .. alto .. soprano  press: WORD: the key picks it, or word 1 .. 16
  *   white  : breath (fully right whispers)                  press: WILD: how far and how sharply it babbles
  *   orange : vibrato depth, then speed (warble)         press: PAUSES: OFF / ON, ARTICULATE's gap after each word
  * Page 2 uses word 7, so there is no hidden preset trim.
@@ -12,7 +12,7 @@
  * Settings page (clock T3): VOICE picks the sound: ARTICULATE (fm_dsp.h) or BABBLE (fm05_dsp.h: 0.5.0's DSP, kept for
  * good as a voice of its own: brighter, babbling without pauses). Stored values are permanent: ARTICULATE 0, BABBLE 1
  * (listed alphabetically). Shortcuts can flip it ("bragi.voice next"). Both keep their own voices; the one not playing waits
- * where it was. The screen shows "babble" while BABBLE plays.
+ * where it was. BABBLE is the default (0.7.0; ARTICULATE before); the screen shows "articulate" while ARTICULATE plays.
  * Hundekraft 3.3.2. Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see
  * LICENSE and NOTICE). */
 #include "op1_plugin.h"
@@ -25,7 +25,7 @@
 static fm_voice voices[OP1_VOICES];
 static fm05_voice voices05[OP1_VOICES];
 
-/* the VOICE setting (plugin.json "settings"): 1 plays BABBLE. Any thread. */
+/* the VOICE setting (plugin.json "settings", default 1): 1 plays BABBLE. Any thread. */
 static int fm_old(void) { return op1_setting_value("bragi", "voice") == 1; }
 
 /* PAUSES (orange page 2), from the slot's engine record: value 0 ON (default), 1 OFF. Any thread. */
@@ -132,10 +132,14 @@ const op1_engine_ext2_t ENGINE_bragi = {
 
 /* ======================= screen (GUI thread) =======================
  * The core only gives an engine its page 2 while the engine's own screen is shown, hence this screen (layout after
- * Hundekraft's dddd). bragi.svg is empty; everything is drawn here:
- *   a mouth: lips, teeth and tongue; wide and smiling for "ee", open for "ah", puckered for "oo"; sized by the body
- *            (giant biggest); pressed shut, puckered or smiling on talk syllables (the first sounding voice, or the
- *            knobs when nothing sounds);
+ * Hundekraft's dddd). bragi.svg holds the woodcut head (gen_head.py), three poses: hf straight on, hl turned left,
+ * hr turned right; one shows at a time. Drawn here:
+ *   the head's moves: within every 2 to 3 seconds it turns left or right (at random), leans a little that way, holds
+ *            a moment and comes back; a note starting on a round vowel ("oh", "oo") may add a turn;
+ *   a mouth, in the gap under the moustache: a black opening with a red tongue and a line of teeth; wide for "ee",
+ *            open for "ah", a small round "o" for "oo"; a little bigger for bass, smaller for soprano; pressed shut,
+ *            puckered or smiling on talk syllables (the first sounding voice, or the knobs when nothing sounds);
+ *            it leans with the head;
  *   a vowel strip, "ee" .. "oo": blue's place (a blue mark) and every sounding voice's vowel (a dot);
  *   the bottom row: each knob's name and value; a knob on page 2 shows its page-2 name and a doubled line. */
 #include "op1_synth.h"
@@ -193,49 +197,77 @@ static int32_t isqrt(int32_t x)
     return (int32_t)r;
 }
 
-/* The mouth, in Q10 px around (cx, cy): half-width w, opening o (lips apart), upper and lower lip thickness hu, hl,
- * round15 (0 a slot, 32767 an "o"), smile (corners up, Q10 px), tongue15 (how high the tongue sits, Q15).
- * Four curves across u = -1 .. 1 meet at the corners: the upper lip's outline (with a dip in the middle), the
- * opening's top and bottom, and the lower lip's outline; teeth and the tongue show when it's open enough. */
-#define MOUTH_N 16
-static void draw_mouth(void *r, int32_t cx, int32_t cy, int32_t w, int32_t o, int32_t hu, int32_t hl, int32_t round15,
-                       int32_t smile, int32_t tongue15)
+/* ---- the head (bragi.svg, gen_head.py) and its mouth ---- */
+#include "bragi_head.h"
+static const uint8_t c_black[4] = { 0x01, 0x01, 0x01, 0xFF }, c_ivory[4] = { 0xF0, 0xE9, 0xD6, 0xFF };
+static void *head[3];                    /* hf straight on, hl left, hr right */
+static int head_pose = -1;               /* the one shown */
+static int32_t lean, lean_to;            /* the lean now and where it's going: 8192 a turn, minus to the left */
+static int32_t hold_ms, next_ms = 2500;  /* how long a turn holds; when the next comes anyway */
+static int turn_pose;                    /* 1 left, 2 right */
+static uint32_t rnd_state = 0x9E3779B9u;
+static int32_t rnd(int32_t n)          /* 0 .. n-1 (n under 65536), by a multiply: no library division */
+{ rnd_state = rnd_state * 1664525u + 1013904223u; return (int32_t)(((rnd_state >> 16) * (uint32_t)n) >> 16); }
+
+/* a turn: left or right at random, leaning 4..8 degrees that way, held 0.6..1.3 s; the next within 2..3 s anyway.
+ * 8 degrees at most keeps the beard above the vowel strip's marks (gen_head.py INK) */
+static void head_turn(void)
 {
-    op1_pt uo[MOUTH_N + 1], ui[MOUTH_N + 1], li[MOUTH_N + 1], lo[MOUTH_N + 1];
+    turn_pose = 1 + rnd(2);
+    int32_t a = 91 + rnd(92);                                    /* 4..8 degrees, 8192 a turn */
+    lean_to = turn_pose == 1 ? -a : a;
+    hold_ms = 600 + rnd(700);
+    next_ms = 2000 + rnd(1000);
+}
+
+/* (x, y) Q10 turned by the head's lean around its neck (offsets under 64 units, so 32 bits hold the sums) */
+static op1_pt lean_pt(int32_t x, int32_t y, int32_t s15, int32_t c15)
+{
+    int32_t dx = x - HEAD_PIVOT_X, dy = y - HEAD_PIVOT_Y, s = s15 >> 1, c = c15 >> 1;   /* Q14: 32-bit products */
+    return (op1_pt){ HEAD_PIVOT_X + ((dx * c - dy * s) >> 14), HEAD_PIVOT_Y + ((dx * s + dy * c) >> 14) };
+}
+
+/* The mouth, in Q10 screen units, hanging from (cx, top): half-width w, opening o, round15 (0 a slot, 32767 an "o"),
+ * smile (corners up), tongue15 (how high the tongue sits). The opening is filled with black strokes across it,
+ * then the tongue (red) and the upper teeth (an ivory line); everything leans with the head (s15, c15). */
+#define MOUTH_N 12
+static void draw_mouth(void *r, int32_t cx, int32_t top, int32_t w, int32_t o, int32_t round15, int32_t smile,
+                       int32_t tongue15, int32_t s15, int32_t c15)
+{
+    int32_t half = o >> 1, cy = top + half;
+    op1_pt up[MOUTH_N + 1], dn[MOUTH_N + 1];
     for (int i = 0; i <= MOUTH_N; i++) {
         int32_t u = -1024 + 2048 * i / MOUTH_N;                         /* Q10 */
-        int32_t a = 1024 - ((u * u) >> 10);                             /* 1 - u^2: the lips' fullness */
+        int32_t a = 1024 - ((u * u) >> 10);                             /* 1 - u^2 */
         int32_t e = isqrt(a << 10);                                     /* sqrt(1 - u^2): a round opening */
-        int32_t sh = a + (((e - a) * round15) >> 15);                   /* the opening's shape */
-        int32_t au = u < 0 ? -u : u;
-        int32_t bow = au < 205 ? (((hu * 9) >> 4) * (205 - au)) / 205 : 0;   /* the dip in the upper lip */
-        int32_t lift = (smile * ((u * u) >> 10)) >> 10;                 /* corners up */
-        int32_t x = cx + ((w * u) >> 10), half = ((o >> 1) * sh) >> 10;
-        uo[i] = (op1_pt){ x, cy - half - ((hu * a) >> 10) + bow - lift };
-        ui[i] = (op1_pt){ x, cy - half - lift };
-        li[i] = (op1_pt){ x, cy + half - lift };
-        lo[i] = (op1_pt){ x, cy + half + ((hl * a) >> 10) - lift };
+        int32_t sh = a + (((e - a) * round15) >> 15);
+        int32_t lift = (smile * ((u * u) >> 10)) >> 10;
+        int32_t x = cx + ((w * u) >> 10), h = (half * sh) >> 10;
+        up[i] = lean_pt(x, cy - h - lift, s15, c15);
+        dn[i] = lean_pt(x, cy + h - lift, s15, c15);
     }
-    for (int i = 0; i < MOUTH_N; i++) {
-        ln(r, uo[i].x, uo[i].y, uo[i + 1].x, uo[i + 1].y, 0xA00, c_white);
-        ln(r, lo[i].x, lo[i].y, lo[i + 1].x, lo[i + 1].y, 0xA00, c_white);
-        ln(r, ui[i].x, ui[i].y, ui[i + 1].x, ui[i + 1].y, 0x600, c_white);
-        ln(r, li[i].x, li[i].y, li[i + 1].x, li[i + 1].y, 0x600, c_white);
+    int32_t col = (2 * w) / MOUTH_N + Q(1) / 2;                        /* each stroke a little wider than its column */
+    for (int i = 0; i <= MOUTH_N; i++) {                                 /* the opening, column by column */
+        if (up[i].x == dn[i].x && up[i].y == dn[i].y) continue;
+        op1_raster_line(r, &up[i], &dn[i], col, c_black);
     }
-    if (o > Q(5)) {                                                     /* upper teeth: an edge and three gaps */
-        int32_t ty = cy - (o >> 1) + (o >> 3) + Q(1), tx = (w * 9) >> 4, th = o >> 3;
-        ln(r, cx - tx, ty, cx + tx, ty, 0x400, c_grey);
-        for (int t = -1; t <= 1; t++) ln(r, cx + ((tx * t) >> 1), ty, cx + ((tx * t) >> 1), ty - th - Q(1), 0x400, c_grey);
+    for (int i = 0; i < MOUTH_N; i++) {                                  /* and its edge, smooth */
+        op1_raster_line(r, &up[i], &up[i + 1], 0x500, c_black);
+        op1_raster_line(r, &dn[i], &dn[i + 1], 0x500, c_black);
     }
-    if (o > Q(8)) {                                                     /* the tongue: higher for front vowels */
-        int32_t base = cy + (o >> 1) - Q(1), tw = (w * 9) >> 4, hgt = (((o * 3) >> 2) * tongue15) >> 15;
-        int32_t px = cx - tw, py = base;
-        for (int i = 1; i <= 8; i++) {
+    if (o > Q(2)) {                                                      /* the tongue: higher for front vowels */
+        int32_t base = cy + half - Q(1) / 2, tw = (w * 9) >> 4, hgt = (((o * 3) >> 2) * tongue15) >> 15;
+        for (int i = 1; i < 8; i++) {
             int32_t u = -1024 + 256 * i, a = 1024 - ((u * u) >> 10);
-            int32_t x = cx + ((tw * u) >> 10), y = base - ((hgt * a) >> 10);
-            ln(r, px, py, x, y, 0x600, c_red);
-            px = x; py = y;
+            int32_t x = cx + ((tw * u) >> 10);
+            op1_pt p0 = lean_pt(x, base, s15, c15), p1 = lean_pt(x, base - ((hgt * a) >> 10), s15, c15);
+            op1_raster_line(r, &p0, &p1, (tw >> 2) + Q(1) / 2, c_red);
         }
+    }
+    if (o > Q(3)) {                                                      /* upper teeth: a thin ivory edge */
+        int32_t ty = cy - half + (o >> 3) + Q(1) / 2, tx = w >> 1;
+        op1_pt t0 = lean_pt(cx - tx, ty, s15, c15), t1 = lean_pt(cx + tx, ty, s15, c15);
+        op1_raster_line(r, &t0, &t1, 0x300, c_ivory);
     }
 }
 
@@ -244,7 +276,12 @@ static void draw_mouth(void *r, int32_t cx, int32_t cy, int32_t w, int32_t o, in
 #define STRIP_Y  88
 static int32_t strip_x(int32_t vowel15) { return Q(STRIP_X0) + ((vowel15 * (STRIP_X1 - STRIP_X0)) >> 5); }
 
-static void fm_screen_init(void *scr) { (void)scr; }
+static void fm_screen_init(void *scr)
+{
+    static const char *const id[3] = { "hf", "hl", "hr" };
+    for (int i = 0; i < 3; i++) head[i] = op1_find_node(scr, id[i]);
+    head_pose = -1;                                        /* set every pose's visibility on the first frame */
+}
 
 static void fm_screen_update(void *scr, int dt)
 {
@@ -262,12 +299,9 @@ static void fm_screen_update(void *scr, int dt)
         op1_text_ctor(tx[TX_EE], Q(STRIP_X0 - 8), STRIP_Y + 4, TS, c_grey);
         op1_text_ctor(tx[TX_AH], Q(STRIP_X0 + (STRIP_X1 - STRIP_X0) * 5 / 8 - 8), STRIP_Y + 4, TS, c_grey);
         op1_text_ctor(tx[TX_OO], Q(STRIP_X1 - 8), STRIP_Y + 4, TS, c_grey);
-        op1_text_ctor(tx[TX_OLD], Q(266), 4, TS, c_grey);
+        op1_text_ctor_a(tx[TX_OLD], Q(312), 4, TS, c_grey, 2);  /* right edge at the bottom row's; left at 246 cut the "e" */
         tx_made = 1;
     }
-    op1_screen_draw(scr, dt);
-    void *r = op1_raster();
-
     /* which voices are sounding: their block count moved since the last frame */
     int lead = -1;
     uint8_t live[OP1_VOICES];
@@ -279,8 +313,10 @@ static void fm_screen_update(void *scr, int dt)
     }
 
     /* the mouth: its shape comes from the vowel alone (a man's formants: F2 sets the width, F1 the opening; "aw",
-     * "oh", "oo" round it), its size from the body (a giant's is the biggest); a talk syllable presses it shut, a "w"
-     * puckers it, a "y" smiles; breath parts the lips a little; it wobbles with the vibrato */
+     * "oh", "oo" round it into a small "o"), a little bigger for bass and smaller for soprano; a talk syllable presses
+     * it shut, a "w" puckers it, a "y" smiles; breath parts the lips a little; it wobbles with the vibrato. Its sizes
+     * are in the art's pixels (HEAD_SCALE_Q10 makes them screen units), so it always fits the gap under the moustache:
+     * half-width 8 .. 16, opening 2 .. 15, at most 17. */
     int32_t vowel = k[0], closure = 0, kind = FM_SYL_VOWEL;
     if (lead >= 0 && voices[lead].hz[0]) {
         vowel = clampi(voices[lead].show_vowel, 0, 32767); closure = voices[lead].show_closure; kind = voices[lead].kind;
@@ -289,24 +325,48 @@ static void fm_screen_update(void *scr, int dt)
     fm_knobs_make(&kk, vowel, 5461, 0, 0, 0);                 /* green 5461: the man, exactly */
     int32_t f1 = kk.hz[0] >> 8, f2 = kk.hz[1] >> 8;
     int32_t t1 = clampi((f1 - 300) * 1024 / 450, 0, 1024), t2 = clampi((f2 - 900) * 1024 / 1400, 0, 1024);   /* Q10 */
-    int32_t round15 = clampi((vowel - 20480) * 32767 / 12287, 0, 32767);
+    int32_t round_v = clampi((vowel - 20480) * 32767 / 12287, 0, 32767);   /* the vowel's own roundness */
+    int32_t round15 = round_v;
     int32_t smile = ((1024 - (round15 >> 5)) * t2) >> 10;      /* front vowels smile a little: Q10 of 1 */
     if (kind == FM_SYL_W) round15 = clampi(round15 + closure, 0, 32767);
     if (kind == FM_SYL_Y) smile += closure >> 5;
-    int32_t bp = k[1] * FM_BODIES - 16384;                 /* -0.5 .. 2.5 bodies, Q15, as fm_knobs_make */
-    int32_t size = 1280 - (bp + 16384) * 717 / 98304;      /* Q10: 1.25 (giant) .. 0.55 (tiny) */
-    int32_t mw = (((Q(26) + 36 * t2) * (1024 - (round15 >> 7))) >> 10) * size >> 10;  /* half-width, up to 78 px */
-    int32_t o = ((Q(3) + 30 * t1) * size) >> 10;
+    int32_t size = 1106 - (k[1] * 164 >> 15);              /* Q10: 1.08 (bass) .. 0.92 (soprano) */
+    int32_t mw = ((Q(8) + 8 * t2) * size) >> 10;           /* Q10 art pixels */
+    int32_t o = ((Q(2) + 13 * t1) * size) >> 10;
     o -= ((o - Q(1)) * closure) >> 15;
     if (kind == FM_SYL_STOP || kind == FM_SYL_PUFF || kind == FM_SYL_NASAL) o -= (o * closure) >> 15;   /* pressed shut */
     o += (Q(2) * k[2]) >> 15;                              /* breath parts the lips */
-    if (lead >= 0) {                                       /* it wobbles with the vibrato: up to +-25% at full orange */
+    if (lead >= 0) {                                       /* it wobbles with the vibrato: up to +-20% at full orange */
         int32_t wob = (OP1_SINE_TABLE[(voices[lead].vib >> 19) & 8191] * (k[3] >> 2)) >> 15;   /* +-8191 */
-        o += ((o >> 5) * wob) >> 10;
+        o += ((o / 5) * wob) >> 13;
     }
-    int32_t thick = 1024 + (round15 >> 6);                 /* rounded lips push out: x1 .. x1.5 */
-    int32_t hu = (((Q(5) * thick) >> 10) * size) >> 10, hl = (((Q(9) * thick) >> 10) * size) >> 10;
-    draw_mouth(r, Q(160), Q(40), mw, o, hu, hl, round15, (smile * Q(6) >> 10) * size >> 10, 6554 + ((t2 * 11469) >> 10));
+    mw += ((((Q(13) / 2) * size >> 10) - mw) * (round15 >> 5)) >> 10;   /* rounding: toward a small "o" */
+    o += ((((Q(11) * size) >> 10) - o) * (round15 >> 5)) >> 10;
+    o = clampi(o, Q(1) - 205, Q(17));
+
+    /* the head's moves (dt is the frame's ms): a turn within every 2..3 s; a note starting on a round vowel may add
+     * one; the pose comes back to straight on once the lean has eased home */
+    static int prev_lead = -1;
+    if (dt < 1) dt = 1;
+    if (dt > 100) dt = 100;                                /* a stalled frame must not jump */
+    if (lead >= 0 && prev_lead < 0 && round_v > 19661 && hold_ms <= 0 && rnd(2)) head_turn();
+    prev_lead = lead;
+    next_ms -= dt;
+    if (next_ms <= 0) head_turn();
+    if (hold_ms > 0) { hold_ms -= dt; if (hold_ms <= 0) lean_to = 0; }
+    int32_t step = ((lean_to - lean) * clampi(dt * 7, 0, 1000)) / 1000;   /* eases there, about 1/7 s */
+    lean = step ? lean + step : lean_to;
+    int pose = hold_ms > 0 || lean > 34 || lean < -34 ? turn_pose : 0;   /* back to straight on under 1.5 degrees */
+    if (pose != head_pose) {
+        for (int i = 0; i < 3; i++) if (head[i]) op1_node_set_visible(head[i], i == pose);
+        head_pose = pose;
+    }
+    int32_t s15 = OP1_SINE_TABLE[lean & 8191], c15 = OP1_SINE_TABLE[(lean + 2048) & 8191];
+    if (head[pose]) op1_node_rotate(head[pose], HEAD_PIVOT_X, HEAD_PIVOT_Y, s15, c15);
+    op1_screen_draw(scr, dt);                              /* the head, as just set; everything else draws over it */
+    void *r = op1_raster();
+    draw_mouth(r, HEAD_MOUTH_X, HEAD_MOUTH_Y, (mw * HEAD_SCALE_Q10) >> 10, (o * HEAD_SCALE_Q10) >> 10, round15,
+               ((smile * Q(5) / 2) >> 10) * HEAD_SCALE_Q10 >> 10, 6554 + ((t2 * 11469) >> 10), s15, c15);
 
     /* the vowel strip */
     ln(r, Q(STRIP_X0), Q(STRIP_Y), Q(STRIP_X1), Q(STRIP_Y), 0x400, c_grey);
@@ -319,7 +379,7 @@ static void fm_screen_update(void *scr, int dt)
     for (int i = 0; i < OP1_VOICES; i++)
         if (live[i]) ellipse(r, strip_x(clampi(voices[i].show_vowel, 0, 32767)), Q(STRIP_Y - 5), Q(2), Q(2), 6, 0x800, c_white);
     txt(r, TX_EE, "ee"); txt(r, TX_AH, "ah"); txt(r, TX_OO, "oo");
-    if (fm_old()) txt(r, TX_OLD, "babble");                /* the VOICE setting plays BABBLE */
+    if (!fm_old()) txt(r, TX_OLD, "articulate");           /* the VOICE setting plays ARTICULATE, not the default */
 
     /* the bottom row; a doubled line marks a knob on page 2 */
     for (int i = 0; i < 4; i++) {
@@ -338,9 +398,8 @@ static void fm_screen_update(void *scr, int dt)
     txt(r, TX_VAL, v);
     if (op1_eng_page[1]) { txt(r, TX_LAB + 1, "word"); if (tk.word) num(v, tk.word); else put(v, "key"); }
     else {
-        int32_t bp = k[1] * FM_BODIES - 16384;                         /* as fm_knobs_make: -0.5 .. 2.5 bodies */
         txt(r, TX_LAB + 1, "body");
-        put(v, bp < -8192 ? "giant" : bp < 16384 ? "man" : bp < 49152 ? "woman" : bp < 73728 ? "child" : "tiny");
+        put(v, k[1] < 6554 ? "bass" : k[1] < 13107 ? "baritone" : k[1] < 19661 ? "tenor" : k[1] < 26214 ? "alto" : "soprano");
     }
     txt(r, TX_VAL + 1, v);
     if (op1_eng_page[2]) { txt(r, TX_LAB + 2, "wild"); put(num(v, wild), "%"); }

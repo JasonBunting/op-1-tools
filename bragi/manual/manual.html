@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="manual.css">
 </head>
 <body>
-<header><a href="manual.html" class="wordmark">Bragi <span>the poet</span></a><span class="edition">ORIGINAL OP–1 · HUNDEKRAFT 3.3.2 · BRAGI 0.6.0</span></header>
+<header><a href="manual.html" class="wordmark">Bragi <span>the poet</span></a><span class="edition">ORIGINAL OP–1 · HUNDEKRAFT 3.3.2 · BRAGI 0.7.1</span></header>
 <main>
 <section class="intro"><div class="intro-art"><img src="img/screen.png" alt="Bragi on the OP-1: a cartoon mouth singing a vowel, with its knobs along the bottom"></div><div class="eyebrow">BRAGI / MANUAL</div><h1>Words, without words.</h1><p>Bragi is a synth engine that sings vowels and babbles made-up syllables in time with the OP-1. Turn a knob and the vowel changes; switch on talk and every key says its own word. Chords sound like a small choir.</p><p class="myth">In Norse myth, Bragi is the god of poetry, the skald of the gods, with runes carved on his tongue. This Bragi is a poet too, of a stranger kind: it sings and babbles verses in words no one has ever heard, all sound and rhythm, with the meaning left out.</p><div class="manual-actions"><a href="#start">Get started ↓</a><a href="#talk">Talk ↓</a><a href="#lfo">Talking with LFOs ↓</a></div></section>
 <div class="manual-grid">
@@ -52,8 +52,9 @@
 </section>
 
 <section class="chapter" id="screen"><h2>The screen</h2>
-<figure class="screen side"><img src="img/screen.png" alt="Bragi's screen, a key held, talk on: the mouth half open, the blue mark near &quot;ah&quot;, a white dot beside it, the bottom row on page 1."><figcaption><b>Fig. 1</b> Bragi's screen.</figcaption><ol class="legend"><li><i class="dot dot-n">1</i><span>The mouth: lips, upper teeth and tongue, shaped by the vowel and sized by the body</span></li><li><i class="dot dot-b">2</i><span>The blue mark: where <span class="enc enc-b">blue</span> points on the vowel strip, "ee" to "oo". An LFO on blue moves it</span></li><li><i class="dot dot-n">3</i><span>A white dot for each voice that is sounding, at the vowel it's singing</span></li><li><i class="dot dot-n">4</i><span>Each knob's name and value, in its colour</span></li></ol></figure>
-<p>The mouth follows the first voice that is sounding. It is wide and smiling for "ee", open with the tongue showing for "ah", and puckered for "oh" and "oo". In talk, it presses shut for a "b", "p" or "m", puckers for a "w", smiles for a "y", and closes in the gap after a word. Breath parts the lips, and vibrato makes it wobble. With no key held, it follows the knobs, so you can see a vowel before you play it.</p>
+<figure class="screen side"><img src="img/screen.png" alt="Bragi's screen, a key held, talk on: the mouth half open, the blue mark near &quot;ah&quot;, a white dot beside it, the bottom row on page 1."><figcaption><b>Fig. 1</b> Bragi's screen.</figcaption><ol class="legend"><li><i class="dot dot-n">1</i><span>Bragi's head, with a moving mouth in his beard, shaped by the vowel</span></li><li><i class="dot dot-b">2</i><span>The blue mark: where <span class="enc enc-b">blue</span> points on the vowel strip, "ee" to "oo". An LFO on blue moves it</span></li><li><i class="dot dot-n">3</i><span>A white dot for each voice that is sounding, at the vowel it's singing</span></li><li><i class="dot dot-n">4</i><span>Each knob's name and value, in its colour</span></li></ol></figure>
+<p>The top of the screen is Bragi himself, a woodcut head with a moving mouth in his beard. The mouth follows the first voice that is sounding. It is wide for "ee", open with the tongue showing for "ah", and a small round "o" for "oh" and "oo"; a little bigger for bass, smaller for soprano. In talk, it presses shut for a "b", "p" or "m", puckers for a "w", smiles for a "y", and closes in the gap after a word. Breath parts it, and vibrato makes it wobble. With no key held, it follows the knobs, so you can see a vowel before you play it.</p>
+<p>Every 2 to 3 seconds he turns his head to the left or right, leans a little, and looks back. A note that starts on "oh" or "oo" may turn it too.</p>
 <p>A knob on its second page shows its page-2 name and a second line above its colour.</p>
 <figure class="screen small"><img src="img/screen-page2.png" alt="The bottom row with blue on page 2: talk 1/8, and a second blue line above the blue one."><figcaption><b>Fig. 2</b> <span class="enc enc-b">blue</span> on page 2.</figcaption></figure>
 </section>
@@ -62,7 +63,7 @@
 <p>Page 1 shapes the voice. Every vowel and every body plays at about the same loudness, so you can sweep them without riding the volume.</p>
 <div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
 <tr><td data-label="Knob"><span class="enc enc-b">blue</span> <span class="lcd">vowel</span></td><td data-label="Does">The vowel, gliding from <span class="lcd">ee</span> through <span class="lcd">ih</span> <span class="lcd">ay</span> <span class="lcd">eh</span> <span class="lcd">a</span> <span class="lcd">ah</span> <span class="lcd">aw</span> <span class="lcd">oh</span> to <span class="lcd">oo</span></td></tr>
-<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">body</span></td><td data-label="Does">Who is singing: <span class="lcd">giant</span>, <span class="lcd">man</span>, <span class="lcd">woman</span>, <span class="lcd">child</span>, <span class="lcd">tiny</span>. It changes the size of the voice, not the note</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">body</span></td><td data-label="Does">Who is singing: <span class="lcd">bass</span>, <span class="lcd">baritone</span>, <span class="lcd">tenor</span>, <span class="lcd">alto</span>, <span class="lcd">soprano</span>, a fifth of the turn each. It changes the size of the voice smoothly, not the note; the names only say where it is</td></tr>
 <tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">breath</span></td><td data-label="Does">Air in the voice. Fully right is a whisper</td></tr>
 <tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">vibrato</span></td><td data-label="Does">Left half: vibrato depth, up to a semitone each way. It fades in a quarter second after each note starts. Right half: the label reads <span class="lcd">warble</span> and the vibrato speeds up to a fast warble</td></tr>
 </tbody></table></div>
@@ -138,10 +139,10 @@
 <section class="chapter" id="voices"><h2>Two voices</h2>
 <p>Bragi has two voices. On the OP-1's settings page (hold <span class="okey okey-text">Shift</span> and press <img class="okey" src="keys/help.png" alt="help" title="help">, then <span class="okey okey-text">T3</span>), the <span class="lcd">BRAGI</span> page has one row, <span class="lcd">VOICE</span>. Turn <span class="enc enc-b">blue</span> to choose:</p>
 <ol>
-<li><span class="lcd">ARTICULATE</span>, the default: fuller, with a strong low end. Talk speaks in words with a short pause between them (orange's page 2 turns the pauses off).</li>
-<li><span class="lcd">BABBLE</span>: brighter and edgier, and talk babbles on without pausing. It's 0.5.0's sound, from when Bragi was called Mouth, kept as it was.</li>
+<li><span class="lcd">ARTICULATE</span>: fuller, with a strong low end. Talk speaks in words with a short pause between them (orange's page 2 turns the pauses off).</li>
+<li><span class="lcd">BABBLE</span>, the default since 0.7.0: brighter and edgier, and talk babbles on without pausing. It's 0.5.0's sound, from when Bragi was called Mouth, kept as it was.</li>
 </ol>
-<p>The switch is instant, even while a note plays, and the screen shows <span class="lcd">babble</span> in its top-right corner while BABBLE plays. Every knob and talk setting means the same in both.</p>
+<p>If you picked a voice yourself before 0.7.0 (on Mouth too), you keep it. The switch is instant, even while a note plays, and the screen shows <span class="lcd">articulate</span> in its top-right corner while ARTICULATE plays. Every knob and talk setting means the same in both.</p>
 <p>With the Sleipnir plugin, one key chord can flip it: add <code>SHIFT + MIC + COM = bragi.voice next</code> to <code>shortcuts.txt</code>, or use <code>bragi.voice ARTICULATE</code> and <code>bragi.voice BABBLE</code> to pick one.</p>
 </section>
 

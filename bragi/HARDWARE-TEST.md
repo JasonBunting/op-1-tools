@@ -17,6 +17,21 @@ Words used here:
 4. **Press a knob:** push the knob down until it clicks. **Turn one click:** turn it until you feel one notch.
 5. **A middle key:** any white key near the middle of the keyboard, at the normal octave.
 
+
+## 0.7.1: the woodcut head, five BODY names, BABBLE by default
+
+1. Install `build/bragi.knl` and pick Bragi on a sound.
+   - Expect: Bragi's bearded head at the top, a small mouth in his beard, nothing touching the vowel strip.
+2. Watch for 15 seconds without playing.
+   - Expect: every 2 to 3 seconds he turns his head left or right (both happen), leans a little, and looks back. No flicker.
+3. Turn blue from "ee" to "oo", holding a key.
+   - Expect: the mouth goes wide, then open with a red tongue at "ah", then a small round "o". It stays inside the beard.
+4. Turn green across its whole range.
+   - Expect: the label reads bass, baritone, tenor, alto, soprano.
+5. On the settings page (Shift + Help, then T3), find BRAGI.
+   - Expect: VOICE is BABBLE unless you picked ARTICULATE before; with ARTICULATE, the screen shows the whole word `articulate` at the top right, nothing cut off.
+6. Open the monitor (Shift + Help, then T1) with Bragi talking. Report the CPU figure.
+
 ## 1. Coming from Mouth (0.6.0)
 
 1. **Before installing, write down what Mouth has now.**
