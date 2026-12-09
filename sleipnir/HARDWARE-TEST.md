@@ -57,14 +57,14 @@ is installed.
 
 **The editor page**
 
-17. Hold Shift and press Help, then press T2. Expected: a page titled `SHORTCUTS`, a number like `1/12` at the top
+17. Hold Shift and press Help, then press T2. Expected: a page titled `SLEIPNIR SHORTCUTS`, a number like `1/12` at the top
     right, five rows below, and at the bottom `ACTION` with a green word, and `WHITE SET CHORD   ORANGE CLEAR` in grey.
     The core's spinning demo is gone from this page.
 18. Turn the blue knob. Expected: the highlighted row moves one row per click, and the list scrolls past the fifth
     row. Rows that have a shortcut show its chord on the right, for example `MIC+T1` beside KEYVEL VELOCITY.
 19. Move to KEYVEL VELOCITY. Expected: the action reads `TOGGLE` and the row shows `MIC+T1` in orange. Turn the green
     knob one click at a time. Expected: `ON`, `OFF`, then `TOGGLE` again; the chord shows `-` on ON and OFF.
-20. Set the action to `ON`. Push the white knob. Expected: the bottom line reads `HOLD SHIFT, HOLD A KEY, TAP A KEY`.
+20. Set the action to `ON`. Push the white knob. Expected: the bottom line reads `HOLD SHIFT + HOLD A KEY + TAP A KEY`.
 21. Hold Shift, hold MIC, tap T3. Let go of all three. Expected: `SAVED` at the bottom, and the row shows `MIC+T3`.
 22. Leave the clock screen (press Synth). Hold Shift, hold MIC, tap T3. Expected: a toast `VELOCITY ON`.
 23. Back on the page (Shift + Help, T2), select KEYVEL CURVE, set the action to `NEXT`, push white, then hold Shift,

@@ -333,7 +333,7 @@ static void ed_update(void *scr, int dt)    /* GUI thread, every frame while the
     void *r = op1_raster();
     sh_table *t = sh_live;
     const int n = ed_n;
-    sq_text(r, ED_U(12), ED_U(8), OP1_Q10(2), "SHORTCUTS", ED_W, ed_c_white);
+    sq_text(r, ED_U(12), ED_U(8), OP1_Q10(2), "SLEIPNIR SHORTCUTS", ED_W, ed_c_white);
     if (n) {
         char pos[12];
         ed_num(pos, ed_sel + 1); ed_cat(pos, sizeof pos, "/");
@@ -360,7 +360,7 @@ static void ed_update(void *scr, int dt)    /* GUI thread, every frame while the
         else if (ed_rec.hold) {
             ed_cat(line, sizeof line, "SHIFT+"); ed_cat(line, sizeof line, sh_key_name(ed_rec.hold - 1));
             ed_cat(line, sizeof line, "+ ... NOW TAP A KEY");
-        } else ed_cat(line, sizeof line, "HOLD SHIFT, HOLD A KEY, TAP A KEY");
+        } else ed_cat(line, sizeof line, "HOLD SHIFT + HOLD A KEY + TAP A KEY");
         sq_text(r, ED_U(12), y2, ED_SF, line, ED_W, ed_c_white);
     } else if (ed_mode == ED_ASK) {
         const sh_map_t *o = t ? sh_find(t, ed_hold, ed_key) : 0;
