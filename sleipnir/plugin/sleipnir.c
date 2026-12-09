@@ -28,6 +28,7 @@ int op1_setting_info(int index, op1_setting_info_t *out);
 typedef struct { const char *name, *ext; uint32_t max; void (*changed)(void); } op1_disk_folder_t;
 int op1_disk_folder(const op1_disk_folder_t *f);
 const char *op1_renamed(const char *name);          /* local core vp15+: a renamed plugin's new name */
+int op1_key_push(int code, int down);               /* op1_keyfilter.h: a key event into R246's queue (not on its dispatch) */
 
 #define SH_NAME  "sleipnir"
 #define SH_DIR   "/yaffs2/user/disk/sleipnir/"
@@ -378,10 +379,27 @@ static const op1_screen_t ed_screen = { ed_init, ed_update };
 static const op1_page_t ed_page = { 2, "usbout.svg", &ed_screen, ed_push, ed_turn };   /* empty svg: drawn in code */
 static const char *const sh_claims[] = { "page:t2", 0 };
 
+/* Shift + a hold key that started no chord: the press and release go to the OP-1 now, as Shift + that key (Shift
+ * pressed around it if it was already let go). op1_key_push can't run on the KeyHandler's own dispatch, so the main
+ * loop does it; the pushed press passes sh_key once (sh_chord.pass). */
+static volatile uint8_t sh_replay, sh_replay_shift;    /* key + 1, set on the KeyHandler thread */
+static void sh_replay_run(void)
+{
+    const int k = sh_replay;
+    if (!k) return;
+    const int shift = sh_replay_shift;
+    sh_replay = 0;
+    sh_chord.pass = (uint8_t)k;
+    if (!shift) op1_key_push(SH_SHIFT, 1);
+    if (!op1_key_push(k - 1, 1)) sh_chord.pass = 0;        /* queue full: dropped, so no press to let by */
+    op1_key_push(k - 1, 0);
+    if (!shift) op1_key_push(SH_SHIFT, 0);
+}
+
 static void sh_event(int id, int32_t arg)
 {
     (void)arg;
-    if (id == OP1_EV_SERVICE) { ed_run(); return; }
+    if (id == OP1_EV_SERVICE) { sh_replay_run(); ed_run(); return; }
     if (id == OP1_EV_MODE) { ed_rec.on = 0; if (ed_mode != ED_BROWSE) ed_mode = ED_BROWSE; return; }
     if (id != OP1_EV_BOOT_DONE) return;     /* every plugin's settings are declared by now */
     sh_renamed = op1_renamed;               /* "mouth.voice" finds bragi.voice (core vp15+) */
@@ -418,7 +436,13 @@ static int sh_input(const op1_input *in)
     }
     sh_table *t = sh_live;
     if (!t) return 0;
-    return sh_key(&sh_chord, in->code, in->pressed, in->shift, t->holds, sh_act);
+    const int took = sh_key(&sh_chord, in->code, in->pressed, in->shift, t->holds, sh_act);
+    if (sh_chord.replay) {                  /* Shift + a hold key, let go with nothing pressed: send it on (main loop) */
+        sh_replay_shift = sh_chord.replay_shift;
+        sh_replay = sh_chord.replay;
+        sh_chord.replay = 0;
+    }
+    return took;
 }
 
 const op1_feature_t FEATURE_sleipnir = { .api = OP1_FEATURE_API, .priority = 1000, .name = SH_NAME,

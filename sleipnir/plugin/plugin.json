@@ -5,6 +5,6 @@
   "sources": ["sleipnir.c", "sh_chord.c", "sh_map.c", "sh_edit.c"],
   "loadable": true,
   "author": "Jason Bunting",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "claims": ["page:t2"]
 }

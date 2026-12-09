@@ -70,6 +70,31 @@ static void chords(void)
     check("stop up", sh_key(&c, STOP, 0, 1, holds, act), 1);
     check("T1 release after stop up: still taken", sh_key(&c, T1, 0, 1, holds, act), 1);
     check("shift + T2 (not a hold key) passes", sh_key(&c, T2, 1, 1, holds, act), 0);
+    sh_key(&c, T2, 0, 1, holds, act);
+    check("chords so far: nothing to replay", c.replay, 0);
+
+    /* Shift + a hold key alone (Shift + Help when Help holds shortcuts): replayed on release */
+    check("shift + mic alone: taken", sh_key(&c, MIC, 1, 1, holds, act), 1);
+    check("mic up: taken", sh_key(&c, MIC, 0, 1, holds, act), 1);
+    check("mic up: replay mic", c.replay, MIC + 1);
+    check("shift still down", c.replay_shift, 1);
+    c.replay = 0;
+    c.pass = MIC + 1;                       /* the plugin pushes Shift + mic */
+    check("pushed mic press passes", sh_key(&c, MIC, 1, 1, holds, act), 0);
+    check("pass used up", c.pass, 0);
+    check("pushed mic release passes", sh_key(&c, MIC, 0, 1, holds, act), 0);
+    check("no replay of the replay", c.replay, 0);
+    check("next shift + mic: a chord again", sh_key(&c, MIC, 1, 1, holds, act), 1);
+    check("shift let go first", sh_key(&c, MIC, 0, 0, holds, act), 1);
+    check("replay, shift up", c.replay_shift, 0);
+    c.replay = 0;
+
+    /* a key pressed in between (an action or not) means the hold key was used: no replay */
+    sh_key(&c, MIC, 1, 1, holds, act);
+    check("T2 (no action) passes", sh_key(&c, T2, 1, 1, holds, act), 0);
+    sh_key(&c, T2, 0, 1, holds, act);
+    sh_key(&c, MIC, 0, 1, holds, act);
+    check("used: no replay", c.replay, 0);
 }
 
 static void parsing(void)

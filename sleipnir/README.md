@@ -18,8 +18,9 @@ are lines in a text file, which you edit on the OP-1 itself (the clock screen's 
    3. `errors.txt`: only when a line couldn't be used, naming the line and why.
 2. **Leaving disk mode** reads the file again; a toast says how many shortcuts there are, or how many lines failed.
 3. **Keys:** T1 to T4, 1 to 8, MIC, COM, SEQ, REC, PLAY, STOP, LIFT, DROP, SCISSORS, LEFT, RIGHT, HELP, TEMPO, SYNTH,
-   DRUM, TAPE, MIXER, and the encoder pushes BLUE, GREEN, WHITE, ORANGE. Holding a hold key with Shift gives up what
-   Shift + that key did before; on its own it works as usual. A tapped key with no shortcut passes through.
+   DRUM, TAPE, MIXER, and the encoder pushes BLUE, GREEN, WHITE, ORANGE. Shift + a hold key still does its own job when no key is
+   tapped while it's held (0.3.3): Sleipnir passes it on as you let go of the hold key, so it acts on release, not
+   on press. On its own, without Shift, a hold key works as usual. A tapped key with no shortcut passes through.
 4. **Needs our custom core** (not published; ask in an issue), 3.3.2-vp15 or later (vp8 added these; vp10 fixed the
    disk folder when disk mode was started with Shift held; vp11 takes folder names up to 15 characters, and
    the old name `shortcuts` had 9: before it the folder was refused): `op1_setting_change` (tells the plugin at once, as its settings page
@@ -32,7 +33,7 @@ are lines in a text file, which you edit on the OP-1 itself (the clock screen's 
    replaces, orange keeps). Each change rewrites `shortcuts.txt` at once: the old line goes, the new one is added at the
    end, and comments and other lines stay. The page claims `page:t2`, so it replaces the core's demo there.
 
-Status: 0.3.1 (lines follow renamed plugins; 0.3.0: the editor page; renamed from Shortcuts: remove the old Shortcuts plugin first, and its
+Status: 0.3.3 (Shift + a hold key keeps its own job; 0.3.2: page title SLEIPNIR SHORTCUTS; 0.3.1: lines follow renamed plugins; 0.3.0: the editor page; renamed from Shortcuts: remove the old Shortcuts plugin first, and its
 `shortcuts.txt` moves to the new folder on the first start), awaiting the device test on vp15 or later. See the [manual](manual/manual.html).
 
 | Path | What |

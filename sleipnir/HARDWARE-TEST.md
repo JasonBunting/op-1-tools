@@ -84,3 +84,15 @@ is installed.
 28. With Bragi installed in place of Mouth (Bragi's device test, section 1), keep or add the line
     `SHIFT + MIC + COM = mouth.voice next` in `shortcuts.txt`. Press Shift + MIC + COM. Expected: Bragi's VOICE flips
     (the `babble` tag on Bragi's screen appears or goes away). No `errors.txt` entry for that line.
+
+## Shift + a hold key keeps its own job (0.3.3)
+
+29. Make sure a shortcut uses HELP as its hold key (on the T2 page: pick any setting, push white, then hold Shift,
+    hold Help, tap T1). Leave the clock screen (press Synth).
+30. Hold Shift, press and let go of Help, then let go of Shift. Expected: the clock screen opens, as Shift + Help
+    always did (as you let go of Help, not as you press it).
+31. Press Synth. Hold Shift, press Help, let go of Shift first, then let go of Help. Expected: the clock screen opens
+    too.
+32. Press Synth. Hold Shift, hold Help, tap T1. Expected: the shortcut's toast, and the clock screen does NOT open.
+33. Press Synth. Hold Shift, hold MIC (a hold key from step 2), let go of MIC without tapping anything. Expected:
+    whatever Shift + MIC did before Sleipnir, nothing stuck, and the next key press works normally.
