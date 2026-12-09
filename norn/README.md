@@ -4,7 +4,7 @@ A synth engine for the original OP-1 running Hundekraft 3.3.2, built from the sy
 Instruments' [Plaits](https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/manual/). Not a
 Mutable Instruments product.
 
-**Status: prototype 0.8.0 (needs our custom core, 3.3.2-vp13 or later; 0.5.2 runs on the official core).** Nine
+**Status: prototype 0.8.1 (needs our custom core, 3.3.2-vp13 or later; 0.5.2 runs on the official core).** Nine
 models, chosen with blue: the waveshaper (31%), two-operator FM (24% of the CPU for six voices), the formant model
 (25%), wave terrain (31%), and, not yet measured on the device, filtered noise, virtual analog, phase distortion,
 the kick (Plaits' analog bass drum; all four new in 0.7.0) and, new in 0.8.0, modal (Plaits' modal resonator: 24

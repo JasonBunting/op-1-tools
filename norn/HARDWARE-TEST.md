@@ -1,6 +1,7 @@
-# Norn: hardware check (0.8.0)
+# Norn: hardware check (0.8.1)
 
-0.8.0 adds MODAL (struck resonators, partly written in Blackfin assembly); 0.7.0 added ANALOG, KICK, NOISE and PHASE,
+0.8.1 brings back the three keepers' softer faces (closed eyes, one small crease on the lowest), which
+builds since 0.5.2 had lost. 0.8.0 added MODAL (struck resonators, partly written in Blackfin assembly); 0.7.0 added ANALOG, KICK, NOISE and PHASE,
 which haven't been on the device yet either. It needs the custom core **3.3.2-vp13** or later (already on the OP-1 if
 0.6.0 ran). Install `build/norn.knl` and open Norn's engine screen (T1).
 
@@ -19,5 +20,8 @@ which haven't been on the device yet either. It needs the custom core **3.3.2-vp
    - Report: the five numbers, and any "norn muted: too slow" or "audio overload".
 5. Load a Norn sound you saved before this version.
    - Expect: the same model as before.
+
+6. Look at the three figures on Norn's screen.
+   - Expect: calm faces with closed eyes; no sharp eyes or deep cuts on the lowest one.
 
 Report anything that looks wrong.
