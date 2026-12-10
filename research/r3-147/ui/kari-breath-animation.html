@@ -1,0 +1,126 @@
+<div id="kari-breath-preview">
+  <div class="viz-dotted-background">
+    <svg class="kari-screen" viewBox="0 0 800 400" role="img" aria-labelledby="kari-title kari-description">
+      <title id="kari-title">Kári’s breath, animated rotary effect concept</title>
+      <desc id="kari-description">A still face blows two curls of wind. The larger blue curl represents the horn and the smaller white curl represents bass, each with its label immediately below. Highlights move independently through the curls. The animation is a visual concept, with no audio.</desc>
+      <rect width="800" height="400" fill="#000"/>
+      <g class="readouts">
+        <g fill="#54aff4"><path d="M27 32V88" stroke="#54aff4" stroke-width="3"/><text x="39" y="55">MOTION</text><text x="39" y="87" data-motion>SLOW</text></g>
+        <g fill="#00d99b"><path d="M27 116V172" stroke="#00d99b" stroke-width="3"/><text x="39" y="139">MICS</text><text x="39" y="171">25%</text></g>
+        <g fill="#efeff1"><path d="M27 200V256" stroke="#efeff1" stroke-width="3"/><text x="39" y="223">DRIVE</text><text x="39" y="255">0%</text></g>
+        <g fill="#ff9a3d"><path d="M27 284V340" stroke="#ff9a3d" stroke-width="3"/><text x="39" y="307">MIX</text><text x="39" y="339">100%</text></g>
+      </g>
+      <g fill="none" stroke="#efeff1" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" data-face>
+        <path d="M194 107C219 88 250 91 268 112C279 124 287 146 299 173Q303 178 278 181L279 185C295 184 297 198 279 199C295 198 296 214 279 212"/>
+        <path d="M234 131L268 136M238 152C244 160 261 160 266 152"/>
+        <path d="M284 213C295 246 274 250 259 254C243 259 236 267 234 278M272 220C266 238 253 234 239 240C223 246 216 255 214 266M251 211C246 222 231 221 220 227C208 233 202 239 200 246"/>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="#719cfa" stroke-width="1.9" d="M299 197C355 199 389 172 426 180C451 188 470 192 490 190"/>
+        <path data-curl="horn" stroke="#719cfa" stroke-width="1.9" d="M490 190C548 186 554 124 520 100C480 72 434 104 448 138C460 172 504 168 506 142C508 130 496 122 486 128"/>
+        <path stroke="#efeff1" stroke-width="1.9" d="M299 203C390 202 440 271 545 270C580 270 620 270 645 266"/>
+        <path data-curl="bass" stroke="#efeff1" stroke-width="1.9" d="M645 266C674 264 677 233 660 221C640 207 617 223 624 240C630 257 652 255 653 242C654 236 648 232 643 235"/>
+        <path data-highlight="horn" stroke="#fff" stroke-width="4"/>
+        <path data-highlight="bass" stroke="#fff" stroke-width="4"/>
+      </g>
+      <g fill="none" stroke="#00d99b" stroke-width="2.2" stroke-linecap="round" transform="translate(0 -24)">
+        <rect x="744" y="162" width="17" height="29" rx="8.5"/>
+        <path d="M752.5 192V209"/>
+      </g>
+      <g fill="#00d99b" transform="translate(0 -24)"><circle cx="750" cy="172" r="1.2"/><circle cx="755" cy="172" r="1.2"/><circle cx="750" cy="177" r="1.2"/><circle cx="755" cy="177" r="1.2"/><circle cx="750" cy="182" r="1.2"/><circle cx="755" cy="182" r="1.2"/></g>
+      <g class="rotor-readouts" text-anchor="middle"><g fill="#aaa"><text x="493" y="219">HORN</text><text x="648" y="295">BASS</text></g><g fill="#efeff1"><text x="493" y="244" data-hz="horn">0.80 HZ</text><text x="648" y="320" data-hz="bass">0.65 HZ</text></g></g>
+    </svg>
+  </div>
+  <div class="viz-controls">
+    <button class="btn" type="button" data-play>Pause</button>
+    <div class="viz-row" role="group" aria-label="Rotor motion">
+      <button class="btn" type="button" data-mode="slow" aria-pressed="true">Slow</button>
+      <button class="btn" type="button" data-mode="fast" aria-pressed="false">Fast</button>
+      <button class="btn" type="button" data-mode="brake" aria-pressed="false">Brake</button>
+    </div>
+    <label class="form-check"><input class="form-check-input" type="checkbox" data-quarter><span class="form-check-label">¼-speed preview</span></label>
+  </div>
+  <div class="text-small text-muted" data-status role="status" aria-live="polite">Slow · silent visual preview</div>
+</div>
+<style>
+  #kari-breath-preview { display:grid; gap:calc(var(--font-size-base) * .75); }
+  #kari-breath-preview .kari-screen { display:block; width:100%; height:auto; background:#000; }
+  #kari-breath-preview .readouts {font: 28px 'Arial Narrow','Liberation Sans Narrow',sans-serif; font-stretch:condensed; font-weight:400;}
+  #kari-breath-preview .rotor-readouts {font: 23px 'Arial Narrow','Liberation Sans Narrow',sans-serif; font-weight:400;}
+  @media(max-width:420px) { #kari-breath-preview .rotor-readouts {font-size:28px;} }
+</style>
+<script>
+(() => {
+  const root=document.getElementById('kari-breath-preview');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const play=root.querySelector('[data-play]'), quarter=root.querySelector('[data-quarter]');
+  const motion=root.querySelector('[data-motion]'), status=root.querySelector('[data-status]');
+  const buttons=[...root.querySelectorAll('[data-mode]')];
+  const state={mode:'slow',playing:!reduced.matches,quarter:false};
+  const targets={slow:[.8,.65],fast:[6.7,5.5],brake:[0,0]};
+  const rotors=['horn','bass'].map((name,i)=>{
+    const path=root.querySelector(`[data-curl="${name}"]`);
+    return {path,length:path.getTotalLength(),mark:root.querySelector(`[data-highlight="${name}"]`),label:root.querySelector(`[data-hz="${name}"]`),speed:targets.slow[i],phase:i?.21:.64};
+  });
+  let last=0,lastReadout=0,savedSignature='';
+  function controls(){
+    play.textContent=state.playing?'Pause':'Play';
+    quarter.checked=state.quarter;
+    motion.textContent=state.mode.toUpperCase();
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode)));
+    status.textContent=`${state.playing?(state.mode==='brake'?'Coasting to a stop':state.mode==='fast'?'Fast':'Slow'):'Paused'}${state.quarter?' · ¼-speed preview':''} · silent visual preview`;
+  }
+  function draw(){
+    rotors.forEach(r=>{
+      // A single packet traverses each curl per rotor revolution. Its fade
+      // at the open ends avoids a visible jump from the inner tip to the root.
+      const at=r.phase*r.length, width=r.length*.105;
+      const start=Math.max(0,at-width/2),end=Math.min(r.length,at+width/2);
+      let d='';
+      for(let j=0;j<=12;j++){const p=r.path.getPointAtLength(start+(end-start)*j/12);d+=`${j?'L':'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`;}
+      r.mark.setAttribute('d',d);
+      r.mark.setAttribute('opacity',String(Math.min(1,r.phase/.07,(1-r.phase)/.07)));
+    });
+  }
+  function readouts(){rotors.forEach(r=>r.label.textContent=`${r.speed.toFixed(2)} HZ`);}
+  function save(){
+    const snapshot={modelContent:{design:'Kári’s breath',mode:state.mode,quarterSpeed:state.quarter},privateContent:{version:'kari-breath-v1',playing:state.playing}};
+    savedSignature=JSON.stringify(snapshot);
+    window.openai?.setWidgetState?.(snapshot)?.catch(()=>{});
+  }
+  function restore(snapshot){
+    if(!snapshot||JSON.stringify(snapshot)===savedSignature||snapshot.privateContent?.version!=='kari-breath-v1')return;
+    const m=snapshot.modelContent||{};
+    if(Object.hasOwn(targets,m.mode))state.mode=m.mode;
+    state.quarter=m.quarterSpeed===true;
+    state.playing=snapshot.privateContent.playing===true&&!reduced.matches;
+    rotors.forEach((r,i)=>r.speed=targets[state.mode][i]);
+    last=0;controls();readouts();draw();
+  }
+  play.addEventListener('click',()=>{state.playing=!state.playing;last=0;controls();save();});
+  buttons.forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.mode;controls();save();}));
+  quarter.addEventListener('change',()=>{state.quarter=quarter.checked;controls();save();});
+  reduced.addEventListener('change',()=>{if(reduced.matches){state.playing=false;controls();}});
+  document.addEventListener('visibilitychange',()=>{last=0;});
+  window.addEventListener('openai:set_globals',e=>restore(e.detail?.globals?.widgetState));
+  function frame(now){
+    const dt=last?Math.min((now-last)/1000,.05):0;last=now;
+    if(state.playing&&!document.hidden){
+      const time=dt*(state.quarter?.25:1);
+      rotors.forEach((r,i)=>{
+        const target=targets[state.mode][i];
+        const tau=state.mode==='brake'?(i?1.45:.65):(i?1.15:.55);
+        const old=r.speed;
+        r.speed=target+(r.speed-target)*Math.exp(-time/tau);
+        if(Math.abs(r.speed-target)<.004)r.speed=target;
+        r.phase=(r.phase+(old+r.speed)*.5*time)%1;
+      });
+      draw();
+      if(now-lastReadout>100){readouts();lastReadout=now;}
+      if(state.mode==='brake'&&rotors.every(r=>r.speed===0))status.textContent=`Stopped${state.quarter?' · ¼-speed preview':''} · silent visual preview`;
+    }
+    requestAnimationFrame(frame);
+  }
+  controls();draw();restore(window.openai?.widgetState);requestAnimationFrame(frame);
+})();
+</script>

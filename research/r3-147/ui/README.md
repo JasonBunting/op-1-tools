@@ -1,5 +1,13 @@
 # Rotary effect UI concepts
 
+## Current handoff — Kári’s breath
+
+Jason selected the face-and-wind direction and refined it to use a larger horn curl, smaller bass curl, close captions, and a raised microphone. Start with the [art department handoff](kari-art-handoff.md) and [browser animation](kari-breath-preview.html). The [editable animation source](kari-breath-animation.html) includes the precise geometry. Horizontal microphone travel is specified in the handoff but is not yet implemented in the preview.
+
+The [earlier Kári wind concepts](kari-wind-concepts.md) and all mechanical horn material below are design history. Their size relationships, layouts, and travel directions do not override the current handoff.
+
+## Earlier mechanical horn exploration
+
 Generated with the built-in image-generation tool on 2026-11-25. These are visual proposals, not production screen assets. Jason's direction is one naive rotating horn viewed from above at roughly 45 degrees and one microphone moving to show proximity. No cabinet or second rotor. The supplied original OP-1 screenshots establish the outline style, charcoal background, blue/green/lavender/pink palette and tall lettering.
 
 - [Option A — the little mechanism](option-a-mechanism.png): a larger physical horn and microphone with sparse supporting marks.
@@ -9,7 +17,7 @@ Both retain the four control meanings from the technical brief; SPEED labels the
 
 ## Interactive vector prototype
 
-The current design is implemented in `rotary-preview.html`, an inline interactive preview, and [rotary-screen.svg](rotary-screen.svg), a standalone vector frame. All geometry and lettering are constructed paths; there are no image textures, external fonts, libraries or network requests. The SVG has a 320 by 160 viewBox. The corner treatment follows the selected composition using custom stroke lettering, rather than tracing generated pixels or reproducing the firmware font.
+The earlier mechanical design is implemented in `rotary-preview.html`, an inline interactive preview, and [rotary-screen.svg](rotary-screen.svg), a standalone vector frame. All geometry and lettering are constructed paths; there are no image textures, external fonts, libraries or network requests. The SVG has a 320 by 160 viewBox. The corner treatment follows that earlier composition using custom stroke lettering, rather than tracing generated pixels or reproducing the firmware font.
 
 The Drive number now uses the same 13-unit letter height and stroke treatment as the other text readouts, replacing the initial 40-unit number at Jason's request. All four parameter labels already share the same height.
 
