@@ -1,7 +1,8 @@
 /* Norn's phase distortion: Plaits' phase distortion engine (plaits/dsp/engine2/phase_distortion_engine.cc with
  * plaits/dsp/oscillator/variable_shape_oscillator.h and stmlib's polyblep.h; Emilie Gillet, MIT; see NOTICE) in
- * integers for the OP-1's 88.2 kHz voices. OUT only: a sine read through a phase bent by a triangle synced to the
- * note (Plaits' AUX, the free-running modulator, is not made).
+ * integers for the OP-1's 88.2 kHz voices. OUT (pd_render): a sine read through a phase bent by a triangle synced to
+ * the note. Plaits' AUX (pd_render_aux): the same with the triangle running free, never restarted by the note, and
+ * the phase left even: the triangle's own pitch drifts against the note's, so it beats and growls where OUT is steady.
  *   harmonics : the bending triangle's frequency, a ratio of the note (Plaits' FM ratios, flat at musical ones)
  *   timbre    : how far the phase is bent: a plain sine (left) to a bright, buzzy tone (right)
  *   morph     : the triangle's slant and the phase's own asymmetry: even (left) to a ramp (right)
@@ -26,6 +27,7 @@
 #define PD_PWK      989130977              /* a pulse's narrowest: 2 f at 95.7 kHz = f x 1.842 (Q29) */
 #define PD_TAME     939674428              /* the index's taming, 3.8 f at 95.7 kHz = f x 3.501 (Q28) */
 #define PD_OUT_GAIN 22938                  /* Plaits' out_gain for this model, 0.7 (Q15) */
+#define PD_AUX_GAIN 22938                  /* and its aux_gain, 0.7 */
 
 typedef struct {
     int32_t mp, sp, next, prev;            /* master (the note) and slave (the triangle) phases, BLEP tail, last pw */
@@ -131,6 +133,55 @@ static inline void pd_render(pd_voice *v, const pd_knobs *k, int n, int32_t gain
         const int32_t asym = (pw > VA_ONE / 2 ? pw - VA_ONE / 2 : VA_ONE / 2 - pw) >> 14;
         const int32_t ph = mp + nr_mulq15(p4 - mp, va_g(asym));
         const int32_t o24 = (ph >> 6) + (nr_mulq15(ts, amt >> 8) << 4);
+        const int32_t y = fm_sin(tab, ((uint32_t)o24 << 8) + 0x40000000u);   /* Sine(x + 0.25) */
+        out[j] = (int16_t)((y * og) >> 15);
+    }
+    v->fm = k->fm; v->fs = k->fs; v->pw = k->pw; v->amt = k->amt;
+    v->mp = mp; v->sp = sp; v->next = nxt; v->prev = prev; v->high = (uint8_t)high;
+}
+
+/* Plaits' AUX (its modulator_, Render<false, true>): the triangle is not synced, so it is not faded at the note's
+ * wrap, and the phasor is the note's plain phase. Same knobs, state and numbers as pd_render. */
+static inline void pd_render_aux(pd_voice *v, const pd_knobs *k, int n, int32_t gain, int16_t *out, const int16_t *tab)
+{
+    if (!v->start) {
+        v->start = 1;
+        v->prev = k->pw;
+        v->fm = k->fm; v->fs = k->fs; v->pw = k->pw; v->amt = k->amt;
+    }
+    const int sh = 7;
+    const int32_t dfm = (k->fm - v->fm) >> sh, dfs = (k->fs - v->fs) >> sh, dpw = (k->pw - v->pw) >> sh;
+    const int32_t damt = ((k->amt - v->amt) << 8) >> sh;
+    int32_t fm = v->fm, fs = v->fs, pw = v->pw, amt = v->amt << 8;
+    int32_t su = nr_recip19(pw), sd = nr_recip19(VA_ONE - pw);
+    int32_t mp = v->mp, sp = v->sp, nxt = v->next, prev = v->prev;
+    int high = v->high;
+    const int32_t og = (gain * PD_AUX_GAIN) >> 15;
+    for (int j = 0; j < n; j++) {
+        fm += dfm; fs += dfs; amt += damt;
+        if (dpw) { pw += dpw; su = nr_recip19(pw); sd = nr_recip19(VA_ONE - pw); }
+        int32_t ts = nxt, nx = 0;
+        mp += fm;
+        if (mp >= VA_ONE) mp -= VA_ONE;
+        sp += fs;
+        for (;;) {
+            const int32_t step = nr_mulhi(su + sd, fs) << 7;           /* the slope's change, Q24 */
+            if (!high) {
+                if (sp < pw) break;
+                const int32_t t = va_frac(sp - pw, prev - pw + fs);
+                ts -= nr_mulq15(step, va_itb(t)); nx -= nr_mulq15(step, va_inb(t));
+                high = 1;
+            }
+            if (sp < VA_ONE) break;
+            sp -= VA_ONE;
+            const int32_t t = va_frac(sp, fs);
+            ts += nr_mulq15(step, va_itb(t)); nx += nr_mulq15(step, va_inb(t));
+            high = 0;
+        }
+        nx += pd_tri(sp, pw, su, sd);
+        prev = pw;
+        nxt = nx;
+        const int32_t o24 = (mp >> 6) + (nr_mulq15(ts, amt >> 8) << 4);
         const int32_t y = fm_sin(tab, ((uint32_t)o24 << 8) + 0x40000000u);   /* Sine(x + 0.25) */
         out[j] = (int16_t)((y * og) >> 15);
     }

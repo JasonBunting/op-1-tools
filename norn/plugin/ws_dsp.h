@@ -1,5 +1,7 @@
 /* Norn's waveshaper: Plaits' "waveshaping" model (plaits/dsp/engine/waveshaping_engine.cc, Emilie Gillet, MIT; see
- * NOTICE) in integers for the OP-1's 88.2 kHz voices. OUT only (Plaits' AUX, the sine / second fold, is not made).
+ * NOTICE) in integers for the OP-1's 88.2 kHz voices. ws_render is OUT. ws_render_aux is Plaits' AUX: the same slope
+ * and curve through a second fold table (ws_fold2), crossfaded from a plain sine at the note as timbre rises (all
+ * sine at the left, all fold from about three quarters).
  *
  * The chain, per sample: a band-limited slope (Plaits' Oscillator, OSCILLATOR_SHAPE_SLOPE: a triangle whose peak sits at
  * pw, with integrated-BLEP corners) -> one of five waveshaper curves, morphed (ws_shape) -> the wavefolder (ws_fold,
@@ -33,6 +35,7 @@
 #define WS_F_MAX  (1u << 30)             /* Plaits' kMaxFrequency, 0.25 cycle a sample */
 #define WS_F_MIN  (1u << 16)             /* 1.3 Hz: keeps the corner reciprocal in range */
 #define WS_OUT_GAIN 22938                /* Plaits' out_gain for this model, 0.7 (Q15) */
+#define WS_AUX_GAIN 19661                /* and its aux_gain, 0.6 */
 
 typedef struct {
     uint32_t phase;                      /* Q32 */
@@ -41,6 +44,7 @@ typedef struct {
     int32_t shape, fold;                 /* Q15: the ramped values at the end of the last block */
     uint8_t high;                        /* 1 while phase < pw (rising) */
     uint8_t start;                       /* a note: start the slope and the ramps fresh */
+    int32_t ov;                          /* AUX: the sine -> fold crossfade at the end of the last block, Q15 */
 } ws_voice;
 
 typedef struct {                         /* worked out once a block */
@@ -49,6 +53,7 @@ typedef struct {                         /* worked out once a block */
     int32_t recip;                       /* (1 << 30) / (f >> sh): t = ((over >> sh) * recip) >> 15 */
     int sh;
     int32_t shape, fold;                 /* Q15 targets */
+    int32_t ov;                          /* AUX: the crossfade's target, Q15 */
 } ws_knobs;
 
 static inline int32_t ws_clamp(int32_t x, int32_t lo, int32_t hi) { return x < lo ? lo : x > hi ? hi : x; }
@@ -91,6 +96,8 @@ static inline void ws_knobs_make(ws_knobs *k, int32_t harm, int32_t timbre, int3
     const int32_t fold_att = ws_tame(f0, (slope * inner) >> 8, 12);
     k->shape = 16384 + (((harm - 16384) * shape_att) >> 15);
     k->fold = 983 + ((((timbre * fold_att) >> 15) * 15073) >> 15);                 /* 0.03 + 0.46 x timbre x att */
+    const int32_t og = (timbre * (65534 - timbre)) >> 15;                           /* timbre (2 - timbre) */
+    k->ov = ws_clamp((og * (65534 - og)) >> 15, 0, 32767);                          /* and again */
 }
 
 /* Plaits' integrated-BLEP halves, Q15 in and out: next(t) = 0.1875 - t/2 + 1.5 (t/2)^2 - (t/2)^4 */
@@ -135,23 +142,27 @@ static inline __attribute__((always_inline)) int32_t ws_curve(const int16_t *c, 
     return c[i] + (fm_mul16(c[i + 1] - c[i], fr) >> 15);
 }
 
-/* the wavefolder: Plaits' InterpolateHermite(lut_fold + 1, index, 512), index Q15 in 0 .. 1; every term fits 16 bits
- * for this table (a, b under 128) */
-static inline __attribute__((always_inline)) int32_t ws_fold_at(int32_t index)
+/* the wavefolder: Plaits' InterpolateHermite(lut_fold + 1, index, 512) (AUX: lut_fold_2), index Q15 in 0 .. 1; every
+ * term fits 16 bits
+ * for these tables (gen_tables.py checks each) */
+static inline __attribute__((always_inline)) int32_t ws_herm(const int16_t *tab, int32_t index)
 {
     const int i = index >> 6;
     const int32_t f = (index & 63) << 9;
-    const int16_t *p = ws_fold + i;
+    const int16_t *p = tab + i;
     const int32_t xm1 = p[0], x0 = p[1], x1 = p[2], x2 = p[3];
     const int32_t c = (x1 - xm1) >> 1, v = x0 - x1, w = c + v, a = w + v + ((x2 - x0) >> 1), b = w + a;
     const int32_t u = (fm_mul16(a, f) >> 15) - b;
     const int32_t u2 = (fm_mul16(u, f) >> 15) + c;
     return (fm_mul16(u2, f) >> 15) + x0;
 }
+#define ws_fold_at(index) ws_herm(ws_fold, index)
 
 /* n samples (n = WS_BLOCK on the OP-1, a power of two): inc[j] the phase increment of each sample, gain Q15
  * (out_gain is applied too). Every per-sample multiply is 16 x 16; the corners go through ws_corners. */
-static inline void ws_render(ws_voice *v, const ws_knobs *k, const int32_t *inc, int n, int32_t gain, int16_t *out)
+static inline __attribute__((always_inline)) void ws_render_(ws_voice *v, const ws_knobs *k, const int32_t *inc, int n,
+                                                            int32_t gain, int16_t *out, const int16_t *tab,
+                                                            const int aux)
 {
     /* the slope's peak glides to the knob (a jump would step the waveform at the block's edge), kept 2f from the top
      * (Plaits' CONSTRAIN; the bottom never binds); its slopes 1 / pw and 1 / (1 - pw) and corner size from it */
@@ -173,6 +184,7 @@ static inline void ws_render(ws_voice *v, const ws_knobs *k, const int32_t *inc,
         v->high = 1;
         v->shape = k->shape;
         v->fold = k->fold;
+        v->ov = k->ov;
     }
     uint32_t phase = v->phase;
     int32_t next = v->next;
@@ -180,7 +192,9 @@ static inline void ws_render(ws_voice *v, const ws_knobs *k, const int32_t *inc,
     const int lg = 31 - __builtin_clz((unsigned)n);
     int32_t shape = v->shape << lg, fold = v->fold << lg;         /* linear ramps to the targets over the block */
     const int32_t dshape = k->shape - v->shape, dfold = k->fold - v->fold;
-    const int32_t g = (gain * WS_OUT_GAIN) >> 15;
+    const int32_t g = (gain * (aux ? WS_AUX_GAIN : WS_OUT_GAIN)) >> 15;
+    int32_t ov = v->ov << lg;
+    const int32_t dov = k->ov - v->ov;
 
     for (int j = 0; j < n; j++) {
         int32_t this_s = next, blep = 0;
@@ -207,7 +221,15 @@ static inline void ws_render(ws_voice *v, const ws_knobs *k, const int32_t *inc,
         const int32_t a = ws_curve(ws_shape[si], wi, wfr), b = ws_curve(ws_shape[si + 1], wi, wfr);
         const int32_t mix = a + (fm_mul16((b - a) >> 1, sfr) >> 14);   /* curves differ by up to 43,107: halved */
         const int32_t index = ws_clamp((fm_mul16(mix, fold >> lg) >> 15) + 16384, 0, 32767);
-        const int32_t y = ws_clamp(ws_fold_at(index), -32767, 32767);
+        int32_t y;
+        if (aux) {
+            /* the sine: Plaits' second, even triangle through its sine is cos(2 pi phase), a sample late as the slope
+             * is; then towards minus the second fold */
+            ov += dov;
+            const int32_t sine = fm_sin(tab, old + 0x40000000u);
+            const int32_t f2 = -ws_clamp(ws_herm(ws_fold2, index), -32767, 32767);
+            y = sine + (fm_mul16((f2 - sine) >> 1, ov >> lg) >> 14);
+        } else y = ws_clamp(ws_fold_at(index), -32767, 32767);
         out[j] = (int16_t)(fm_mul16(y, g) >> 15);
     }
     v->phase = phase;
@@ -215,6 +237,18 @@ static inline void ws_render(ws_voice *v, const ws_knobs *k, const int32_t *inc,
     v->high = (uint8_t)high;
     v->shape = k->shape;
     v->fold = k->fold;
+    v->ov = k->ov;
+}
+
+static inline void ws_render(ws_voice *v, const ws_knobs *k, const int32_t *inc, int n, int32_t gain, int16_t *out)
+{
+    ws_render_(v, k, inc, n, gain, out, 0, 0);
+}
+/* Plaits' AUX (aux_gain applied); tab: the quarter sine (op1_sin_tab() on the device, fm_sine_q on a host) */
+static inline void ws_render_aux(ws_voice *v, const ws_knobs *k, const int32_t *inc, int n, int32_t gain, int16_t *out,
+                                 const int16_t *tab)
+{
+    ws_render_(v, k, inc, n, gain, out, tab, 1);
 }
 
 #endif

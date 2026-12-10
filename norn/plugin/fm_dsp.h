@@ -1,5 +1,6 @@
 /* Norn's FM: Plaits' "two operator FM" model (plaits/dsp/engine/fm_engine.cc, Emilie Gillet, MIT; see NOTICE) in
- * integers for the OP-1's 88.2 kHz voices. OUT only (Plaits' AUX, the sub-octave sine, is not made).
+ * integers for the OP-1's 88.2 kHz voices. fm_render is OUT; fm_render_aux is Plaits' AUX: a sine an octave below
+ * the note, its phase bent by the carrier (a quarter of the carrier's own index), through the same FIR.
  *
  * The chain, per oversampled step: a modulator sine (with feedback) phase-modulates a carrier sine at the note's pitch.
  * The knobs (Plaits names):
@@ -26,6 +27,7 @@
 
 #define FM_BLOCK     128
 #define FM_OUT_GAIN  19661                /* Plaits' out_gain for this model, 0.6 (Q15) */
+#define FM_AUX_GAIN  19661                /* and its aux_gain, 0.6 */
 #define FM_MOD_MAX   0x7FFF0000u          /* the modulator below the oversampled Nyquist; mod >> 16 fits int16 */
 #define FM_CAR_MAX   (1u << 28)           /* the carrier increment kept below 2^28 (12 kHz) for fm_mul_q16 */
 #define FM_TAME_INC  50960237u            /* 2,093 Hz (Plaits' note 96) at 176.4 kHz: taming starts here */
@@ -38,6 +40,7 @@ typedef struct {
     int32_t prev;                         /* the output, low-passed, fed back (Q15) */
     int32_t p0, p1;                       /* the FIR's last two oversampled samples */
     uint8_t start;
+    uint32_t sph;                         /* AUX: the sub's phase */
 } fm_voice;
 
 typedef struct {                          /* worked out once a block */
@@ -151,24 +154,35 @@ static inline __attribute__((always_inline)) int32_t fm_step(const int16_t *tab,
     *prev = p + (fm_mul16((car - p) >> 1, FM_LP2) >> 15);
     return car;
 }
+/* AUX: the same step, then the sub: a sine at half the carrier's increment, bent by amount x carrier / 4 */
+static inline __attribute__((always_inline)) int32_t fm_step_sub(const int16_t *tab, uint32_t *mph, uint32_t *cph,
+                                                                 uint32_t *sph, int32_t *prev, uint32_t mod,
+                                                                 uint32_t mod16, uint32_t c, int32_t pf, int32_t mfb,
+                                                                 int32_t amount)
+{
+    const int32_t car = fm_step(tab, mph, cph, prev, mod, mod16, c, pf, mfb, amount);
+    *sph += c >> 1;
+    return fm_sin(tab, *sph + ((uint32_t)fm_mul16(amount, car) << 1));              /* Q29 cycles / 4 -> Q32 */
+}
 
 /* render n (<= 128, a power of two for the ramps when 128) samples at 88.2 kHz; inc: per-sample increments; gain:
  * Q15 level (velocity etc.), Plaits' out_gain applied here */
-static inline void fm_render(fm_voice *v, const fm_knobs *k, const int32_t *inc, int n, int32_t gain, int16_t *out,
-                             const int16_t *tab)
+static inline __attribute__((always_inline)) void fm_render_(fm_voice *v, const fm_knobs *k, const int32_t *inc, int n,
+                                                            int32_t gain, int16_t *out, const int16_t *tab,
+                                                            const int aux)
 {
     if (v->start) {
-        v->cph = v->mph = 0; v->prev = 0; v->p0 = v->p1 = 0;
+        v->cph = v->mph = v->sph = 0; v->prev = 0; v->p0 = v->p1 = 0;
         v->mod = k->mod; v->amount = k->amount; v->pf = k->pf; v->mfb = k->mfb;
         v->start = 0;
     }
-    const int32_t g = (gain * FM_OUT_GAIN) >> 15;
+    const int32_t g = (gain * (aux ? FM_AUX_GAIN : FM_OUT_GAIN)) >> 15;
     /* the ramps: value << 7 plus a step a sample, so a 128-sample block lands on the target */
     int32_t amount7 = v->amount << 7, pf7 = v->pf << 7, mfb7 = v->mfb << 7;
     const int32_t d_amount = k->amount - v->amount, d_pf = k->pf - v->pf, d_mfb = k->mfb - v->mfb;
     uint32_t mod = v->mod;
     const int32_t d_mod = ((int32_t)(k->mod - v->mod)) >> 7;
-    uint32_t cph = v->cph, mph = v->mph;
+    uint32_t cph = v->cph, mph = v->mph, sph = v->sph;
     int32_t prev = v->prev, p0 = v->p0, p1 = v->p1;
 
     for (int j = 0; j < n; j++) {
@@ -176,15 +190,33 @@ static inline void fm_render(fm_voice *v, const fm_knobs *k, const int32_t *inc,
         const int32_t amount = amount7 >> 7, pf = pf7 >> 7, mfb = mfb7 >> 7;
         const uint32_t c1 = (uint32_t)inc[j] >> 1, c2 = (uint32_t)inc[j] - c1;
         const uint32_t mod16 = mod >> 16;
-        const int32_t s0 = fm_step(tab, &mph, &cph, &prev, mod, mod16, c1, pf, mfb, amount);
-        const int32_t s1 = fm_step(tab, &mph, &cph, &prev, mod, mod16, c2, pf, mfb, amount);
+        int32_t s0, s1;
+        if (aux) {
+            s0 = fm_step_sub(tab, &mph, &cph, &sph, &prev, mod, mod16, c1, pf, mfb, amount);
+            s1 = fm_step_sub(tab, &mph, &cph, &sph, &prev, mod, mod16, c2, pf, mfb, amount);
+        } else {
+            s0 = fm_step(tab, &mph, &cph, &prev, mod, mod16, c1, pf, mfb, amount);
+            s1 = fm_step(tab, &mph, &cph, &prev, mod, mod16, c2, pf, mfb, amount);
+        }
         const int32_t y = (p0 + 3 * p1 + 3 * s0 + s1) >> 3;
         p0 = s0; p1 = s1;
         out[j] = (int16_t)fm_clamp(fm_mul16(y, g) >> 15, -32767, 32767);
     }
-    v->cph = cph; v->mph = mph; v->prev = prev; v->p0 = p0; v->p1 = p1;
+    v->cph = cph; v->mph = mph; v->sph = sph; v->prev = prev; v->p0 = p0; v->p1 = p1;
     if (n == FM_BLOCK) { v->mod = k->mod; v->amount = k->amount; v->pf = k->pf; v->mfb = k->mfb; }
     else { v->mod = mod; v->amount = amount7 >> 7; v->pf = pf7 >> 7; v->mfb = mfb7 >> 7; }
+}
+
+static inline void fm_render(fm_voice *v, const fm_knobs *k, const int32_t *inc, int n, int32_t gain, int16_t *out,
+                             const int16_t *tab)
+{
+    fm_render_(v, k, inc, n, gain, out, tab, 0);
+}
+/* Plaits' AUX: the sub-octave sine (aux_gain applied) */
+static inline void fm_render_aux(fm_voice *v, const fm_knobs *k, const int32_t *inc, int n, int32_t gain, int16_t *out,
+                                 const int16_t *tab)
+{
+    fm_render_(v, k, inc, n, gain, out, tab, 1);
 }
 
 #endif

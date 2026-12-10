@@ -2,6 +2,10 @@
  * detent in alphabetical order; a sound saves the model's permanent id (norn_models.h), so adding models moves none.
  *   blue   : the model, nine so far (norn_models.h); each model's header (ws, fm, gr, wt, nz, va, pd, bd, md_dsp.h)
  *            says what its green (HARMONICS), white (TIMBRE) and orange (MORPH) do, as on Plaits
+ *   blue's page 2 (push blue; preset word 5, two steps): the output, OUT (the model's main sound, as before, and what
+ *            an unset word plays) or AUX (Plaits' second output of the same model and knobs: each model's header says
+ *            what). A voice renders one of the two; record a part once with each for both.
+ * A model too heavy for six voices plays fewer (norn_cap.h): the kick plays one, a new hit cutting the last.
  * The screen (norn_screen.c, norn.svg): three keepers holding the weave; this side tells it which notes play
  * (norn_activity.h).
  * Hundekraft 3.3.2. Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see
@@ -20,6 +24,7 @@
 #include "norn_level.h"
 #include "norn_activity.h"
 #include "norn_models.h"
+#include "norn_cap.h"
 
 typedef struct {
     union {                                           /* one model plays at a time: a change clears its state */
@@ -32,27 +37,41 @@ typedef struct {
         pd_voice pd;
         bd_voice bd;
         md_voice md;
+        gz_voice gz;                                  /* AUX voices with their own state */
+        bdx_voice bdx;
     } u;
-    uint8_t model;
+    uint8_t model;                                    /* the model, + PL_AUX when it plays AUX */
 } pl_voice;
+#define PL_AUX 0x80
 
 static pl_voice voices[OP1_VOICES];
+static nr_caps caps;                                  /* which voices a capped model has cut (norn_cap.h) */
+typedef char pl_cap_voices[NR_CAP_VOICES == OP1_VOICES ? 1 : -1];
 
 volatile uint8_t nr_held, nr_seq;
 volatile uint32_t nr_seen[8];
 
-/* blue -> a model, by its id (norn_models.h) */
-static int pl_model(int32_t blue) { return nr_model_of(blue); }
+/* blue -> a model, by its id (norn_models.h), and blue's page 2 -> OUT or AUX */
+static int pl_model(const int16_t *params)
+{
+    return nr_model_of(params[0]) | (nr_aux_of(params[OP1_ENG_PAGE_WORD(0)]) ? PL_AUX : 0);
+}
 
-/* a note, or blue moved to another model during one: that model starts fresh (a new model's state from zero) */
+/* a note, or blue moved to another model (or the output changed) during one: it starts fresh, its state from zero */
 static void pl_start(pl_voice *v, int model)
 {
     if (model != v->model) {
         uint8_t *p = (uint8_t *)&v->u;
         for (unsigned k = 0; k < sizeof v->u; k++) p[k] = 0;
         v->model = (uint8_t)model;
+        if (model == (PL_VA | PL_AUX)) va_voice_aux_init(&v->u.va);
     }
-    switch (model) {
+    switch (model) {                                  /* the two AUX voices with their own state */
+    case PL_GR | PL_AUX: gz_voice_note(&v->u.gz); return;
+    case PL_BD | PL_AUX: bdx_voice_note(&v->u.bdx); return;
+    default: break;
+    }
+    switch (model & ~PL_AUX) {
     case PL_WS: ws_voice_note(&v->u.ws); break;
     case PL_FM: fm_voice_note(&v->u.fm); break;
     case PL_GR: gr_voice_note(&v->u.gr); break;
@@ -70,7 +89,9 @@ static void pl_note_on(void *self, const int16_t *params)
 {
     int i = op1_voice_index(self);
     if (i < 0 || i >= OP1_VOICES) return;
-    pl_start(&voices[i], pl_model(params[0]));
+    const int model = pl_model(params);
+    pl_start(&voices[i], model);
+    nr_cap_start(&caps, i, model & ~PL_AUX);
     nr_held |= (uint8_t)(1u << i);
     nr_seq++;
 }
@@ -81,16 +102,90 @@ static void pl_note_off(void *self)                   /* T2's release: the sound
     if (i >= 0 && i < OP1_VOICES) nr_held &= (uint8_t)~(1u << i);
 }
 
+/* Plaits' AUX of a model (each header's *_aux, gz_ and bdx_) */
+static void pl_render_aux(pl_voice *v, int model, int16_t *out, const int16_t *params, const int32_t *inc, int32_t gain)
+{
+    switch (model) {
+    case PL_WS: {
+        ws_knobs k;
+        ws_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
+        ws_render_aux(&v->u.ws, &k, inc, OP1_BLOCK, gain, out, op1_sin_tab());
+        break;
+    }
+    case PL_GR: {
+        gz_knobs k;
+        gz_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0], op1_sin_tab());
+        gz_render(&v->u.gz, &k, inc, OP1_BLOCK, gain, out, op1_sin_tab());
+        break;
+    }
+    case PL_WT: {
+        wt_knobs k;
+        wt_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[OP1_BLOCK - 1]);
+        wt_render_aux(&v->u.wt, &k, inc, OP1_BLOCK, gain, out, op1_sin_tab());
+        break;
+    }
+    case PL_NZ: {
+        nz_knobs k;
+        nz_knobs_make_aux(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
+        nz_render_aux(&v->u.nz, &k, OP1_BLOCK, gain, out);
+        break;
+    }
+    case PL_VA: {
+        va_knobs k;
+        va_knobs_make_aux(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
+        va_render_aux(&v->u.va, &k, OP1_BLOCK, gain, out);
+        break;
+    }
+    case PL_PD: {
+        pd_knobs k;
+        pd_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
+        pd_render_aux(&v->u.pd, &k, OP1_BLOCK, gain, out, op1_sin_tab());
+        break;
+    }
+    case PL_BD: {
+        bdx_knobs k;
+        bdx_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
+        bdx_render(&v->u.bdx, &k, OP1_BLOCK, gain, out, op1_sin_tab());
+        break;
+    }
+    case PL_MD: {
+        md_knobs k;
+        md_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
+        md_render_aux(&v->u.md, &k, OP1_BLOCK, gain, out);
+        break;
+    }
+    default: {
+        fm_knobs k;
+        fm_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[OP1_BLOCK - 1]);
+        fm_render_aux(&v->u.fm, &k, inc, OP1_BLOCK, gain, out, op1_sin_tab());
+        break;
+    }
+    }
+}
+
+static void pl_render(pl_voice *v, int model, int16_t *out, const int16_t *params, const int32_t *inc, int32_t gain);
+
 static void pl_render_cb(void *self, int16_t *out, const int16_t *params)
 {
     int i = op1_voice_index(self);
     if (i < 0 || i >= OP1_VOICES) { for (int j = 0; j < OP1_BLOCK; j++) out[j] = 0; return; }
     pl_voice *v = &voices[i];
+    if (!nr_cap_block(&caps, i, out, OP1_BLOCK)) return;   /* cut by a newer note of a capped model: silent, unseen */
     nr_seen[i] = op1_cycles();
     const int32_t *inc = OP1_PITCH_INC;
     const int32_t gain = (NORN_GAIN * op1_voice_vel_gain(self)) >> 15;
-    const int model = pl_model(params[0]);
-    if (model != v->model) pl_start(v, model);       /* blue moved during the note */
+    const int model = pl_model(params);
+    if (model != v->model) {                          /* blue, or the output, moved during the note */
+        pl_start(v, model);
+        if ((model & ~PL_AUX) != caps.model[i]) nr_cap_start(&caps, i, model & ~PL_AUX);
+    }
+    pl_render(v, model, out, params, inc, gain);
+    nr_cap_fade(&caps, i, out, OP1_BLOCK);
+}
+
+static void pl_render(pl_voice *v, int model, int16_t *out, const int16_t *params, const int32_t *inc, int32_t gain)
+{
+    if (model & PL_AUX) { pl_render_aux(v, model & ~PL_AUX, out, params, inc, gain); return; }
     switch (model) {
     case PL_WS: {
         ws_knobs k;
@@ -149,5 +244,7 @@ static void pl_render_cb(void *self, int16_t *out, const int16_t *params)
     }
 }
 
+/* a push of blue: its page 2, the output, in two steps a detent apart (word 5) */
 const op1_engine_t ENGINE_norn = { pl_note_on, pl_render_cb, pl_note_off,
-                                    { OP1_PRESS_NONE, OP1_PRESS_NONE, OP1_PRESS_NONE, OP1_PRESS_NONE } };
+                                    { OP1_PRESS_PAGE_STEPS(NR_OUTPUTS), OP1_PRESS_NONE, OP1_PRESS_NONE,
+                                      OP1_PRESS_NONE } };

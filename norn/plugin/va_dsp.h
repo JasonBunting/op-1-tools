@@ -1,7 +1,7 @@
 /* Norn's virtual analog: Plaits' virtual analog engine (plaits/dsp/engine/virtual_analog_engine.cc, VA_VARIANT 2, with
  * plaits/dsp/oscillator/variable_shape_oscillator.h, variable_saw_oscillator.h and stmlib's polyblep.h; Emilie Gillet,
- * MIT; see NOTICE) in integers for the OP-1's 88.2 kHz voices. OUT only: a hard-synced square and a variable saw,
- * mixed (Plaits' AUX, the "monster sync" pair, is not made).
+ * MIT; see NOTICE) in integers for the OP-1's 88.2 kHz voices. OUT (va_render): a hard-synced square and a variable
+ * saw, mixed. Plaits' AUX (va_knobs_make_aux, va_render_aux, at the end): its "monster sync" pair.
  *   harmonics : the saw's detune from the note: 0, a fifth, an octave, an octave and a fifth, two octaves, either way
  *               (centre: unison), with flat spots at each interval
  *   timbre    : the square: silent (left), its width (to a quarter), then hard sync sweeping up 4 octaves (right)
@@ -27,6 +27,10 @@
 #define VA_PWK      1978261954             /* a pulse's narrowest: 2 f at 47.9 kHz = f x 3.685 (Q29) */
 #define VA_NOTCH    3355443                /* kVariableSawNotchDepth 0.2, Q24 */
 #define VA_OUT_GAIN 26214                  /* Plaits' out_gain for this model, 0.8 (Q15) */
+#define VA_AUX_GAIN 26214                  /* and its aux_gain, 0.8 */
+#define VA_FMAX44   291397584              /* AUX, at 44.1 kHz: the same top frequency, a sample (Q30) */
+
+typedef struct { int32_t mp, sp, next, prev; uint8_t high; } va_osc;   /* AUX: one synced oscillator */
 
 typedef struct {
     int32_t sp, snext, sprev;              /* the saw: phase, BLEP tail, last pw */
@@ -34,10 +38,15 @@ typedef struct {
     int32_t fs, pws, tri;                  /* last block's saw frequency, pw, triangle amount (Q15) */
     int32_t fm, fq, pwq, gq, gs;           /* and the square's master and slave frequencies, pw; the mix (Q15) */
     uint8_t shigh, qhigh, start;
+    /* AUX: the two synced oscillators, and last block's frequencies, pulse width and shape */
+    va_osc xa, xb;
+    int32_t xfm1, xfq1, xfm2, xfq2, xpw, xshape;
+    int32_t xlast;                         /* the last 44.1 kHz sample, for the halfway points (Q15 << 8) */
 } va_voice;
 
 typedef struct {
     int32_t fs, pws, tri, fm, fq, pwq, gq, gs;
+    int32_t xfm1, xfq1, xfm2, xfq2, xpw, xshape;   /* AUX (va_knobs_make_aux) */
 } va_knobs;
 
 static inline void va_voice_note(va_voice *v) { (void)v; }   /* free-running, as in Plaits */
@@ -202,5 +211,155 @@ static inline void va_render(va_voice *v, const va_knobs *k, int n, int32_t gain
     v->fm = k->fm; v->fq = k->fq; v->pwq = k->pwq; v->gq = k->gq; v->gs = k->gs;
     v->sp = sp; v->snext = snext; v->sprev = sprev; v->mp = mp; v->qp = qp; v->qnext = qnext; v->qprev = qprev;
     v->shigh = (uint8_t)shigh; v->qhigh = (uint8_t)qhigh;
+}
+
+/* ---- Plaits' AUX: "monster sync" ----
+ * Two of Plaits' variable-shape oscillators, each hard-synced: one restarted by the note, the other by the note
+ * detuned by harmonics (OUT's saw interval); both run up to 4 octaves above their masters by timbre. The output is half
+ * their difference: at unison (harmonics centre) with the same phases they cancel, and any interval beats.
+ *   harmonics : the second pair's interval from the note (as OUT's saw)
+ *   timbre    : the sync sweep, timbre^2 x 4 octaves
+ *   morph     : the wave: triangle (left) through saw (a third) to a square narrowing to a pulse (right)
+ * Numbers as above. Changes from Plaits, besides OUT's: it runs at 44.1 kHz (near Plaits' own 47.9 kHz; two synced
+ * oscillators a sample at 88.2 kHz cost up to 2.4 x a voice's budget); the two oscillators share one pulse width,
+ * held off its edges by the faster of the two (Plaits holds each by its own; they differ only near the top of the sync
+ * sweep); and a BLEP's time comes from the frequency's reciprocal, made once a block, unless the frequency moved over
+ * 3 % in that block (then it is divided, as OUT's).
+ * A fresh voice starts the second pair a quarter cycle ahead (va_voice_aux_init), as Plaits' Init does: without it,
+ * unison would cancel to silence. */
+static inline void va_voice_aux_init(va_voice *v) { v->xb.mp = VA_ONE / 4; }   /* on a zeroed voice */
+
+static inline int32_t va_fclamp44(uint32_t f) { return f > VA_FMAX44 ? VA_FMAX44 : (int32_t)f; }
+static inline void va_knobs_make_aux(va_knobs *k, int32_t harm, int32_t timbre, int32_t morph, uint32_t inc0)
+{
+    harm = nr_clamp(harm, 0, 32767); timbre = nr_clamp(timbre, 0, 32767); morph = nr_clamp(morph, 0, 32767);
+    const int32_t sync8 = (((timbre * timbre) >> 15) * 48 * 256) >> 15;   /* timbre^2 x 48 semitones */
+    const int32_t det8 = va_detune(harm);
+    k->xfm1 = va_fclamp44(inc0 >> 1);                                    /* a 44.1 kHz sample, Q30 */
+    k->xfq1 = va_fclamp44(nr_inc_semis(inc0, sync8) >> 1);
+    k->xfm2 = va_fclamp44(nr_inc_semis(inc0, det8) >> 1);
+    k->xfq2 = va_fclamp44(nr_inc_semis(inc0, det8 + sync8) >> 1);
+    k->xshape = nr_clamp((morph * 3) >> 1, 0, 32767);                    /* 1.5 morph, 0 .. 1 */
+    /* pw 0.5 + 1.46 (morph - 0.66), 0.5 .. 0.995 */
+    const int32_t pw = nr_clamp(VA_ONE / 2 + (int32_t)(((int64_t)(morph - 21626) * 1567663063) >> 15),
+                                VA_ONE / 2, 1068373115);
+    const int32_t ff = k->xfq1 > k->xfq2 ? k->xfq1 : k->xfq2;
+    if (ff >= VA_FMAX44) k->xpw = VA_ONE / 2;
+    else { const int32_t lo = nr_mulhi(ff, VA_PWK) << 2; k->xpw = nr_clamp(pw, lo, VA_ONE - lo); }   /* 2 f at 47.9 kHz */
+}
+
+/* one sample of a synced VariableShapeOscillator (Q24, 0 .. 1; the output is 2 x - 1): fm, fs the master's and its own
+ * frequency, su, sd the slopes 1 / pw and 1 / (1 - pw) (Q19), ta, qa the triangle and square amounts (Q15) */
+static inline int32_t va_naive(int32_t p, int32_t pw, int32_t su, int32_t sd, int32_t ta, int32_t qa)
+{
+    int32_t s = p >> 6;
+    if (qa) s += nr_mulq15((p < pw ? 0 : VA_ONE24) - s, va_g(qa));      /* only one of the two is ever on */
+    if (ta) {
+        const int32_t tri = p < pw ? nr_mulhi(p, su) << 7 : VA_ONE24 - (nr_mulhi(p - pw, sd) << 7);
+        s += nr_mulq15(tri - s, va_g(ta));
+    }
+    return s;
+}
+/* a BLEP's time without its division: a frequency's reciprocal, made once a block (va_rcp), times num. r 0: divide.
+ * den >> sh is 15 bits, r = 2^30 / it (16 bits), so (num >> sh) r fits 32 bits with num up to 2 den. */
+typedef struct { uint32_t r; int sh; } va_rc;
+static inline va_rc va_rcp(int32_t f, int32_t was)
+{
+    va_rc c = { 0, 0 };
+    const int32_t d = f > was ? f - was : was - f;
+    if (f < 1 << 10 || d > f >> 5) return c;             /* moved over 3 % this block (or next to 0): the division */
+    while (f >> c.sh >= 1 << 15) c.sh++;
+    c.r = (1u << 30) / (uint32_t)(f >> c.sh);
+    return c;
+}
+static inline __attribute__((always_inline)) int32_t va_fr(int32_t num, int32_t den, va_rc c)
+{
+    if (!c.r) return va_frac(num, den);
+    if (num <= 0) return 0;
+    if (num >= den) return 32768;                        /* keeps the product inside 32 bits */
+    const uint32_t t = ((uint32_t)(num >> c.sh) * c.r) >> 15;
+    return t > 32768u ? 32768 : (int32_t)t;
+}
+/* cm, cs: va_rcp of the master's and its own frequency */
+static inline __attribute__((always_inline)) int32_t va_vso(va_osc *o, int32_t fm, int32_t fs, int32_t pw,
+                                                            int32_t su, int32_t sd, int32_t ta, int32_t qa,
+                                                            va_rc cm, va_rc cs)
+{
+    int32_t ts = o->next, nx = 0, rt = 0, sp = o->sp;
+    int reset = 0, during = 0, high = o->high;
+    o->mp += fm;
+    if (o->mp >= VA_ONE) {
+        o->mp -= VA_ONE;
+        rt = va_fr(o->mp, fm, cm);
+        int32_t at = sp + nr_mulq15(fs, va_g(32768 - rt));
+        reset = 1;
+        if (at >= VA_ONE) { at -= VA_ONE; during = 1; }
+        if (!high && at >= pw) during = 1;
+        const int32_t val = va_naive(at, pw, su, sd, ta, qa);
+        ts -= nr_mulq15(val, va_tb(rt)); nx -= nr_mulq15(val, va_nb(rt));
+    }
+    sp += fs;
+    while (during || !reset) {
+        if (!high) {
+            if (sp < pw) break;
+            const int32_t t = o->prev == pw ? va_fr(sp - pw, fs, cs) : va_frac(sp - pw, o->prev - pw + fs);
+            if (qa) { ts += (va_tb(t) * qa) >> 6; nx += (va_nb(t) * qa) >> 6; }
+            if (ta) {
+                const int32_t step = nr_mulq15(nr_mulhi(su + sd, fs) << 7, va_g(ta));
+                ts -= nr_mulq15(step, va_itb(t)); nx -= nr_mulq15(step, va_inb(t));
+            }
+            high = 1;
+        }
+        if (sp < VA_ONE) break;
+        sp -= VA_ONE;
+        const int32_t t = va_fr(sp, fs, cs);
+        ts -= (va_tb(t) * (32768 - ta)) >> 6; nx -= (va_nb(t) * (32768 - ta)) >> 6;
+        if (ta) {
+            const int32_t step = nr_mulq15(nr_mulhi(su + sd, fs) << 7, va_g(ta));
+            ts += nr_mulq15(step, va_itb(t)); nx += nr_mulq15(step, va_inb(t));
+        }
+        high = 0;
+    }
+    if (reset) { sp = nr_mulq15(fs, va_g(rt)); high = 0; }
+    nx += va_naive(sp, pw, su, sd, ta, qa);
+    o->prev = pw; o->next = nx; o->sp = sp; o->high = (uint8_t)high;
+    return ts;
+}
+
+/* n samples (n = VA_BLOCK; n / 2 are worked out, at 44.1 kHz, then up to 88.2 kHz by halfway points as modal does)
+ * from va_knobs_make_aux's knobs, gain Q15 (aux_gain applied too) */
+static inline void va_render_aux(va_voice *v, const va_knobs *k, int n, int32_t gain, int16_t *out)
+{
+    if (!v->start) {
+        v->start = 1;
+        v->xa.prev = v->xb.prev = k->xpw;
+        v->xfm1 = k->xfm1; v->xfq1 = k->xfq1; v->xfm2 = k->xfm2; v->xfq2 = k->xfq2; v->xpw = k->xpw;
+        v->xshape = k->xshape;
+    }
+    const int sh = 6;
+    const int32_t dm1 = (k->xfm1 - v->xfm1) >> sh, dq1 = (k->xfq1 - v->xfq1) >> sh;
+    const int32_t dm2 = (k->xfm2 - v->xfm2) >> sh, dq2 = (k->xfq2 - v->xfq2) >> sh;
+    const int32_t dpw = (k->xpw - v->xpw) >> sh, dshape = ((k->xshape - v->xshape) << 8) >> sh;
+    int32_t m1 = v->xfm1, q1 = v->xfq1, m2 = v->xfm2, q2 = v->xfq2, pw = v->xpw, shape = v->xshape << 8;
+    int32_t su = nr_recip19(pw), sd = nr_recip19(VA_ONE - pw);
+    const int32_t og = (gain * VA_AUX_GAIN) >> 15;
+    const va_rc cm1 = va_rcp(k->xfm1, v->xfm1), cq1 = va_rcp(k->xfq1, v->xfq1);
+    const va_rc cm2 = va_rcp(k->xfm2, v->xfm2), cq2 = va_rcp(k->xfq2, v->xfq2);
+    int32_t last = v->xlast;
+    for (int j = 0; j < n / 2; j++) {
+        m1 += dm1; q1 += dq1; m2 += dm2; q2 += dq2; shape += dshape;
+        if (dpw) { pw += dpw; su = nr_recip19(pw); sd = nr_recip19(VA_ONE - pw); }
+        const int32_t s15 = shape >> 8;
+        const int32_t ta = nr_clamp(32768 - 2 * s15, 0, 32768), qa = nr_clamp(2 * s15 - 32768, 0, 32768);
+        const int32_t a = va_vso(&v->xa, m1, q1, pw, su, sd, ta, qa, cm1, cq1);
+        const int32_t b = va_vso(&v->xb, m2, q2, pw, su, sd, ta, qa, cm2, cq2);
+        const int32_t y = b - a;                                         /* ((2 b - 1) - (2 a - 1)) / 2 */
+        const int32_t p = nr_clamp(y >> 9, -65536, 65535) * og >> 7;     /* Q15 << 8 */
+        out[2 * j] = (int16_t)nr_clamp((last + p) >> 9, -32768, 32767);
+        out[2 * j + 1] = (int16_t)nr_clamp(p >> 8, -32768, 32767);
+        last = p;
+    }
+    v->xlast = last;
+    v->xfm1 = k->xfm1; v->xfq1 = k->xfq1; v->xfm2 = k->xfm2; v->xfq2 = k->xfq2; v->xpw = k->xpw; v->xshape = k->xshape;
 }
 #endif

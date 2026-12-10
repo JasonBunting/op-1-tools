@@ -1,6 +1,6 @@
 /* Norn's wave terrain: Plaits' "wave terrain" model (plaits/dsp/engine2/wave_terrain_engine.cc, Emilie Gillet, MIT;
- * see NOTICE) in integers for the OP-1's 88.2 kHz voices. OUT only (Plaits' AUX, a sine of the path plus height, is
- * not made).
+ * see NOTICE) in integers for the OP-1's 88.2 kHz voices. wt_render is OUT, the height; wt_render_aux is Plaits' AUX:
+ * a sine whose phase is the point's y plus its height (half a cycle for each unit), so the terrain bends a sine.
  *
  * A point circles at the note's pitch over a surface z = f(x, y); its height is the output. The knobs (Plaits names):
  *   harmonics : the terrain, morphing through eight (five formulas, three made of Plaits' wavetables)
@@ -28,6 +28,7 @@
 
 #define WT_BLOCK     128
 #define WT_OUT_GAIN  22938                /* Plaits' out_gain for this model, 0.7 (Q15) */
+#define WT_AUX_GAIN  22938                /* and its aux_gain, 0.7 */
 #define WT_DC        23                   /* the DC blocker: 2 pi 10 Hz / 88.2 kHz, Q15 */
 #define WT_TERRAINS  8
 #define WT_Z_STEP    2048                 /* the most the terrain position moves in a block, Q12 */
@@ -140,8 +141,9 @@ static void __attribute__((noinline)) wt_terrain(int which, const int16_t *xs, c
 
 /* render n (<= 128, a power of two) samples at 88.2 kHz; inc: per-sample increments; gain: Q15 level, Plaits'
  * out_gain applied here; tab: the quarter sine (op1_sin_tab() on the device, fm_sine_q on a host) */
-static inline void wt_render(wt_voice *v, const wt_knobs *k, const int32_t *inc, int n, int32_t gain, int16_t *out,
-                             const int16_t *tab)
+static inline __attribute__((always_inline)) void wt_render_(wt_voice *v, const wt_knobs *k, const int32_t *inc, int n,
+                                                            int32_t gain, int16_t *out, const int16_t *tab,
+                                                            const int aux)
 {
     static int16_t xs[WT_BLOCK], ys[WT_BLOCK], za[WT_BLOCK], zb[WT_BLOCK];   /* voices render one at a time */
     if (v->start) {
@@ -175,25 +177,45 @@ static inline void wt_render(wt_voice *v, const wt_knobs *k, const int32_t *inc,
 
     int32_t z = (z0 - (pair << 12)) << lg;
     const int32_t dz = z1 - z0;
-    const int32_t g = (gain * WT_OUT_GAIN) >> 15;
+    const int32_t g = (gain * (aux ? WT_AUX_GAIN : WT_OUT_GAIN)) >> 15;
     int32_t lp = v->lp;
     if (v->start) {                                              /* the blocker starts at the first sample: no thump */
         const int32_t fr = fm_clamp((z0 - (pair << 12)) << 3, 0, 32767);
-        lp = (za[0] + (fm_mul16((zb[0] - za[0]) >> 1, fr) >> 14)) << 12;
+        int32_t x0 = za[0] + (fm_mul16((zb[0] - za[0]) >> 1, fr) >> 14);
+        if (aux) x0 = fm_sin(tab, (uint32_t)(ys[0] + x0) << 16);
+        lp = x0 << 12;
         v->start = 0;
     }
     for (j = 0; j < n; j++) {
         z += dz;
         const int32_t fr = fm_clamp((z >> lg) << 3, 0, 32767);                    /* Q15 */
         const int32_t a = za[j], b = zb[j];
-        const int32_t x = a + (fm_mul16((b - a) >> 1, fr) >> 14);
+        int32_t x = a + (fm_mul16((b - a) >> 1, fr) >> 14);
+        if (aux) x = fm_sin(tab, (uint32_t)(ys[j] + x) << 16);                   /* Sine((y + z) / 2), in cycles */
         lp += fm_mul16((x - (lp >> 12)) >> 1, WT_DC) >> 2;
+        if (aux) {                           /* a full-scale sine off centre: the blocked signal reaches +-2 */
+            const int32_t y = fm_clamp(x - (lp >> 12), -65534, 65534);
+            out[j] = (int16_t)fm_clamp(fm_mul16(y >> 1, g) >> 14, -32767, 32767);
+            continue;
+        }
         const int32_t y = fm_clamp(x - (lp >> 12), -32767, 32767);
         out[j] = (int16_t)(fm_mul16(y, g) >> 15);
     }
     v->lp = lp;
     v->r = k->r; v->off = k->off; v->z = z1;
     if (n != WT_BLOCK) { v->r = r >> lg; v->off = off >> lg; v->z = (z >> lg) + (pair << 12); }
+}
+
+static inline void wt_render(wt_voice *v, const wt_knobs *k, const int32_t *inc, int n, int32_t gain, int16_t *out,
+                             const int16_t *tab)
+{
+    wt_render_(v, k, inc, n, gain, out, tab, 0);
+}
+/* Plaits' AUX (aux_gain applied); the DC blocker as on OUT */
+static inline void wt_render_aux(wt_voice *v, const wt_knobs *k, const int32_t *inc, int n, int32_t gain, int16_t *out,
+                                 const int16_t *tab)
+{
+    wt_render_(v, k, inc, n, gain, out, tab, 1);
 }
 
 #endif

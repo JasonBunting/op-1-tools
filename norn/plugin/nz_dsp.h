@@ -1,7 +1,11 @@
 /* Norn's filtered noise: Plaits' noise engine (plaits/dsp/engine/noise_engine.cc, plaits/dsp/noise/clocked_noise.h,
- * stmlib's Svf and Limiter; Emilie Gillet, MIT; see NOTICE) in integers for the OP-1's 88.2 kHz voices. OUT only:
- * clocked noise through a state-variable filter at the note, morphing low-pass -> band-pass -> high-pass, then Plaits'
- * limiter (Plaits' AUX, two band-passes a variable interval apart, is not made).
+ * stmlib's Svf and Limiter; Emilie Gillet, MIT; see NOTICE) in integers for the OP-1's 88.2 kHz voices. OUT
+ * (nz_render): clocked noise through a state-variable filter at the note, morphing low-pass -> band-pass -> high-pass,
+ * then Plaits' limiter. Plaits' AUX (nz_knobs_make_aux, nz_render_aux): two band-passes, one at the note and one an
+ * interval away (harmonics: two octaves below to two above), each on its own clocked noise, the second's clock moved
+ * by the same interval; then the limiter. AUX runs at 44.1 kHz (near Plaits' own 47.9 kHz) and goes up to 88.2 kHz by
+ * halfway points, as modal does: two noises and two filters a sample at 88.2 kHz cost 1.7 x a voice's budget. Its
+ * clocks top out at 44.1 kHz (a new value every sample) and its filters at 0.49 of that.
  *   harmonics : the filter's response, low-pass (left) through band-pass (centre) to high-pass (right)
  *   timbre    : the noise's clock: slow stepped noise (left) to plain white noise (right); a note restarts the clock
  *   morph     : the resonance, Q 0.5 (left) to 512 (right): from a broad hiss to a whistling tone at the note
@@ -26,6 +30,8 @@
 #define NZ_CLOCK_MAX 2331180665u          /* 47,872 Hz (Plaits' rate, its clock's top) at 88.2 kHz */
 #define NZ_LIM_ATT   29481195             /* the limiter's attack, 0.05 a sample at 47.9 kHz, Q30 */
 #define NZ_LIM_REL   11656                /* and release, 0.00002 */
+#define NZ_LIM_ATT44 58152939             /* AUX, at 44.1 kHz: the same attack */
+#define NZ_LIM_REL44 23312                /* and release */
 
 typedef struct {
     uint32_t phase, rng;
@@ -35,6 +41,11 @@ typedef struct {
     int32_t lpg, bpg, hpg, raw;           /* last block's mix gains and white-noise amount, Q15 */
     int32_t peak;                         /* the limiter, Q24 */
     uint8_t start;
+    /* AUX: the second noise and its band-pass */
+    uint32_t phase2;
+    int32_t sample2, next2, t1, t2;
+    int32_t g2, rg2, h2, raw2;
+    int32_t last;                         /* the last 44.1 kHz sample, for the halfway points (Q15 << 8) */
 } nz_voice;
 
 typedef struct {                          /* worked out once a block */
@@ -43,6 +54,9 @@ typedef struct {                          /* worked out once a block */
     int32_t raw;                          /* white noise amount, Q15 */
     int32_t g, rg, h, gain;               /* Q28; gain Q24 */
     int32_t lpg, bpg, hpg;                /* Q15; hpg <= 0 (Plaits' sign) */
+    /* AUX (nz_knobs_make_aux): the second noise's clock and the second band-pass */
+    uint32_t clock2;
+    int32_t recip2, raw2, g2, rg2, h2;
 } nz_knobs;
 
 static inline void nz_voice_note(nz_voice *v) { v->start = 1; }
@@ -75,6 +89,39 @@ static inline void nz_knobs_make(nz_knobs *k, int32_t harm, int32_t timbre, int3
     k->hpg = lin < 0 ? lin : 0;
     k->bpg = 32767 - 2 * (harm > 16384 ? harm - 16384 : 16384 - harm);
     if (k->bpg < 0) k->bpg = 0;
+}
+
+/* AUX's knobs, for 44.1 kHz: nz_knobs_make's gain and white-noise amount, the first clock and band-pass at that rate,
+ * then the second band-pass at the note + (48 harmonics - 24) semitones (held at MIDI note 127, Plaits' top) and the
+ * second clock, the first moved by the same interval */
+static inline uint32_t nz_twice(uint32_t inc) { return inc >= 0x80000000u ? 0xFFFFFFFFu : inc * 2; }
+static inline void nz_knobs_make_aux(nz_knobs *k, int32_t harm, int32_t timbre, int32_t morph, uint32_t inc0)
+{
+    nz_knobs_make(k, harm, timbre, morph, inc0);
+    harm = nr_clamp(harm, 0, 32767); timbre = nr_clamp(timbre, 0, 32767); morph = nr_clamp(morph, 0, 32767);
+    const int32_t s8 = ((harm * 48 * 256) >> 15) - 24 * 256;
+    if (inc0 > 1073741824u) inc0 = 1073741824u;
+    uint32_t f1 = nr_inc_semis(inc0, s8);
+    const uint32_t top = nr_note_inc(127 * 256);
+    if (f1 > top) f1 = top;
+    int32_t tn = (int32_t)(((int64_t)timbre * 152 * 256) >> 15) - 24 * 256;
+    if (tn > 127 * 256) tn = 127 * 256;
+    uint32_t c = nr_inc_semis(nr_note_inc(tn), s8);
+    if (c < 1u << 16) c = 1u << 16;
+    k->raw2 = nr_clamp((int32_t)(((int64_t)c * 131072) / NZ_CLOCK_MAX) - 32768, 0, 32767);
+    k->clock2 = nz_twice(c);
+    k->recip2 = (int32_t)((1u << 30) / (k->clock2 >> 16));
+    k->clock = nz_twice(k->clock);
+    k->recip = (int32_t)((1u << 30) / (k->clock >> 16));
+    const int32_t r = nr_exp2n(morph * 20) >> 1;
+    int32_t g = nr_tan28(nz_twice(inc0));
+    k->g = g;
+    k->rg = r + g;
+    k->h = (int32_t)(((int64_t)1 << 56) / ((1 << 28) + nr_mul28(r, g) + nr_mul28(g, g)));
+    g = nr_tan28(nz_twice(f1));
+    k->g2 = g;
+    k->rg2 = r + g;
+    k->h2 = (int32_t)(((int64_t)1 << 56) / ((1 << 28) + nr_mul28(r, g) + nr_mul28(g, g)));
 }
 
 /* n samples (n = NZ_BLOCK), gain Q15 (out_gain applied too) */
@@ -133,5 +180,81 @@ static inline void nz_render(nz_voice *v, const nz_knobs *k, int n, int32_t gain
     v->lpg = k->lpg; v->bpg = k->bpg; v->hpg = k->hpg; v->raw = k->raw;
     v->s1 = s1; v->s2 = s2; v->sample = sample; v->next = next; v->peak = peak;
     v->phase = phase; v->rng = rng;
+}
+
+/* one clocked noise step (Plaits' ClockedNoise): the held value, its steps band-limited, white noise mixed in by raw */
+static inline __attribute__((always_inline)) int32_t nz_clocked(uint32_t *phase, int32_t *sample, int32_t *next,
+                                                                uint32_t clock, int32_t recip, int32_t white,
+                                                                int32_t raw15)
+{
+    int32_t this_s = *next;
+    *next = 0;
+    const uint32_t was = *phase;
+    *phase += clock;
+    if (__builtin_expect(*phase < was, 0)) {
+        const uint32_t q = (*phase >> 16) * (uint32_t)recip >> 15;
+        const int32_t t = q > 32768u ? 32768 : (int32_t)q;
+        const int32_t d = white - *sample, u = 32768 - t;
+        this_s += nr_mulq15(d, (t * t) >> 16);
+        *next -= nr_mulq15(d, (u * u) >> 16);
+        *sample = white;
+    }
+    *next += *sample;
+    return this_s + nr_mulq15(white - this_s, raw15);
+}
+
+/* Plaits' AUX: n samples (n = NZ_BLOCK; n / 2 are worked out) from nz_knobs_make_aux's knobs, gain Q15 (the limiter's
+ * 0.8 applied too) */
+static inline void nz_render_aux(nz_voice *v, const nz_knobs *k, int n, int32_t gain, int16_t *out)
+{
+    if (v->start) {
+        v->start = 0;
+        v->phase = v->phase2 = 0xFFFFFFFFu;
+        if (!v->rng) v->rng = 0x9E3779B9u ^ (uint32_t)(uintptr_t)v;
+        v->g = k->g; v->rg = k->rg; v->h = k->h; v->gain = k->gain; v->raw = k->raw;
+        v->g2 = k->g2; v->rg2 = k->rg2; v->h2 = k->h2; v->raw2 = k->raw2;
+    }
+    const int sh = 6;                                         /* ramps over 64 samples */
+    const int32_t dg = (k->g - v->g) >> sh, drg = (k->rg - v->rg) >> sh, dh = (k->h - v->h) >> sh;
+    const int32_t dg2 = (k->g2 - v->g2) >> sh, drg2 = (k->rg2 - v->rg2) >> sh, dh2 = (k->h2 - v->h2) >> sh;
+    const int32_t dga = (k->gain - v->gain) >> sh;
+    const int32_t draw = (k->raw - v->raw) << 8 >> sh, draw2 = (k->raw2 - v->raw2) << 8 >> sh;
+    int32_t g = v->g, rg = v->rg, h = v->h, g2 = v->g2, rg2 = v->rg2, h2 = v->h2, ga = v->gain;
+    int32_t raw = v->raw << 8, raw2 = v->raw2 << 8;
+    int32_t s1 = v->s1, s2 = v->s2, t1 = v->t1, t2 = v->t2, peak = v->peak;
+    int32_t sample = v->sample, next = v->next, sample2 = v->sample2, next2 = v->next2;
+    uint32_t phase = v->phase, phase2 = v->phase2, rng = v->rng;
+    const int32_t og = (gain * NZ_OUT_GAIN) >> 15;
+    int32_t last = v->last;
+    for (int j = 0; j < n / 2; j++) {
+        g += dg; rg += drg; h += dh; g2 += dg2; rg2 += drg2; h2 += dh2; ga += dga; raw += draw; raw2 += draw2;
+        const int32_t wa = (int32_t)nr_rand(&rng) >> 7, wb = (int32_t)nr_rand(&rng) >> 7;   /* Q24, -1 .. 1 */
+        const int32_t xa = nz_clocked(&phase, &sample, &next, k->clock, k->recip, wa, raw >> 8);
+        const int32_t xb = nz_clocked(&phase2, &sample2, &next2, k->clock2, k->recip2, wb, raw2 >> 8);
+        /* the two band-passes (stmlib's Svf) */
+        const int32_t hpa = nr_mul28((nr_mulhi(xa, ga) << 8) - nr_mul28(rg, s1) - s2, h);
+        const int32_t gha = nr_mul28(g, hpa), bpa = gha + s1;
+        s1 = gha + bpa;
+        s2 = 2 * nr_mul28(g, bpa) + s2;
+        const int32_t hpb = nr_mul28((nr_mulhi(xb, ga) << 8) - nr_mul28(rg2, t1) - t2, h2);
+        const int32_t ghb = nr_mul28(g2, hpb), bpb = ghb + t1;
+        t1 = ghb + bpb;
+        t2 = 2 * nr_mul28(g2, bpb) + t2;
+        const int32_t y = bpa + bpb;
+        /* the limiter */
+        const int32_t a = y < 0 ? -y : y, e = a - peak;
+        peak += nr_mul30(e, e > 0 ? NZ_LIM_ATT44 : NZ_LIM_REL44);
+        const int32_t lim = peak > 1 << 24 ? nr_mulhi(y, nr_recip24(peak)) << 8 : y;
+        const int32_t p = nr_clamp(lim >> 9, -65536, 65535) * og >> 7;      /* Q15 << 8 */
+        out[2 * j] = (int16_t)nr_clamp((last + p) >> 9, -32768, 32767);
+        out[2 * j + 1] = (int16_t)nr_clamp(p >> 8, -32768, 32767);
+        last = p;
+    }
+    v->last = last;
+    v->g = k->g; v->rg = k->rg; v->h = k->h; v->gain = k->gain; v->raw = k->raw;
+    v->g2 = k->g2; v->rg2 = k->rg2; v->h2 = k->h2; v->raw2 = k->raw2;
+    v->s1 = s1; v->s2 = s2; v->t1 = t1; v->t2 = t2; v->peak = peak;
+    v->sample = sample; v->next = next; v->sample2 = sample2; v->next2 = next2;
+    v->phase = phase; v->phase2 = phase2; v->rng = rng;
 }
 #endif

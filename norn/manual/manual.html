@@ -15,7 +15,8 @@
 <li><a href="#about">About this manual</a><ol><li><a href="#notation">How to read the controls</a></li></ol></li>
 <li><a href="#start">Get started</a></li>
 <li><a href="#screen">The screen</a></li>
-<li><a href="#models">The models</a><ol><li><a href="#shaper">Shaper</a></li><li><a href="#fm">2-op FM</a></li><li><a href="#formant">Formant</a></li><li><a href="#terrain">Terrain</a></li></ol></li>
+<li><a href="#models">The models</a><ol><li><a href="#shaper">Shaper</a></li><li><a href="#fm">2-op FM</a></li><li><a href="#analog">Analog</a></li><li><a href="#formant">Formant</a></li><li><a href="#kick">Kick</a></li><li><a href="#modal">Modal</a></li><li><a href="#noise">Noise</a></li><li><a href="#phase">Phase</a></li><li><a href="#terrain">Terrain</a></li></ol></li>
+<li><a href="#aux">The second output</a><ol><li><a href="#aux-models">AUX, model by model</a></li><li><a href="#aux-both">Recording both</a></li></ol></li>
 <li><a href="#lfo">LFOs</a></li>
 <li><a href="#limits">Limits</a></li>
 <li><a href="#controls">All controls</a></li>
@@ -50,7 +51,7 @@
 
 <section class="chapter" id="screen"><h2>The screen</h2>
 <figure class="screen side"><img src="img/screen.png" alt="Norn's screen on the shaper with a chord held: curve 80%, fold 75% and slope 26% across the top, the three keepers on the left holding green, white and orange threads, and a highlight running along each thread."><figcaption><b>Fig. 1</b> Norn's screen.</figcaption><ol class="legend"><li><i class="dot dot-b">1</i><span>The model, and a short bar for each model: the bright one is the model <span class="enc enc-b">blue</span> has picked</span></li><li><i class="dot dot-n">2</i><span>Each knob's name and value in its colour, over a track with marks at its ends and centre. The solid marker is where the knob is set</span></li><li><i class="dot dot-n">3</i><span>The three keepers, holding the green, white and orange threads</span></li><li><i class="dot dot-n">4</i><span>The weave: the threads, shaped by the knobs. Small diamonds mark where threads cross</span></li></ol></figure>
-<p>The knob names change with the model: each model uses green, white and orange for something different, and the screen always shows what they do now.</p>
+<p>The knob names change with the model: each model uses green, white and orange for something different, and the screen always shows what they do now. A small <span class="lcd">aux</span> beside the model's name means the sound is playing its <a href="#aux">second output</a>.</p>
 <p>Turn a knob and its keeper's hand rings, with her letter for a moment: <span class="lcd">h</span>, <span class="lcd">t</span> or <span class="lcd">m</span>, for harmonics, timbre and morph, the names these knobs have on Plaits. Play notes and a highlight runs along the threads. When an LFO (<span class="okey okey-text">T4</span>) moves a knob, a small hollow marker under its track shows where the LFO has taken it, and the weave follows.</p>
 <aside class="note note-tip"><span>Note</span><p>The weave is a picture of the settings, not of the waveform. Use it to see at a glance how far each knob is turned and what the LFO is doing.</p></aside>
 </section>
@@ -102,6 +103,8 @@
 <div class="sub">
 <h3 id="kick">Kick</h3>
 <p>An analog-style bass drum, struck by every note: short thumps to long, booming 808-like tails. Play low notes for deep kicks.</p>
+<p>The kick plays one note at a time, whatever the sound's play mode: a new hit cuts the one still ringing, as a real drum's does. It is the one model too heavy for the OP-1 to play six of.</p>
+<p>This holds when you arrive at the kick during a chord, too. Turn <span class="enc enc-b">blue</span> onto <span class="lcd">kick</span> with several keys held (or let an LFO sweep it there) and the chord becomes a single kick. The notes that were cut stay silent when blue moves on to another model: press the keys again to bring the chord back.</p>
 <div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
 <tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">punch</span></td><td data-label="Does">The strike: a pitch kick on the attack (left quarter), then more pitch push, then overdrive on the right half</td></tr>
 <tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">tone</span></td><td data-label="Does">Dark at the left to bright, with the click let through, at the right</td></tr>
@@ -147,6 +150,48 @@
 </div>
 </section>
 
+<section class="chapter" id="aux"><h2>The second output</h2>
+<p>Every Plaits model has two outputs: OUT, the main sound, and AUX, a second sound made from the same note and the same knobs. Norn plays one of them at a time, and each sound remembers which.</p>
+<ol>
+<li>Push <span class="enc enc-b">blue</span>. The top left of the screen changes from <span class="lcd">model</span> to <span class="lcd">output</span>.</li>
+<li>Turn <span class="enc enc-b">blue</span> one click: right for <span class="lcd">aux</span>, left for <span class="lcd">out</span>.</li>
+<li>Push <span class="enc enc-b">blue</span> again to go back to choosing the model. On <span class="lcd">aux</span>, a small <span class="lcd">aux</span> stays beside the model's name.</li>
+</ol>
+<p>Changing the output while a note sounds starts that note again. Sounds saved before Norn 0.9.0 play OUT, as they always did.</p>
+<aside class="note note-tip"><span>Note</span><p>The LFOs can't reach this choice, so nothing flips it during a note. AUX is often louder or quieter than OUT, as it is on Plaits.</p></aside>
+<div class="sub">
+<h3 id="aux-models">AUX, model by model</h3>
+<p>Where a knob does something different on AUX, the screen shows its new name.</p>
+<div class="table"><table><thead><tr><th scope="col">Model</th><th scope="col">AUX is</th><th scope="col">Knobs that change</th></tr></thead><tbody>
+<tr><td data-label="Model"><span class="lcd">shaper</span></td><td data-label="AUX">The same wave through a second, different fold, with a plain sine blended in as <span class="lcd">fold</span> comes down: hollower than OUT</td><td data-label="Knobs">As OUT</td></tr>
+<tr><td data-label="Model"><span class="lcd">2-op fm</span></td><td data-label="AUX">A sine one octave below the note, bent a little by the FM sound: a sub to put under OUT</td><td data-label="Knobs">As OUT</td></tr>
+<tr><td data-label="Model"><span class="lcd">analog</span></td><td data-label="AUX">Two synced oscillators, the second detuned, one taken from the other: harsher and more hollow than OUT</td><td data-label="Knobs"><span class="enc enc-w">white</span> <span class="lcd">sync</span>: both sweep up 4 octaves against the note. <span class="enc enc-o">orange</span> <span class="lcd">shape</span>: triangle, saw, square, then a narrowing pulse</td></tr>
+<tr><td data-label="Model"><span class="lcd">formant</span></td><td data-label="AUX">A different formant voice with a harder edge</td><td data-label="Knobs"><span class="enc enc-g">green</span> <span class="lcd">mode</span>: how the formant restarts with the note. <span class="enc enc-o">orange</span> <span class="lcd">contour</span>: the shape of each cycle</td></tr>
+<tr><td data-label="Model"><span class="lcd">kick</span></td><td data-label="AUX">A second, synthetic kick: cleaner and rounder, with a click and a puff of noise at the front</td><td data-label="Knobs"><span class="enc enc-g">green</span> <span class="lcd">sweep</span>: how far the pitch drops at the start (left half), then how long the drop takes (right half). <span class="enc enc-w">white</span> also sets the click. <span class="enc enc-o">orange</span> still sets the decay</td></tr>
+<tr><td data-label="Model"><span class="lcd">modal</span></td><td data-label="AUX">The strike alone, before the resonators: a short knock or tick, pitched with the note. Layer it over OUT to sharpen the attack</td><td data-label="Knobs"><span class="enc enc-g">green</span> does nothing here. <span class="enc enc-w">white</span> sets how bright the knock is; <span class="enc enc-o">orange</span> only turns it down a little towards the right</td></tr>
+<tr><td data-label="Model"><span class="lcd">noise</span></td><td data-label="AUX">The same clocked noise through two band-pass filters: whistling, vowel-like</td><td data-label="Knobs"><span class="enc enc-g">green</span> <span class="lcd">interval</span>: how far the second band sits from the note, two octaves below at the left to two above at the right</td></tr>
+<tr><td data-label="Model"><span class="lcd">phase</span></td><td data-label="AUX">The same sound with its second oscillator running free of the note instead of restarting with it: rougher, slowly shifting</td><td data-label="Knobs">As OUT</td></tr>
+<tr><td data-label="Model"><span class="lcd">terrain</span></td><td data-label="AUX">A sine folded over the same landscape: brighter and buzzier than OUT</td><td data-label="Knobs">As OUT</td></tr>
+</tbody></table></div>
+</div>
+<div class="sub">
+<h3 id="aux-both">Recording both</h3>
+<p>On Plaits, OUT and AUX play together. On the OP-1, record the part twice:</p>
+<ol>
+<li>Record the part to a tape track with Norn on <span class="lcd">out</span>.</li>
+<li>Push <span class="enc enc-b">blue</span>, turn it to <span class="lcd">aux</span>, and record the same part again on a second tape track.</li>
+<li>Play both tracks: the two layers sound together, as Plaits' two outputs do.</li>
+</ol>
+<p>Four things help:</p>
+<ol>
+<li><strong>Play from a sequencer</strong> rather than by hand, so both takes line up exactly.</li>
+<li><strong>Keep the knobs where they were.</strong> An LFO on a knob starts fresh on each take, so the two passes won't move together unless the LFO restarts with each note.</li>
+<li><strong>Expect close, not identical.</strong> Some models have free-running or random parts, so the two takes aren't exact copies of one live Plaits. It's rarely audible, and it can make the pair sound wider.</li>
+<li><strong>Use the tracks.</strong> Each layer has its own tape track: set its level, pan one left and one right, or treat them differently.</li>
+</ol>
+</div>
+</section>
+
 <section class="chapter" id="lfo"><h2>LFOs</h2>
 <p>The OP-1's LFOs can turn Norn's knobs for you. On a synth sound, <span class="okey okey-text">T4</span> switches the LFO on and off, and <span class="okey okey-text">Shift</span> + <span class="okey okey-text">T4</span> picks its type. Point a Value or Element LFO at the synth and at <span class="enc enc-g">green</span>, <span class="enc enc-w">white</span> or <span class="enc enc-o">orange</span>; TE's guide explains the LFO types.</p>
 <ol>
@@ -161,6 +206,7 @@
 <li><strong>Terrain:</strong> a slow LFO on <span class="enc enc-o">offset</span> wanders across the landscape, so a held chord keeps changing.</li>
 </ol>
 <aside class="note note-note"><span>Tip</span><p>An LFO on <span class="enc enc-b">blue</span> switches models as it moves, a favourite trick on the real Plaits. It sweeps them in the order of their permanent numbers, not alphabetically: <span class="lcd">shaper</span>, <span class="lcd">noise</span>, <span class="lcd">analog</span>, <span class="lcd">phase</span>, <span class="lcd">kick</span>, <span class="lcd">modal</span>, <span class="lcd">2-op fm</span>, <span class="lcd">formant</span>, <span class="lcd">terrain</span>, with gaps that later models will fill.</p></aside>
+<aside class="note note-note"><span>Note</span><p>If that sweep passes through <span class="lcd">kick</span> while you hold a chord, only one note comes out the other side: the <a href="#kick">kick</a> plays one note at a time, and the notes it cut stay silent until their keys are pressed again. Keep the LFO's range clear of the kick, or play single notes, to avoid it.</p></aside>
 </section>
 
 <section class="chapter" id="limits"><h2>Limits</h2>
@@ -168,7 +214,8 @@
 <li>Six voices, as every OP-1 synth engine.</li>
 <li>Nine of Plaits' models; the rest may follow.</li>
 <li>Velocity sets the loudness only when notes arrive with velocity, such as over MIDI: the original OP-1's keys always play at full.</li>
-<li>Norn uses about a quarter to a third of the OP-1's processing with all six voices playing, depending on the model (the five models added in 0.7.0 and 0.8.0 are still to be measured on the OP-1). Busy effects on top can be too much.</li>
+<li>Norn uses about a quarter to a third of the OP-1's processing with all six voices playing, depending on the model (the five models added in 0.7.0 and 0.8.0, and every model's second output, are still to be measured on the OP-1). Busy effects on top can be too much.</li>
+<li>The kick plays one note at a time, on both outputs: it is too heavy for more. A new hit cuts the last one's tail, and a held chord swept onto the kick by <span class="enc enc-b">blue</span> or an LFO is left with one note until its keys are pressed again.</li>
 </ol>
 </section>
 
@@ -184,6 +231,7 @@
 <tr><td data-label="Model"><span class="lcd">formant</span></td><td data-label="green">Interval of the second formant</td><td data-label="white">Formant, 33 Hz to 4.2 kHz</td><td data-label="orange">Width of the carrier</td></tr>
 <tr><td data-label="Model"><span class="lcd">terrain</span></td><td data-label="green">Terrain, eight to morph through</td><td data-label="white">Radius of the circle</td><td data-label="orange">Offset of the circle</td></tr>
 </tbody></table></div>
+<p>Push <span class="enc enc-b">blue</span> for the output, <span class="lcd">out</span> or <span class="lcd">aux</span> (<a href="#aux">The second output</a>). On <span class="lcd">aux</span> a few knobs change what they do: <a href="#aux-models">AUX, model by model</a>.</p>
 </section>
 
 <section class="chapter" id="plaits"><h2>Coming from Plaits</h2>
@@ -197,13 +245,10 @@
 <tr><td data-label="On Plaits">The FM attenuverter and input</td><td data-label="On Norn">None: Norn has no pitch-modulation input</td></tr>
 <tr><td data-label="On Plaits">The TIMBRE and MORPH attenuverters and inputs</td><td data-label="On Norn">An LFO (<span class="okey okey-text">T4</span>) on <span class="enc enc-w">white</span> or <span class="enc enc-o">orange</span>: its amount is the attenuverter. Hundekraft's Quad LFO gives four per sound, and can give each voice of a chord its own value</td></tr>
 <tr><td data-label="On Plaits">TRIG</td><td data-label="On Norn">The key press. Kick and modal strike themselves on every note and ring out on their own</td></tr>
+<tr><td data-label="On Plaits">The OUT and AUX jacks</td><td data-label="On Norn">One at a time: push <span class="enc enc-b">blue</span> and pick <span class="lcd">out</span> or <span class="lcd">aux</span>. To have both, record the part twice (<a href="#aux-both">Recording both</a>)</td></tr>
 <tr><td data-label="On Plaits">LEVEL, and the low-pass gate</td><td data-label="On Norn">The synth envelope (<span class="okey okey-text">T2</span>) shapes every note's loudness instead</td></tr>
 </tbody></table></div>
-<p>Two smaller differences:</p>
-<ol>
-<li><strong>Accent:</strong> on Plaits, a note hit harder through LEVEL is also brighter. Norn plays every note at the accent Plaits uses with nothing patched there, so velocity changes only the loudness, never the tone.</li>
-<li><strong>AUX:</strong> each Plaits model has a second output, a variant of the sound. Norn plays the main output, OUT, only.</li>
-</ol>
+<p>One smaller difference: on Plaits, a note hit harder through LEVEL is also brighter. Norn plays every note at the accent Plaits uses with nothing patched there, so velocity changes only the loudness, never the tone.</p>
 <p>Each model renames <span class="enc enc-g">green</span>, <span class="enc enc-w">white</span> and <span class="enc enc-o">orange</span> for what they do (<a href="#controls">All controls</a>); the screen's <span class="lcd">h</span>, <span class="lcd">t</span> and <span class="lcd">m</span> are a reminder of the Plaits names.</p>
 </section>
 

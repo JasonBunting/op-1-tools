@@ -8,6 +8,8 @@
  *   while notes play, a highlight running along each thread, fading 0.65 s after the last release.
  * Blue picks the labels and the weave's pattern from its saved setting; when T4 moves blue into another model, that
  * model's segment is underlined (the sound follows the live value).
+ * Blue's page 2 (a push of blue; norn.c) is the output: while it is open, blue's readout is OUTPUT, OUT or AUX, over two
+ * segments; back on page 1, a small "aux" beside MODEL's label says the sound plays AUX.
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
 #include "op1_synth.h"
 #include "seq/seq_text.h"       /* sq_linemin: whole pixels on the panel's grid (SDK docs/screen-art.md "Pixel grid") */
@@ -36,7 +38,12 @@ static const char *const knob_name[NR_MODELS][3] = { { "curve", "fold", "slope" 
                                              { "punch", "tone", "decay" },
                                              { "structure", "bright", "damping" } };
 
-enum { TX_LAB, TX_VAL = 4, TX_KEEP = 8, TX_N = 11 };
+/* AUX: the knobs that do something else there (0: as OUT). Modal's structure does nothing on AUX (no modes play). */
+static const char *const knob_name_aux[NR_MODELS][3] = { { 0, 0, 0 }, { 0, 0, 0 }, { "mode", 0, "contour" }, { 0, 0, 0 },
+                                                 { "interval", 0, 0 }, { 0, "sync", "shape" }, { 0, 0, 0 },
+                                                 { "sweep", 0, 0 }, { 0, 0, 0 } };
+
+enum { TX_LAB, TX_VAL = 4, TX_KEEP = 8, TX_AUX = 11, TX_N = 12 };
 static uint32_t tx[TX_N][OP1_TEXT_SIZE / 4];
 static char shown[TX_N][16];
 static uint8_t tx_made;
@@ -138,6 +145,7 @@ static void nr_screen_update(void *scr, int dt)
         }
         for (int i = 0; i < 3; i++)
             op1_text_ctor(tx[TX_KEEP + i], nw_hand_x[i] - Q(11), (nw_hand_y[i] >> 10) - 4, TS_LAB, col4[i + 1]);
+        op1_text_ctor(tx[TX_AUX], Q(7 + 48), LAB_TOP, TS_LAB, c_white);   /* right of "model", inside blue's 76 px */
         tx_made = 1;
     }
     op1_screen_draw_cached(scr, dt, 0);                 /* the figures: the whole SVG is static */
@@ -164,17 +172,27 @@ static void nr_screen_update(void *scr, int dt)
 
     /* the top strip */
     char v[16];
-    txt(r, TX_LAB, "model");
-    txt(r, TX_VAL, nr_model_name[model]);
-    const int at = nr_order_pos(model), live_at = nr_order_pos(live_model);
-    const int pitch = 76 / NR_ORDER_N, seg = pitch > 6 ? pitch - 4 : pitch - 2;   /* the bars share blue's 76 px */
-    for (int j = 0; j < NR_ORDER_N; j++) {
-        ln(r, Q(7 + pitch * j), Q(TRACK_Y), Q(7 + pitch * j + seg), Q(TRACK_Y), 0x800, j == at ? c_blue : c_seg);
-        if (j == live_at && j != at) ln(r, Q(7 + pitch * j), Q(TRACK_Y + 3), Q(7 + pitch * j + seg), Q(TRACK_Y + 3), 0x400, c_blue);
+    const int aux = nr_aux_of(saved[OP1_ENG_PAGE_WORD(0)]);
+    if (op1_eng_page[0]) {                              /* blue's page 2: the output, two segments */
+        txt(r, TX_LAB, "output");
+        txt(r, TX_VAL, aux ? "aux" : "out");
+        for (int j = 0; j < NR_OUTPUTS; j++)
+            ln(r, Q(7 + 38 * j), Q(TRACK_Y), Q(7 + 38 * j + 34), Q(TRACK_Y), 0x800, j == aux ? c_blue : c_seg);
+    } else {
+        txt(r, TX_LAB, "model");
+        if (aux) txt(r, TX_AUX, "aux");
+        txt(r, TX_VAL, nr_model_name[model]);
+        const int at = nr_order_pos(model), live_at = nr_order_pos(live_model);
+        const int pitch = 76 / NR_ORDER_N, seg = pitch > 6 ? pitch - 4 : pitch - 2;   /* the bars share blue's 76 px */
+        for (int j = 0; j < NR_ORDER_N; j++) {
+            ln(r, Q(7 + pitch * j), Q(TRACK_Y), Q(7 + pitch * j + seg), Q(TRACK_Y), 0x800, j == at ? c_blue : c_seg);
+            if (j == live_at && j != at)
+                ln(r, Q(7 + pitch * j), Q(TRACK_Y + 3), Q(7 + pitch * j + seg), Q(TRACK_Y + 3), 0x400, c_blue);
+        }
     }
     for (int i = 1; i < 4; i++) {
         const int32_t x = 7 + 80 * i;
-        txt(r, TX_LAB + i, knob_name[model][i - 1]);
+        txt(r, TX_LAB + i, aux && knob_name_aux[model][i - 1] ? knob_name_aux[model][i - 1] : knob_name[model][i - 1]);
         value(v, model, i, saved[i]);
         txt(r, TX_VAL + i, v);
         ln(r, Q(x), Q(TRACK_Y), Q(x + 60), Q(TRACK_Y), 0x400, c_track);

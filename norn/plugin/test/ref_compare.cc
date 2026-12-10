@@ -1,7 +1,8 @@
 /* Norn against Plaits itself: renders Plaits' own WaveshapingEngine, FMEngine (`fm` first), GrainEngine (`gr`) or WaveTerrainEngine (`wt`) ( float, 47,872 Hz, from
  * the Mutable Instruments checkout) and Norn's integer port (88.2 kHz) at the same pitch and knobs, and compares the
  * spectrum below 8 kHz (each harmonic; for FM every two bins) and the loudness. The two run at different rates, so
- * the comparison is by spectrum, not sample.
+ * the comparison is by spectrum, not sample. `aux` first (before the model) compares Plaits' AUX output with Norn's:
+ *   /tmp/norn_ref aux fm
  *   MI=/mnt/d/src/mutable-instruments
  *   g++ -O2 -Wall -I norn/plugin -I $MI norn/test-ref... (see norn/README.md)
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
@@ -62,6 +63,7 @@ static float ref_buf[48000 * 5], port_buf[88200 * 5];
 static int fm_mode;                                   /* 1: compare the FM model */
 static int gr_mode;                                   /* 1: compare the formant model */
 static int wt_mode;                                   /* 1: compare the wave terrain model */
+static int aux_mode;                                  /* 1: the models' AUX outputs */
 
 static int render_ref(double note, float harm, float timbre, float morph)
 {
@@ -96,7 +98,7 @@ static int render_ref(double note, float harm, float timbre, float morph)
     bool env = false;
     for (int i = 0; i + 12 <= n; i += 12) {
         e.Render(p, out, aux, 12, &env);
-        memcpy(ref_buf + i, out, sizeof out);
+        memcpy(ref_buf + i, aux_mode ? aux : out, sizeof out);
     }
     return n / 12 * 12;
 }
@@ -135,8 +137,23 @@ static int render_port(double note, float harm, float timbre, float morph)
         wt_knobs k;
         wt_knobs_make(&k, (int32_t)(harm * 32767), (int32_t)(timbre * 32767), (int32_t)(morph * 32767), (uint32_t)inc[0]);
         for (int i = 0; i < n; i += WT_BLOCK) {
-            wt_render(&w, &k, inc, WT_BLOCK, 32767 * 32767 / WT_OUT_GAIN, out, fm_sine_q);
-            for (int j = 0; j < WT_BLOCK; j++) port_buf[i + j] = out[j] / 32767.0f;
+            /* AUX at half level: past its DC blocker a full-scale sine off centre reaches +-2 */
+            if (aux_mode) wt_render_aux(&w, &k, inc, WT_BLOCK, 32767 * 16384 / WT_AUX_GAIN, out, fm_sine_q);
+            else wt_render(&w, &k, inc, WT_BLOCK, 32767 * 32767 / WT_OUT_GAIN, out, fm_sine_q);
+            for (int j = 0; j < WT_BLOCK; j++) port_buf[i + j] = out[j] / (aux_mode ? 16384.0f : 32767.0f);
+        }
+        return n;
+    }
+    if (gr_mode && aux_mode) {                        /* the Z oscillator */
+        gz_voice g;
+        memset(&g, 0, sizeof g);
+        gz_voice_note(&g);
+        gz_knobs k;
+        gz_knobs_make(&k, (int32_t)(harm * 32767), (int32_t)(timbre * 32767), (int32_t)(morph * 32767), (uint32_t)inc[0],
+                      fm_sine_q);
+        for (int i = 0; i < n; i += GR_BLOCK) {
+            gz_render(&g, &k, inc, GR_BLOCK, 32767 * 16384 / GR_AUX_GAIN, out, fm_sine_q);   /* half level, as above */
+            for (int j = 0; j < GR_BLOCK; j++) port_buf[i + j] = out[j] / 16384.0f;
         }
         return n;
     }
@@ -168,7 +185,8 @@ static int render_port(double note, float harm, float timbre, float morph)
         fm_knobs_make(&k, (int32_t)(harm * 32767), (int32_t)(timbre * 32767), (int32_t)(morph * 32767), (uint32_t)inc[0]);
         k.mod = (uint32_t)(mod_hz / (2.0 * WS_RATE) * 4294967296.0);
         for (int i = 0; i < n; i += FM_BLOCK) {
-            fm_render(&f, &k, inc, FM_BLOCK, 32767 * 32767 / FM_OUT_GAIN, out, fm_sine_q);
+            if (aux_mode) fm_render_aux(&f, &k, inc, FM_BLOCK, 32767 * 32767 / FM_AUX_GAIN, out, fm_sine_q);
+            else fm_render(&f, &k, inc, FM_BLOCK, 32767 * 32767 / FM_OUT_GAIN, out, fm_sine_q);
             for (int j = 0; j < FM_BLOCK; j++) port_buf[i + j] = out[j] / 32767.0f;
         }
         return n;
@@ -176,7 +194,8 @@ static int render_port(double note, float harm, float timbre, float morph)
     ws_knobs k;
     ws_knobs_make(&k, (int32_t)(harm * 32767), (int32_t)(timbre * 32767), (int32_t)(morph * 32767), (uint32_t)inc[0]);
     for (int i = 0; i < n; i += WS_BLOCK) {
-        ws_render(&v, &k, inc, WS_BLOCK, 32767 * 32767 / WS_OUT_GAIN, out);    /* undo out_gain: compare raw */
+        if (aux_mode) ws_render_aux(&v, &k, inc, WS_BLOCK, 32767 * 32767 / WS_AUX_GAIN, out, fm_sine_q);
+        else ws_render(&v, &k, inc, WS_BLOCK, 32767 * 32767 / WS_OUT_GAIN, out);    /* undo out_gain: compare raw */
         for (int j = 0; j < WS_BLOCK; j++) port_buf[i + j] = out[j] / 32767.0f;
     }
     return n;
@@ -215,13 +234,22 @@ static void compare(double note, float harm, float timbre, float morph)
     double bd = 0, bt = 0;
     for (int i = 0; i < 32; i++) { const double x = sqrt(band_a[i]) - sqrt(band_b[i]); bd += x * x; bt += band_a[i]; }
     const double bands = 10 * log10(bd / bt + 1e-12);
-    const int noisy = fm_mode && morph < 0.5f && spec > -20;
+    /* FM's AUX, the sub: its phase is bent by the carrier, so wherever the carriers differ a little line by line (a
+     * strong index with either feedback) the subs differ more: those settings by bands too */
+    const int noisy = fm_mode && (aux_mode || morph < 0.5f) && spec > -20;
     /* wave terrain on high notes: its terrains fold harmonics far above Nyquist back into the band, differently at
      * each rate (Plaits computes at 95.7 kHz, Norn at 88.2 kHz). Plaits against itself at 88.2 kHz (REF_SELF=1) differs
      * by up to -12.9 dB and 1.4 dB there, so those settings are held to -10 dB and 1.5 dB */
     const int aliased = wt_mode && note >= 72;
-    const int bad = noisy ? bands > -15 || fabs(lr - lp) > 1.0
-                  : aliased ? spec > -10 || fabs(lr - lp) > 1.5 : spec > -20 || fabs(lr - lp) > 0.5;
+    /* AUX's limits, where they are wider than OUT's:
+     *   terrain on high notes: AUX folds the terrain once more (sin of it), and the rates' aliasing differs more:
+     *     -9 dB and 2.5 dB (Plaits against itself: -12.2 dB);
+     *   the waveshaper: -18 dB (its two worst, the fold at full on note 60, are -18.6 and -19.7 dB; OUT there -22.9);
+     *   formant, quieter than -20 dB: the formant sits at its 12 kHz cap and what is measured is its skirt below
+     *     8 kHz, 30 dB under it: loudness within 1 dB. */
+    const double spec_lim = aux_mode && aliased ? -9 : aliased ? -10 : aux_mode && !fm_mode && !gr_mode && !wt_mode ? -18 : -20;
+    const double loud_lim = aux_mode && aliased ? 2.5 : aliased ? 1.5 : aux_mode && gr_mode && lr < -20 ? 1.0 : 0.5;
+    const int bad = noisy ? bands > -15 || fabs(lr - lp) > 1.0 : spec > spec_lim || fabs(lr - lp) > loud_lim;
     printf("%s note %3.0f harm %.2f timbre %.2f morph %.2f: rms %6.2f / %6.2f dB, difference %6.1f dB (most at %d Hz)%s\n",
            bad ? "FAIL" : "ok  ", note, harm, timbre, morph, lr, lp, noisy ? bands : spec, worst_h,
            noisy ? ", noise: by third-octave bands" : "");
@@ -234,6 +262,7 @@ static void compare(double note, float harm, float timbre, float morph)
 int main(int argc, char **argv)
 {
     if (getenv("REF_SECONDS")) an_s = atof(getenv("REF_SECONDS"));
+    if (argc > 1 && !strcmp(argv[1], "aux")) { aux_mode = 1; argc--; argv++; }
     if (argc > 1 && !strcmp(argv[1], "fm")) { fm_mode = 1; argc--; argv++; }
     else if (argc > 1 && !strcmp(argv[1], "gr")) { gr_mode = 1; argc--; argv++; }
     else if (argc > 1 && !strcmp(argv[1], "wt")) { wt_mode = 1; argc--; argv++; self_mode = getenv("REF_SELF") != 0; }

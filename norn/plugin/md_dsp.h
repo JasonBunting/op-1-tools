@@ -1,6 +1,7 @@
 /* Norn's modal resonator: Plaits' modal engine (plaits/dsp/engine/modal_engine.cc with
  * plaits/dsp/physical_modelling/modal_voice.cc and resonator.cc/.h; Emilie Gillet, MIT; see NOTICE) in integers for
- * the OP-1. OUT only, the strike (Plaits with TRIG patched): each note strikes 24 resonating modes through a low-pass.
+ * the OP-1. OUT (md_render), the strike (Plaits with TRIG patched): each note strikes 24 resonating modes through a
+ * low-pass. Plaits' AUX (md_render_aux) is that strike alone, after its low-pass and before the modes: a knock.
  *   harmonics : the structure: the modes' spacing, from bunched and bell-like through harmonic (a string) to spread
  *               and metallic
  *   timbre    : the brightness: the strike's low-pass and how fast the high modes die
@@ -34,6 +35,7 @@
 #define MD_LIM_ATT  58152939               /* the limiter's attack, 0.05 a sample at 47.9 kHz, at 44.1 kHz (Q30) */
 #define MD_LIM_REL  23312                  /* and release, 0.00002 */
 #define MD_OUT_GAIN 26214                  /* the limiter's 0.8 (Plaits' out_gain -1: limiter at 1, then 0.8) */
+#define MD_AUX_GAIN 26214                  /* Plaits' aux_gain, 0.8 (no limiter) */
 #define MD_HLP      1852                   /* Plaits' harmonics smoothing, 0.01 every 12 samples at 47.9 kHz, over
                                             * 64 at 44.1 kHz (Q15) */
 
@@ -228,8 +230,8 @@ static inline void md_make_mode(md_mode *m, int i, md_h f, md_h q)
 }
 
 /* the coefficients: Plaits' ModalVoice and Resonator, for structure s, brightness b and damping d (Q15) and the note
- * (an increment at 88.2 kHz); the modes' for a quarter of them (which 0 .. 3: modes 4 k + which) or all (4), the
- * strike's always */
+ * (an increment at 88.2 kHz); the modes' for a quarter of them (which 0 .. 3: modes 4 k + which), all (4) or none
+ * (-1: AUX plays no modes), the strike's always */
 static void md_make(md_voice *v, uint32_t inc, int32_t s15, int32_t b15, int32_t d15, int which)
 {
     /* the accent (0.8, Plaits with LEVEL unpatched) lifts brightness and damping a fifth of the way to 1 */
@@ -249,6 +251,7 @@ static void md_make(md_voice *v, uint32_t inc, int32_t s15, int32_t b15, int32_t
     const int32_t ql30 = md_q30(br - md_q30(br, br) + br, 912680550) + 161061274;          /* b (2 - b) 0.85 + 0.15 */
     const md_h ql = md_hnorm(ql30, -30);
     for (int i = 0; i < MD_MODES; i++) {
+        if (which < 0) break;
         if (which == MD_PARTS || (i & (MD_PARTS - 1)) == which) {
             const md_h f = md_hmul(md_hmul(fc, md_hnorm(i + 1, 0)), md_hnorm(stretch > 0 ? stretch : 1, -24));
             md_make_mode(&v->mode[i], i, f, q);
@@ -317,6 +320,34 @@ void md_modes(md_mode *md, const int32_t *in, int32_t *acc, int n);             
 #define md_modes md_modes_c
 #endif
 
+/* the strike's low-pass, MD_N samples at 44.1 kHz (Q28): in = x[n] + x[n-1] for the modes, raw = x[n] (either may be
+ * 0); written only while it sounds (v->exc) */
+static inline __attribute__((always_inline)) void md_strike(md_voice *v, int strike, int32_t *in, int32_t *raw)
+{
+    if (strike) v->exc = 1;
+    if (v->exc) {
+        int32_t s1 = v->ls1, s2 = v->ls2;
+        const int32_t g = v->lg, rg = v->lrg, h = v->lh;
+        for (int j = 0; j < MD_N; j++) {
+            const int32_t hp = nr_mul28(-nr_mul28(rg, s1) - s2, h);
+            const int32_t gh = nr_mul28(g, hp), bp = gh + s1;
+            s1 = gh + bp;
+            const int32_t gb = nr_mul28(g, bp), lp = gb + s2;
+            s2 = gb + lp;
+            int32_t x = lp;
+            if (strike && j == 0) { x += v->iy; s1 += v->ia1; s2 += v->ia2; }
+            if (in) in[j] = x + v->xlast;                                                   /* x[n] + x[n-1] */
+            if (raw) raw[j] = x;
+            v->xlast = x;
+        }
+        const int32_t a1 = s1 < 0 ? -s1 : s1, a2 = s2 < 0 ? -s2 : s2;
+        if (!strike && a1 < 1 << 12 && a2 < 1 << 12) {             /* -96 dB (rounding parks them near 0) */
+            v->exc = 0; s1 = s2 = 0; v->xlast = 0;
+        }
+        v->ls1 = s1; v->ls2 = s2;
+    }
+}
+
 /* n = MD_BLOCK samples at 88.2 kHz, gain Q15 (out_gain applied too) */
 static inline void md_render(md_voice *v, const md_knobs *k, int n, int32_t gain, int16_t *out)
 {
@@ -345,27 +376,7 @@ static inline void md_render(md_voice *v, const md_knobs *k, int n, int32_t gain
     }
     /* the strike's low-pass */
     int32_t in[MD_N], acc[MD_N];
-    if (strike) v->exc = 1;
-    if (v->exc) {
-        int32_t s1 = v->ls1, s2 = v->ls2;
-        const int32_t g = v->lg, rg = v->lrg, h = v->lh;
-        for (int j = 0; j < MD_N; j++) {
-            const int32_t hp = nr_mul28(-nr_mul28(rg, s1) - s2, h);
-            const int32_t gh = nr_mul28(g, hp), bp = gh + s1;
-            s1 = gh + bp;
-            const int32_t gb = nr_mul28(g, bp), lp = gb + s2;
-            s2 = gb + lp;
-            int32_t x = lp;
-            if (strike && j == 0) { x += v->iy; s1 += v->ia1; s2 += v->ia2; }
-            in[j] = x + v->xlast;                                                           /* x[n] + x[n-1] */
-            v->xlast = x;
-        }
-        const int32_t a1 = s1 < 0 ? -s1 : s1, a2 = s2 < 0 ? -s2 : s2;
-        if (!strike && a1 < 1 << 12 && a2 < 1 << 12) {             /* -96 dB (rounding parks them near 0) */
-            v->exc = 0; s1 = s2 = 0; v->xlast = 0;
-        }
-        v->ls1 = s1; v->ls2 = s2;
-    }
+    md_strike(v, strike, in, 0);
     for (int j = 0; j < MD_N; j++) acc[j] = 0;
     md_modes(v->mode, v->exc || strike ? in : 0, acc, MD_N);
     /* the limiter at 44.1 kHz (peak above 1: the gain 1 / peak, with out_gain and the volume), then up to 88.2 kHz
@@ -389,5 +400,35 @@ static inline void md_render(md_voice *v, const md_knobs *k, int n, int32_t gain
         last = p;
     }
     v->peak = peak; v->last = last;
+}
+
+/* Plaits' AUX: the strike after its low-pass, without the modes (aux_gain applied; no limiter: clipped at full scale
+ * after the gain, as Plaits' output is). The strike's coefficients are made when the note, brightness or damping
+ * change. */
+static inline void md_render_aux(md_voice *v, const md_knobs *k, int n, int32_t gain, int16_t *out)
+{
+    (void)n;
+    const int strike = v->trig;
+    v->trig = 0;
+    v->start = 1;
+    if (!v->made || k->inc != v->kinc || k->t != v->kt || k->m != v->km) {
+        v->kinc = k->inc; v->kh = k->h; v->kt = k->t; v->km = k->m;
+        md_make(v, v->kinc, v->kh, v->kt, v->km, -1);
+        v->made = 1;
+    }
+    int32_t raw[MD_N];
+    const int sounding = v->exc || strike;
+    md_strike(v, strike, 0, raw);
+    const int32_t gq = ((gain * MD_AUX_GAIN) >> 15) << 16;
+    int32_t last = v->last;
+    for (int j = 0; j < MD_N; j++) {
+        /* Q24, held to +-1.25: x 0.8 is full scale */
+        const int32_t y = sounding ? nr_clamp(raw[j] >> 4, -(5 << 22), 5 << 22) : 0;
+        const int32_t p = nr_mulhi(y, gq);                                                  /* Q15 << 8 */
+        out[2 * j] = (int16_t)nr_clamp((last + p) >> 9, -32768, 32767);
+        out[2 * j + 1] = (int16_t)nr_clamp(p >> 8, -32768, 32767);
+        last = p;
+    }
+    v->last = last;
 }
 #endif

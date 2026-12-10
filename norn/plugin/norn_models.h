@@ -38,6 +38,9 @@ static inline int nr_model_of(int32_t blue)
     int32_t id = (blue <= 0 ? 0 : blue) * NR_IDS >> 15;
     return nr_id_model[id > NR_IDS - 1 ? NR_IDS - 1 : id];
 }
+/* blue's page 2 (preset word 5, two steps a detent apart): the output, 0 OUT (an unset word too), 1 AUX */
+#define NR_OUTPUTS 2
+static inline int nr_aux_of(int32_t word) { return word >= 16384; }
 /* a model's place in the walk (the screen's segments), 0..NR_ORDER_N-1 */
 static inline int nr_order_pos(int model)
 {

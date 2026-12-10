@@ -1,6 +1,7 @@
 /* Norn's formant model: Plaits' "granular formant oscillator" (plaits/dsp/engine/grain_engine.cc and
  * plaits/dsp/oscillator/grainlet_oscillator.h, Emilie Gillet, MIT; see NOTICE) in integers for the OP-1's 88.2 kHz
- * voices. OUT only: two grainlets summed and DC-blocked (Plaits' AUX, the Z oscillator, is not made).
+ * voices. OUT (gr_render): two grainlets summed and DC-blocked. Plaits' AUX (gz_*, at the end, from
+ * plaits/dsp/oscillator/z_oscillator.h): the "Z" oscillator, another formant voice from the same knobs.
  *
  * A grainlet is a carrier pulse (a shaped sine bump, once a period of the note) times a formant sine that restarts with
  * each pulse; the two grainlets share the carrier and differ in formant frequency. The knobs (Plaits names):
@@ -31,6 +32,7 @@
 #include <stdint.h>
 #include "fm_dsp.h"                       /* fm_sin, fm_mul16, fm_clamp */
 #include "gr_tables.h"
+#include "nr_math.h"                     /* nr_inc_semis, for AUX */
 
 #define GR_BLOCK     128
 #define GR_OUT_GAIN  22938                /* Plaits' out_gain for this model, 0.7 (Q15) */
@@ -217,6 +219,128 @@ static inline void gr_render(gr_voice *v, const gr_knobs *k, const int32_t *inc,
     v->cph = cph; v->ph1 = ph1; v->ph2 = ph2; v->next = next; v->lp = lp;
     if (n == GR_BLOCK) { v->f1 = k->f1; v->f2 = k->f2; v->g7 = k->g << 7; v->b7 = k->b2 << 7; }
     else { v->f1 = f1; v->f2 = f2; v->g7 = g7; v->b7 = b7; }
+}
+
+/* ---- Plaits' AUX: the Z oscillator (ZOscillator, then the same DC blocker) ----
+ * A sine (the formant) that restarts twice in each period of the note and fades out towards each restart, times a
+ * contour at the note's pitch. The knobs:
+ *   harmonics : the formant sine's starting phase and how it sits on its fade: three zones (Plaits' "mode")
+ *   timbre    : the formant frequency, from the note up to 8 octaves above it (it follows the note; OUT's does not)
+ *   morph     : the contour: a narrow window around each period's start (left), through none, to a sine at the
+ *               note sliding in phase (right)
+ * Numbers as above. Changes from Plaits: the formant frequency, shape and mode's two values (an offset and a phase
+ * shift) ramp linearly across the block, the mode's from where the knob is at each block's end (Plaits ramps the
+ * mode itself; the two differ only while harmonics crosses a zone's edge); the restart's time uses one reciprocal a
+ * block; the sines are the OP-1's table; the DC blocker is gr_render's; a note restarts the phases. */
+#define GR_AUX_GAIN  19661                /* Plaits' aux_gain for this model, 0.6 (Q15) */
+
+typedef struct {
+    uint32_t cph, fph;                    /* the note's phase (the restarts run at twice it) and the formant's */
+    uint32_t ff;                          /* the formant increment at the end of the last block */
+    int32_t shape, off, shift;            /* and the contour's shape, the offset (Q15), the phase shift (Q16 cycles) */
+    int32_t next, lp;
+    uint8_t start;
+} gz_voice;
+
+typedef struct {
+    uint32_t ff;
+    int32_t shape, off, shift, dc, recip; int sh;
+} gz_knobs;
+
+static inline void gz_voice_note(gz_voice *v) { v->start = 1; }
+
+/* harm, timbre, morph: knob words 0 .. 32767; inc0: the block's first increment at 88.2 kHz; tab: the quarter sine */
+static inline void gz_knobs_make(gz_knobs *k, int32_t harm, int32_t timbre, int32_t morph, uint32_t inc0,
+                                 const int16_t *tab)
+{
+    harm = fm_clamp(harm, 0, 32767); timbre = fm_clamp(timbre, 0, 32767); morph = fm_clamp(morph, 0, 32767);
+    const uint32_t f = inc0 > GR_C_MAX ? GR_C_MAX : inc0 < GR_C_MIN ? GR_C_MIN : inc0;
+    const uint32_t ff = nr_inc_semis(f, (timbre * 96 * 256) >> 15);        /* the note + 96 timbre semitones */
+    k->ff = ff > GR_F_MAX ? GR_F_MAX : ff;
+    k->shape = morph;
+    if (harm < 10912) {                                                  /* mode < 0.333 */
+        k->off = 32767;
+        k->shift = 16384 + 3 * harm;                                     /* 0.25 + 1.5 mode */
+    } else {
+        k->shift = 49119 - (((harm - 10813) * 3) >> 1);                  /* 0.7495 - 0.75 (mode - 0.33) */
+        k->off = harm < 21824 ? -fm_sin(tab, (uint32_t)k->shift << 16) : 33;   /* -Sine(shift), or 0.001 */
+    }
+    const uint32_t dc = ((f >> 16) * 30884u) >> 15;                      /* 2 pi 0.3 f, Q15 */
+    k->dc = dc > 32767 ? 32767 : (int32_t)dc;
+    const int sh = 31 - __builtin_clz(f) - 14;
+    k->sh = sh;
+    k->recip = (int32_t)((1u << 30) / (f >> sh));
+}
+
+/* Plaits' Z: c the note's phase and whether it is in its second half, rd the fade (Q15, 1 at a restart to 0 before the
+ * next), fph the formant's phase; shape, off Q15; shift Q32. Q15 out. */
+static inline __attribute__((always_inline)) int32_t gz_z(const int16_t *tab, uint32_t c, int half, int32_t rd,
+                                                          uint32_t fph, int32_t shape, int32_t off, uint32_t shift)
+{
+    const int32_t disc = fm_sin(tab, fph + shift);
+    int32_t contour;
+    if (shape < 16384) {
+        const int32_t s2 = shape * 2;
+        if (half) rd = fm_mul16(rd, s2) >> 15;
+        contour = 32767 + (fm_mul16((fm_sin(tab, c + 0x40000000u) - 32767) >> 1, s2) >> 14);
+    } else contour = fm_sin(tab, c + ((uint32_t)shape << 16));            /* Sine(c + shape / 2) */
+    const int32_t a = fm_clamp((fm_mul16(rd, (off + disc) >> 1) >> 14) - off, -32767, 32767);
+    return fm_mul16(a, contour) >> 15;
+}
+
+/* render n (<= 128) samples at 88.2 kHz; inc: per-sample increments; gain: Q15 level, Plaits' aux_gain applied here */
+static inline void gz_render(gz_voice *v, const gz_knobs *k, const int32_t *inc, int n, int32_t gain, int16_t *out,
+                             const int16_t *tab)
+{
+    if (v->start) {
+        v->cph = v->fph = 0; v->next = 0; v->lp = 0;
+        v->ff = k->ff; v->shape = k->shape; v->off = k->off; v->shift = k->shift;
+        v->start = 0;
+    }
+    const int32_t go = (gain * GR_AUX_GAIN) >> 15;
+    uint32_t ff = v->ff;
+    const int32_t dff = ((int32_t)(k->ff - ff)) >> 7;
+    int32_t shape7 = v->shape << 7, off7 = v->off << 7, shift7 = v->shift << 7;
+    const int32_t dshape = k->shape - v->shape, doff = k->off - v->off, dshift = k->shift - v->shift;
+    uint32_t cph = v->cph, fph = v->fph;
+    int32_t next = v->next, lp = v->lp;
+
+    for (int j = 0; j < n; j++) {
+        ff += (uint32_t)dff; shape7 += dshape; off7 += doff; shift7 += dshift;
+        const int32_t shape = shape7 >> 7, off = off7 >> 7;
+        const uint32_t shift = (uint32_t)(shift7 >> 7) << 16;
+        const uint32_t ci = (uint32_t)inc[j] > GR_C_MAX ? GR_C_MAX : (uint32_t)inc[j];
+        int32_t this_s = next;
+        next = 0;
+        const uint32_t was = cph;
+        cph += ci;
+        const uint32_t dph = cph << 1;                          /* the restarts' phase: twice the note's */
+        if (__builtin_expect((int32_t)(was ^ cph) < 0, 0)) {    /* it wrapped: a restart, its step band-limited */
+            const uint32_t q = dph >> (k->sh + 1);
+            int32_t t = q >= 32768u ? 32767 : (int32_t)((q * (uint32_t)k->recip) >> 15);
+            if (t > 32767) t = 32767;                           /* the time since the restart, in samples (Q15) */
+            const uint32_t u = (uint32_t)(32768 - t);
+            const int wrapped = cph < was;                      /* the note's own period ended too */
+            const int32_t before = gz_z(tab, wrapped ? 0u : 0x80000000u, 1, 0, fph + (ff >> 15) * u, shape, off, shift);
+            const int32_t after = gz_z(tab, wrapped ? 0u : 0x80000000u, !wrapped, 32767, 0, shape, off, shift);
+            const int32_t disc = after - before;
+            this_s += (disc * ((t * t) >> 16)) >> 15;
+            next -= (disc * (int32_t)((u * u) >> 16)) >> 15;
+            fph = (ff >> 15) * (uint32_t)t;
+        } else fph += ff;
+        const int32_t rd = (fm_sin(tab, (dph >> 1) + 0x40000000u) + 32767) >> 1;   /* (1 + cos(pi d)) / 2 */
+        next += gz_z(tab, cph, cph >= 0x80000000u, rd, fph, shape, off, shift);
+
+        /* DC blocker: x - lowpass(x). The wave can sit a whole unit off centre (the left of morph), so the blocked
+         * signal reaches +-2: it keeps that headroom until the gain */
+        const int32_t x = fm_clamp(this_s, -40000, 40000);
+        lp += fm_mul16((x - (lp >> 12)) >> 2, k->dc) >> 1;
+        const int32_t y = fm_clamp(x - (lp >> 12), -65534, 65534);
+        out[j] = (int16_t)fm_clamp(fm_mul16(y >> 1, go) >> 14, -32767, 32767);
+    }
+    v->cph = cph; v->fph = fph; v->next = next; v->lp = lp;
+    if (n == GR_BLOCK) { v->ff = k->ff; v->shape = k->shape; v->off = k->off; v->shift = k->shift; }
+    else { v->ff = ff; v->shape = shape7 >> 7; v->off = off7 >> 7; v->shift = shift7 >> 7; }
 }
 
 #endif
