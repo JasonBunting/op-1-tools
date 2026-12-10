@@ -7,14 +7,14 @@
 <link rel="stylesheet" href="manual.css">
 </head>
 <body>
-<header><a href="manual.html" class="wordmark">Pattern+ <span>a sequencer for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · HUNDEKRAFT 3.3.2 · PATTERN+ 0.7.4</span></header>
+<header><a href="manual.html" class="wordmark">Pattern+ <span>a sequencer for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · HUNDEKRAFT 3.3.2 · PATTERN+ 0.8.2</span></header>
 <main>
 <section class="intro"><div class="intro-art"><img src="img/grid.png" alt="Pattern+ on the OP-1: the step grid with notes, swing 55%, HOLD, and page B of four"></div><div class="eyebrow">PATTERN+ / MANUAL</div><h1>Pattern, with pages.</h1><p>Pattern+ plays like the OP-1's own Pattern sequencer and adds pages, chains, rhythms, cut, copy and paste, and saving. This manual covers only what is different.</p><div class="manual-actions"><a href="#pages">Pages ↓</a><a href="#chains">Chains ↓</a><a href="#rhythm">Rhythm ↓</a><a href="#differences">Where it differs ↓</a></div></section>
 <div class="manual-grid">
 <details class="toc" open><summary>Contents</summary><ol>
 <li><a href="#about">About this manual</a><ol><li><a href="#notation">How to read the controls</a></li></ol></li>
 <li><a href="#start">Get started</a></li>
-<li><a href="#pages">Pages</a><ol><li><a href="#velocity">Velocity</a></li></ol></li>
+<li><a href="#pages">Pages</a><ol><li><a href="#velocity">Velocity</a></li><li><a href="#velocity-mode">Setting velocities</a></li></ol></li>
 <li><a href="#chains">Chains</a><ol><li><a href="#chain-view">Build a chain</a></li><li><a href="#chain-play">Play a chain</a></li><li><a href="#one-page">Stay on one page</a></li></ol></li>
 <li><a href="#rhythm">Rhythm</a><ol><li><a href="#rhythm-write">Write it into the page</a></li></ol></li>
 <li><a href="#clipboard">Cut, copy and paste</a><ol><li><a href="#undo">Undo and redo</a></li></ol></li>
@@ -69,7 +69,19 @@
 <li><strong>A MIDI keyboard</strong> plugged into the OP-1 gives its own velocity. Hold the OP-1's <span class="okey okey-text">Shift</span> and play the note on the MIDI keyboard to enter it.</li>
 <li>Notes entered before 0.6.5, and saves from then, play at full velocity.</li>
 </ol>
-<p>The grid doesn't show velocity yet. Copy, paste, rotation, undo and saving keep it with its note.</p>
+<p>Copy, paste, rotation, undo and saving keep it with its note. The grid shows velocities in velocity mode, below.</p>
+</div>
+<div class="sub">
+<h3 id="velocity-mode">Setting velocities</h3>
+<p>Push <span class="enc enc-g">green</span> on the grid for velocity mode. <span class="lcd">VEL 96</span> shows under the grid, and the softer a note in the section is, the darker its dot. Push <span class="enc enc-g">green</span> again to go back to velocity as played. Synth and drum each have their own value.</p>
+<div class="table"><table><thead><tr><th scope="col">In velocity mode</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="In velocity mode"><span class="enc enc-g">green</span> turn</td><td data-label="Does">The value, 1 to 127. With <span class="okey okey-text">Shift</span>, by tens</td></tr>
+<tr><td data-label="In velocity mode"><span class="okey okey-text">Shift</span> + a note key</td><td data-label="Does">Adds the note at that value, however hard you play it. A note already there takes the value instead of being erased. The cursor moves on either way</td></tr>
+<tr><td data-label="In velocity mode"><span class="okey okey-text">Shift</span> + <img class="okey" src="keys/left.png" alt="left" title="left"> <img class="okey" src="keys/right.png" alt="right" title="right">, then <span class="enc enc-g">green</span> turn</td><td data-label="Does">Stopped: gives every highlighted note the value</td></tr>
+<tr><td data-label="In velocity mode">A note key, then <span class="enc enc-g">green</span> turn</td><td data-label="Does">Stopped, with that note on the cursor's step: picks it (a white ring) and shows its velocity, then changes it. Moving the cursor lets it go</td></tr>
+</tbody></table></div>
+<p>One turn of <span class="enc enc-g">green</span> on the same notes is one <a href="#undo">undo</a>, which gives each note its own old velocity back. Swing and rotation, <span class="enc enc-g">green</span>'s usual jobs, wait until you leave velocity mode. <span class="okey okey-text">Shift</span> + <span class="enc enc-b">blue</span> turn still erases.</p>
+<p>A mode keeps 2,048 notes softer than full. Past that, <span class="lcd">TOO MANY SOFT NOTES</span> shows and nothing changes.</p>
 </div>
 </section>
 
@@ -168,7 +180,7 @@
 </div>
 <div class="sub">
 <h3 id="undo">Undo and redo</h3>
-<p>Every edit can be taken back: notes, erasing, swing, the section, direction, rotation, cut and paste, new pages and the chain. Undo and redo work while stopped, in the grid, chain or rhythm view, and go to the page the edit was on.</p>
+<p>Every edit can be taken back: notes, erasing, velocities you set, rotation, cut and paste, new pages and the chain. A page's swing, section and direction are settings, not edits, so undo leaves them as they are now. The exception is a cut or paste that changed them: undoing it brings back all three as they were. Undo and redo work while stopped, in the grid, chain or rhythm view, and go to the page the edit was on.</p>
 <div class="table"><table><thead><tr><th scope="col">Control</th><th scope="col">Does</th></tr></thead><tbody>
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-o">orange</span> push</td><td data-label="Does">Undo. <span class="lcd">UNDONE</span>, or <span class="lcd">NOTHING TO UNDO</span></td></tr>
 <tr><td data-label="Control"><span class="enc enc-b">blue</span> push</td><td data-label="Does">Redo. <span class="lcd">REDONE</span>, or <span class="lcd">NOTHING TO REDO</span></td></tr>
@@ -210,7 +222,7 @@
 <p>With one page, Pattern+ should behave exactly like stock Pattern. These are the known exceptions:</p>
 <ol>
 <li><img class="okey" src="keys/lift.png" alt="lift" title="lift">, <img class="okey" src="keys/drop.png" alt="drop" title="drop"> and <img class="okey" src="keys/scissors.png" alt="scissors" title="scissors"> <a href="#clipboard">cut, copy and paste patterns</a>.</li>
-<li><span class="okey okey-text">Shift</span> + a note key on a step that already has that note erases it.</li>
+<li><span class="okey okey-text">Shift</span> + a note key on a step that already has that note erases it, or in <a href="#velocity-mode">velocity mode</a> sets its velocity.</li>
 <li>Each note keeps the <a href="#velocity">velocity</a> it was entered with. Stock plays every note at full velocity.</li>
 <li>A step holds no more notes than can sound at once: 6 in Synth, 12 in Drum. The OP-1 has 6 synth voices and 12 drum voices, so on stock any further note takes over one already playing. On a full step, <span class="okey okey-text">Shift</span> + a new note key adds nothing and shows a red dot where it would have gone for a second. Erase a note to make room.</li>
 <li>While playing, <img class="okey" src="keys/left.png" alt="left" title="left"> <img class="okey" src="keys/right.png" alt="right" title="right">, <span class="enc enc-b">blue</span> and <span class="okey okey-text">Shift</span> + <span class="enc enc-b">blue</span> do nothing until you start live edit. Stock moves a cursor that fights the playhead.</li>
@@ -239,6 +251,7 @@
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-w">white</span> push</td><td data-label="Does">Next view: grid, chain, saved</td></tr>
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-o">orange</span> push</td><td data-label="Does">Playing: follow the chain again and end live edit. Stopped: <a href="#undo">undo</a></td></tr>
 <tr><td data-label="Control"><span class="enc enc-b">blue</span> push</td><td data-label="Does">Stopped: <a href="#undo">redo</a></td></tr>
+<tr><td data-label="Control"><span class="enc enc-g">green</span> push</td><td data-label="Does"><a href="#velocity-mode">Velocity mode</a> on or off</td></tr>
 <tr><td data-label="Control"><span class="enc enc-w">white</span> push</td><td data-label="Does">The <a href="#rhythm">rhythm view</a>, and back</td></tr>
 <tr><td data-label="Control"><span class="enc enc-o">orange</span> push</td><td data-label="Does"><a href="#one-page">Stay on this page</a>, or follow the chain again</td></tr>
 <tr><td data-label="Control"><img class="okey" src="keys/lift.png" alt="lift" title="lift"></td><td data-label="Does">Copy</td></tr>

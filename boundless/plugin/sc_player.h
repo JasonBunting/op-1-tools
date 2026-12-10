@@ -33,6 +33,8 @@ typedef struct {
     volatile uint8_t init, pitch_key, hold, swing;
     volatile uint8_t sel_on;                /* a selection: from anchor to the cursor, both included */
     volatile uint16_t anchor;
+    volatile uint8_t pick, vel_join;        /* the note picked at the cursor, key + 1 (0: none); the next velocity turn
+                                               is the same edit as the last */
     volatile uint32_t down;                 /* transposing keys held, bit per key */
     volatile int8_t transpose;
     volatile uint8_t started, elapsed, step_len, sounding, odd, pair_rest;
@@ -61,6 +63,15 @@ int sc_note_entry(int mode, int key);       /* at the edit step; stopped, the cu
                                                sc_note_velocity gives it one */
 void sc_note_velocity(int mode, int step, int key, int vel);   /* the note just entered there was played at vel */
 void sc_set_pitch(int mode, int key);       /* the keyboard-position arrow */
+
+/* Setting velocities (1..127) outright. Each is one undoable edit; turns on the same notes in a row are one. */
+int sc_vel_enter(int mode, int key, int vel);   /* as sc_note_entry, at vel; a note already there gets vel instead of
+                                               being erased, and the cursor moves on all the same */
+int sc_vel_pick(int mode, int key);         /* moves the arrow; stopped, with that note on the cursor's step, picks it until
+                                               the cursor moves or something else is edited. -> its velocity, or 0 */
+void sc_vel_unpick(int mode);
+int sc_vel_apply(int mode, int vel);        /* stopped: to every highlighted note, or the picked one. -> how many notes */
+
 void sc_move_cursor(int mode, int delta);   /* stopped only; stays on the grid */
 void sc_cursor_to(int mode, int step);
 void sc_erase_move(int mode, int delta);    /* stopped only: clears each step the cursor leaves */

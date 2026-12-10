@@ -69,6 +69,12 @@ static void pp_note_in(const op1_note *n, int param)
     }
 }
 static const op1_note_input pp_note_input = { pp_note_in, 0 };
+/* Velocity mode (green push on the grid): notes are entered at a value set with green, not as played, and green also
+ * changes the highlighted notes or the one picked with its key. */
+static volatile uint8_t pp_dial[2], pp_dial_vel[2] = { 96, 96 };
+static void pp_dial_show(int mode, int vel);
+static void pp_say(const char *m);
+#define PP_SOFT_FULL "TOO MANY SOFT NOTES"
 
 /* ---- player (vtable layout: op1_feature_seq.h) ---- */
 static int pp_nop(void *self) { (void)self; return 0; }
@@ -81,9 +87,11 @@ static int pp_pkey_down(void *self, int key)
     if (shown) {                                          /* as stock: the key sounds and the arrow moves */
         if (PP_SHIFT() && !pp_bank[m].view) {             /* never onto a grid out of sight */
             int col = pp_edit_col(m), page = pp_bank[m].sel;
-            if (pp_note_entry(m, key)) pp_refuse(m, page, col, key);   /* the column is full: a red dot, nothing saved */
+            int r = pp_dial[m] ? pp_vel_enter(m, key, pp_dial_vel[m]) : pp_note_entry(m, key);
+            if (r == PP_OP_FULL) pp_say(PP_SOFT_FULL);
+            else if (r) pp_refuse(m, page, col, key);     /* the column is full: a red dot, nothing saved */
             else {
-                if (pp_bank[m].pages[page].notes[col] >> key & 1) {     /* added, not erased: its velocity comes next */
+                if (!pp_dial[m] && pp_bank[m].pages[page].notes[col] >> key & 1) {   /* added, not erased: its velocity comes next */
                     pp_vel_page = (uint8_t)page;
                     pp_vel_col = (uint8_t)col;
                     pp_vel_key = (uint8_t)key;
@@ -92,6 +100,7 @@ static int pp_pkey_down(void *self, int key)
                 pp_changed();
             }
         }
+        else if (pp_dial[m] && !pp_bank[m].view) pp_dial_show(m, pp_vel_pick(m, key));   /* the cursor's note on this key */
         else pp_set_pitch(m, key);
         return 0;
     }
@@ -167,6 +176,27 @@ static void pp_ask_for(int mode, int ask)
     pp_ask_page = pp_bank[mode & 1].sel;
     pp_ask = (uint8_t)ask;
     pp_msg_ms = 0;
+}
+static void pp_dial_toggle(int mode)
+{
+    pp_dial[mode] = (uint8_t)!pp_dial[mode];
+    pp_vel_unpick(mode);
+    if (pp_dial[mode]) pp_msg_ms = 0; else pp_say("VELOCITY AS PLAYED");
+}
+static void pp_dial_show(int mode, int vel)               /* a picked note's velocity is now the value; 0: none picked */
+{
+    if (!vel) return;
+    pp_dial_vel[mode] = (uint8_t)vel;
+    pp_msg_ms = 0;
+}
+static void pp_dial_turn(int mode, int by)
+{
+    int v = pp_dial_vel[mode] + by;
+    v = v < 1 ? 1 : v > PP_VELOCITY ? PP_VELOCITY : v;
+    pp_dial_show(mode, v);
+    int n = pp_vel_apply(mode, v);
+    if (n > 0) pp_changed();
+    if (n < 0) pp_say(PP_SOFT_FULL);
 }
 static int pp_asking(int mode) { return pp_ask != PP_ASK_NONE && pp_ask_mode == (mode & 1); }
 /* The paste and write questions name a page: once another page is shown (the cursor walked along the chain), they are
@@ -547,6 +577,7 @@ static void pp_press_ev(int mode, int knob, int shift)
         pp_msg_ms = 0;
         return;
     }
+    if (chain_view == PP_VIEW_GRID && knob == PP_GREEN && !shift) { pp_dial_toggle(mode & 1); return; }
     if (!shift && knob == PP_ORANGE) {                    /* one page: the cursor and HOLD stay on it, or the chain again */
         if (!pp_bank[mode & 1].chain_len) pp_say("NO CHAIN");
         else pp_set_solo(mode, !pp_bank[mode & 1].solo);
@@ -608,8 +639,9 @@ static void pp_turn_ev(int mode, int knob, int delta, int shift)
         if (shift) pp_erase_move(mode, st);
         else { pp_move_cursor(mode, st); save = pp_bank[mode & 1].sel != page; }
         break;
-    case PP_GREEN:
-        if (shift) pp_rotate(mode, st);
+    case PP_GREEN:                                        /* in velocity mode the value, Shift: by tens */
+        if (pp_dial[mode & 1]) { pp_dial_turn(mode & 1, shift ? st * 10 : st); save = 0; }
+        else if (shift) pp_rotate(mode, st);
         else { pp_add_swing(mode, st); pp_swing_flash = PP_FLASH_MS; }
         break;
     case PP_WHITE:
@@ -663,15 +695,24 @@ static void pp_draw_grid(void *r, const pp_page_t *p)
         sq_line(r, pp_col_x(c), top, pp_col_x(c), bottom, PP_LINE, col);
     }
 }
-static void pp_draw_notes(void *r, const pp_page_t *p)
+/* a note's green in velocity mode, softest to full, as Boundless draws them */
+static const uint8_t pp_c_vel[8][4] = {
+    { 0, 72, 39, 255 }, { 0, 96, 52, 255 }, { 0, 120, 65, 255 }, { 0, 144, 78, 255 },
+    { 0, 168, 91, 255 }, { 0, 192, 104, 255 }, { 0, 216, 117, 255 }, { 0, 240, 130, 255 } };
+static void pp_draw_notes(void *r, const pp_bank_t *b, const pp_page_t *p)
 {
+    int m = (int)(b - pp_bank), dial = pp_dial[m];
     int s = p->start, e = s + p->len;
     for (int c = 0; c < PP_COLS; c++) {
         uint32_t notes = p->notes[c];
         if (!notes) continue;
         const uint8_t *col = c >= s && c < e ? pp_c_dot : pp_c_off;
-        for (int k = 0; notes && k < PP_KEYS; k++, notes >>= 1)
-            if (notes & 1) sq_dot(r, pp_col_x(c), pp_key_y(k), OP1_Q10(5), col);
+        for (int k = 0; notes && k < PP_KEYS; k++, notes >>= 1) {
+            if (!(notes & 1)) continue;
+            if (b->pick == k + 1 && c == b->cursor) sq_dot(r, pp_col_x(c), pp_key_y(k), OP1_Q10(7), pp_c_white);   /* picked */
+            int v = dial && col == pp_c_dot ? pp_vel(m, b->sel, c, k) : 0;
+            sq_dot(r, pp_col_x(c), pp_key_y(k), OP1_Q10(5), v ? pp_c_vel[(v * 8 - 1) / 128] : col);
+        }
     }
 }
 static void pp_draw_arrow(void *r, int32_t x0, int32_t x1, int32_t y, int32_t head, const uint8_t *c)
@@ -894,12 +935,16 @@ static void pp_scr_update(void *scr, int dt)
     int playhead = running && b->play_page == b->sel;
     if (!playhead || b->live) sq_line(r, pp_col_x(b->cursor), top, pp_col_x(b->cursor), bottom, PP_LINE, pp_c_cursor);
     if (playhead) sq_line(r, pp_col_x(b->pos), top, pp_col_x(b->pos), bottom, PP_LINE, pp_c_white);   /* live edit: both */
-    pp_draw_notes(r, p);
+    pp_draw_notes(r, b, p);
     if (pp_refused_flash && pp_refused_mode == m && pp_refused_page == b->sel)
         sq_dot(r, pp_col_x(pp_refused_col), pp_key_y(pp_refused_key), OP1_Q10(5), pp_c_red);
     pp_draw_arrow(r, OP1_Q10(30), OP1_Q10(45), pp_key_y(b->pitch_key), OP1_Q10(5), pp_c_white);
     pp_draw_side(r, b, p, running);
-    pp_draw_msg(r, 144);
+    if (!pp_draw_msg(r, 144) && pp_dial[m]) {
+        char t[8];
+        sq_num(sq_cat(t, "VEL "), pp_dial_vel[m], 1);
+        sq_text(r, OP1_Q10(24), OP1_Q10(144), OP1_Q10(1.3), t, 0x400, pp_c_dot);
+    }
 }
 const op1_screen_t SCREEN_patternplus = { pp_scr_init, pp_scr_update };
 

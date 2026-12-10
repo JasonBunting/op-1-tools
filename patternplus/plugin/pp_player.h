@@ -65,6 +65,8 @@ typedef struct {
     uint8_t clip_vel[PP_COLS][PP_KEYS];     /* its velocities, 0 where full */
     uint8_t has_clip, clip_cols;            /* clip_cols: steps copied from a highlight, from column 0; 0: a whole page */
     volatile uint8_t sel_on, anchor;        /* a highlight on the page shown: from anchor to the cursor, both included */
+    volatile uint8_t pick, vel_join;        /* the note picked at the cursor, key + 1 (0: none); the next velocity turn
+                                               is the same edit as the last */
     uint16_t hist_top, hist_end;            /* undo takes the record before top; redo the one at top, up to end */
     uint8_t hist[PP_HISTORY];               /* edits, oldest first: [size (2), kind, ..., size (2)] */
 } pp_bank_t;
@@ -94,14 +96,24 @@ void pp_note_velocity(int mode, int page, int col, int key, int vel);   /* the n
                                                vel (1..127), which comes after the entry: the core plays the key once
                                                the sequencer has seen it. Undo keeps it */
 void pp_set_pitch(int mode, int key);       /* the keyboard-position arrow */
+/* Setting velocities (1..127) outright, on the page shown. Each is one undoable edit; turns on the same notes in a row
+ * are one. PP_OP_FULL: the mode already keeps PP_VELS soft notes, and nothing changed. */
+int pp_vel_enter(int mode, int key, int vel);   /* as pp_note_entry, at vel; a note already there gets vel instead of
+                                               being erased, and the cursor moves on all the same */
+int pp_vel_pick(int mode, int key);         /* moves the arrow; stopped, with that note in the cursor's column, picks it
+                                               until the cursor moves or something else is edited. -> its velocity, or 0 */
+void pp_vel_unpick(int mode);
+int pp_vel_apply(int mode, int vel);        /* stopped: to every highlighted note, or the picked one. -> how many notes */
 void pp_move_cursor(int mode, int delta);   /* not on the playhead. In the chain, past a section's end goes on to the
                                                next occurrence's page, wrapping; the single-page key keeps it on one page */
 void pp_live_move(int mode, int delta);     /* stock's Shift + arrow: on the playhead, frees the cursor from it (and the
                                                grid from the chain) first; then as pp_move_cursor */
 void pp_set_solo(int mode, int on);         /* one page (orange push): the cursor and HOLD stay on one page */
 void pp_erase_move(int mode, int delta);    /* not on the playhead: clears each column the cursor leaves */
-void pp_add_swing(int mode, int delta);
 void pp_rotate(int mode, int delta);        /* within the section, wrapping */
+/* A page's settings: how it plays, not what is on it. Turning one is not an edit, so undo and redo leave them alone,
+ * except that undoing a cut or paste that changed any of them brings back all four. */
+void pp_add_swing(int mode, int delta);
 void pp_add_length(int mode, int delta);
 void pp_move_section(int mode, int delta);
 void pp_add_dir(int mode, int delta);
@@ -132,9 +144,9 @@ int pp_range_cut(int mode);
 int pp_range_paste(int mode, int insert);   /* EMPTY: no steps copied; VOICES: a step holds more notes than this mode
                                                can sound */
 
-/* Undo and redo: every edit to the pages, their patterns and the chain is recorded, playing or not; turns of one knob
- * on one page (or one chain entry) in a row are one edit. Undo and redo work stopped only, and select the page the
- * edit was on. A new edit forgets what was undone; when the history is full, the oldest edits go. Loading or starting
+/* Undo and redo: every edit to the pages, their notes and the chain is recorded (not the settings), playing or not;
+ * turns of one knob on one page (or one chain entry) in a row are one edit. Undo and redo work stopped only, and
+ * select the page the edit was on. A new edit forgets what was undone; when the history is full, the oldest edits go. Loading or starting
  * a new pattern forgets it all. */
 int pp_undo(int mode);                      /* EMPTY: nothing to undo */
 int pp_redo(int mode);                      /* EMPTY: nothing to redo */

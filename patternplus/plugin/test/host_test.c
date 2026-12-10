@@ -947,31 +947,92 @@ int main(void)
         /* turns of one knob on one page are one edit; another knob starts another */
         fresh();
         pp_note_entry(1, 0);                                     /* something for the rotation to move */
-        for (int i = 0; i < 5; i++) pp_add_swing(1, 1);
-        pp_rotate(1, 1);
-        for (int i = 0; i < 3; i++) pp_add_swing(1, 1);
+        for (int i = 0; i < 5; i++) pp_rotate(1, 1);
+        b->cursor = 9;
+        page(1, 0)->notes[9] = 2;                                /* something for the erase to clear */
+        pp_erase_move(1, 1);
+        for (int i = 0; i < 3; i++) pp_rotate(1, 1);
         pp_undo(1);
-        check("undo swing turns", page(1, 0)->swing, 55);
+        check("undo the last turns", (int)page(1, 0)->notes[5], 1);
         pp_undo(1);
-        check("undo rotation", (int)page(1, 0)->notes[0], 1);
+        check("undo the erase", (int)page(1, 0)->notes[9], 2);
+        page(1, 0)->notes[9] = 0;
         pp_undo(1);
-        check("undo the first turns", page(1, 0)->swing, PP_SWING_NONE);
+        check("undo the first turns", (int)page(1, 0)->notes[0], 1);
         pp_undo(1);
         check("nothing else", pp_undo(1), PP_OP_EMPTY);
         /* a turn that changes nothing is no edit */
-        pp_add_dir(1, -1);
-        check("direction at its end: no edit", pp_undo(1), PP_OP_EMPTY);
-        pp_add_swing(1, 1); pp_add_swing(1, -1);
+        pp_rotate(1, 1);
+        check("rotating a blank page: no edit", pp_undo(1), PP_OP_EMPTY);
+        page(1, 0)->notes[2] = 1;
+        pp_rotate(1, 1); pp_rotate(1, -1);
         check("turned back: no edit", pp_undo(1), PP_OP_EMPTY);
+        page(1, 0)->notes[2] = 0;
+        /* settings are not edits: nothing to undo, redo is kept, and undoing other edits leaves them alone */
+        pp_add_swing(1, 5);
+        check("swing: nothing to undo", pp_undo(1), PP_OP_EMPTY);
+        check("swing stays", page(1, 0)->swing, 55);
+        pp_add_length(1, -8); pp_move_section(1, 4); pp_add_dir(1, 1);
+        check("section, direction: nothing to undo", pp_undo(1), PP_OP_EMPTY);
+#define SETTINGS(s, l, w, d) (page(1, 0)->start == (s) && page(1, 0)->len == (l) && page(1, 0)->swing == (w) && page(1, 0)->dir == (d))
+        check("they stay", SETTINGS(4, 8, 55, 1), 1);
+        b->cursor = 0;
+        pp_note_entry(1, 0);
+        b->cursor = 0;
+        pp_erase_move(1, 1);
+        pp_add_swing(1, 5);
+        pp_erase_move(1, 1);                                     /* joins the erase before the swing turn */
+        pp_add_swing(1, 1);
+        pp_add_length(1, 2);
+        pp_undo(1);
+        check("erase undone", (int)page(1, 0)->notes[0], 1);
+        check("not the settings", SETTINGS(4, 10, 61, 1), 1);
+        pp_add_swing(1, 1); pp_move_section(1, 1); pp_add_dir(1, 1);
+        check("redo survives turning settings", pp_redo(1), PP_OP_OK);
+        check("redone, at the settings now", page(1, 0)->notes[0] == 0 && SETTINGS(5, 10, 62, 2), 1);
+        pp_undo(1);
+        /* a cut takes the settings with it, so undoing it brings them back: all, so the section fits the page */
+        pp_page_cut(1);
+        check("cut: settings reset", SETTINGS(0, PP_COLS, PP_SWING_NONE, 0), 1);
+        pp_add_swing(1, 3); pp_add_length(1, -1);
+        pp_undo(1);
+        check("cut undone: its settings back", SETTINGS(5, 10, 62, 2), 1);
+        page(1, 0)->start = 8; page(1, 0)->len = 8;
+        pp_page_copy(1);
+        page(1, 0)->start = 0;                                   /* only the start differs from the clipboard's */
+        pp_page_paste(1);
+        pp_move_section(1, -8); pp_add_length(1, 8);
+        pp_undo(1);
+        check("paste undone: the section fits", SETTINGS(0, 8, 62, 2), 1);
+        pp_redo(1);
+        check("paste redone: the section fits", SETTINGS(8, 8, 62, 2), 1);
+#undef SETTINGS
+        /* a page that goes and comes back keeps the swing it had last */
+        pp_page_next(1);
+        pp_add_swing(1, 9); pp_add_length(1, -5); pp_add_dir(1, 2);
+        pp_undo(1);
+        check("new page undone", b->count, 1);
+        pp_redo(1);
+        check("new page back, with its swing", page(1, 1)->swing, 59);
+        check("and its section and direction", page(1, 1)->len == PP_COLS - 5 && page(1, 1)->dir == 2, 1);
+        pp_page_delete(1);
+        pp_undo(1);
+        pp_add_swing(1, 1);
+        pp_redo(1);
+        check("deleted again", b->count, 1);
+        pp_undo(1);
+        check("and back, with its last swing", page(1, 1)->swing, 60);
+        fresh();
         /* the same knob on another page is another edit */
         pp_page_next(1);
-        pp_add_length(1, -1);
+        page(1, 0)->notes[0] = page(1, 1)->notes[0] = 1;
+        pp_rotate(1, 1);
         b->sel = 0;
-        pp_add_length(1, -2);
+        pp_rotate(1, 1);
         pp_undo(1);
-        check("A's length back", page(1, 0)->len, PP_COLS);
-        check("B's length kept", page(1, 1)->len, PP_COLS - 1);
-        /* the section, the direction and erasing */
+        check("A's rotation undone", (int)page(1, 0)->notes[0], 1);
+        check("B's kept", (int)page(1, 1)->notes[1], 1);
+        /* erasing */
         fresh();
         pp_note_entry(1, 1); pp_note_entry(1, 2); pp_note_entry(1, 3);
         b->cursor = 0;
@@ -979,13 +1040,6 @@ int main(void)
         check("erased two", (int)(page(1, 0)->notes[0] | page(1, 0)->notes[1]), 0);
         pp_undo(1);
         check("erasing undone at once", (int)(page(1, 0)->notes[0] | page(1, 0)->notes[1]), 1 << 1 | 1 << 2);
-        pp_add_length(1, -8); pp_move_section(1, 4); pp_add_dir(1, 1);
-        pp_undo(1);
-        check("undo direction", page(1, 0)->dir, PP_DIR_FORWARD);
-        pp_undo(1);
-        check("undo section", page(1, 0)->start, 0);
-        pp_undo(1);
-        check("undo length", page(1, 0)->len, PP_COLS);
 
         /* the chain: inserts, removes, and picks on one entry */
         fresh();
@@ -1356,6 +1410,90 @@ int main(void)
           fix_sum(text, n);
           check("PP3 without a rhythm refused", pp_parse(1, text, n), -1); }
     }
+
+    /* --- velocities set outright: entry, an existing note, a picked note, a highlight --- */
+    fresh();
+    check("enter at 40", pp_vel_enter(0, 3, 40), 0);
+    check("at 40", pp_vel(0, 0, 0, 3), 40);
+    pp_move_cursor(0, -1);
+    pp_vel_enter(0, 3, 90);
+    check("there already: takes the value", page(0, 0)->notes[0] == 1u << 3 && pp_vel(0, 0, 0, 3) == 90, 1);
+    check("and the cursor moves on", pp_bank[0].cursor, 1);
+    pp_undo(0);
+    check("undo: its old velocity", page(0, 0)->notes[0] == 1u << 3 && pp_vel(0, 0, 0, 3) == 40, 1);
+    pp_undo(0);
+    check("undo: the note goes", (int)page(0, 0)->notes[0] == 0 && pp_bank[0].vcount == 0, 1);
+    pp_redo(0); pp_redo(0);
+    check("redo both", pp_vel(0, 0, 0, 3), 90);
+    fresh();
+    pp_page_next(0);                                        /* soft notes on the pages either side must not move */
+    pp_page_next(0);
+    pp_page_prev(0); pp_page_prev(0);
+    pp_vel_enter(0, 9, 15);
+    pp_page_next(0); pp_page_next(0);
+    pp_bank[0].cursor = 0;
+    pp_vel_enter(0, 8, 16);
+    pp_page_prev(0);
+    for (int i = 0; i < 3; i++) { pp_bank[0].cursor = 4; pp_vel_enter(0, i, i == 2 ? 127 : 30 + i); }
+    pp_bank[0].cursor = 6;
+    pp_vel_enter(0, 5, 77);
+    pp_bank[0].cursor = 4;
+    check("nothing picked", pp_vel_apply(0, 9), 0);
+    check("pick reads it", pp_vel_pick(0, 1), 31);
+    for (int v = 32; v < 41; v++) pp_vel_apply(0, v);
+    check("only that note", pp_vel(0, 1, 4, 0) == 30 && pp_vel(0, 1, 4, 1) == 40 && pp_vel(0, 1, 4, 2) == 0, 1);
+    pp_undo(0);
+    check("a turn is one undo", pp_vel(0, 1, 4, 1), 31);
+    check("undo unpicks", pp_vel_apply(0, 9), 0);
+    pp_bank[0].cursor = 4;
+    check("a full note reads 127", pp_vel_pick(0, 2), 127);
+    { int top = pp_bank[0].hist_top;
+      pp_vel_apply(0, 126); pp_vel_apply(0, 127);
+      check("turned back: no edit", pp_bank[0].hist_top, top); }
+    pp_select_move(0, 3);
+    check("a highlight takes over from the pick", pp_vel_apply(0, 60), 4);
+    pp_vel_apply(0, 61);
+    check("all 61", pp_vel(0, 1, 4, 0) == 61 && pp_vel(0, 1, 4, 1) == 61 && pp_vel(0, 1, 4, 2) == 61 && pp_vel(0, 1, 6, 5) == 61, 1);
+    check("the other pages keep theirs", pp_vel(0, 0, 0, 9) == 15 && pp_vel(0, 2, 0, 8) == 16, 1);
+    pp_add_length(0, -1);                                   /* a setting between is no edit: still the same turn */
+    pp_vel_apply(0, 60); pp_vel_apply(0, 61);
+    pp_add_length(0, 1);
+    pp_rotate(0, 1);                                        /* another edit between: not the same turn */
+    pp_vel_apply(0, 62);
+    check("all 62, moved on one", pp_vel(0, 1, 5, 0) == 62 && pp_vel(0, 1, 7, 5) == 62, 1);
+    pp_undo(0);
+    check("its own undo", pp_vel(0, 1, 5, 0) == 61 && pp_vel(0, 1, 7, 5) == 61, 1);
+    pp_undo(0);
+    check("then the rotation", pp_vel(0, 1, 4, 0) == 61 && pp_vel(0, 1, 6, 5) == 61, 1);
+    pp_undo(0);
+    check("undo: each its own", pp_vel(0, 1, 4, 0) == 30 && pp_vel(0, 1, 4, 1) == 31 && pp_vel(0, 1, 4, 2) == 0 && pp_vel(0, 1, 6, 5) == 77, 1);
+    check("the other pages still do", pp_vel(0, 0, 0, 9) == 15 && pp_vel(0, 2, 0, 8) == 16, 1);
+    pp_page_prev(0);
+    pp_redo(0);
+    check("redo: on its page", pp_bank[0].sel == 1 && pp_vel(0, 1, 6, 5) == 61, 1);
+    /* more soft notes than are kept: refused whole, nothing changed */
+    fresh();
+    for (int i = 0; i < PP_PAGES; i++) {
+        if (i) pp_page_next(1);
+        for (int c = 0; c < PP_COLS; c++) page(1, i)->notes[c] = 0xFFF;
+        pp_bank[1].cursor = 0;
+        pp_select_move(1, PP_COLS - 1);
+        int r = pp_vel_apply(1, 50);
+        if (i < 10) check("a page of 192", r, 192);
+        else check("past the limit", r, PP_OP_FULL);
+    }
+    check("kept", pp_bank[1].vcount, 1920);
+    check("a refused page stays full", pp_vel(1, 15, 3, 3), 0);
+    check("full velocity still fits", pp_vel_apply(1, 127), 192);
+    /* playing: at the playhead, no picking */
+    fresh();
+    pp_note_entry(0, 3);
+    pp_set_hold(0, 1);
+    ticks(0, 1);
+    check("no picking while playing", pp_vel_pick(0, 3), 0);
+    pp_vel_enter(0, 3, 55);
+    check("set while playing", pp_vel(0, 0, 0, 3), 55);
+    pp_set_hold(0, 0);
 
     /* --- ticks before the player is set up --- */
     memset(pp_bank, 0, sizeof pp_bank);

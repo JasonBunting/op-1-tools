@@ -5,7 +5,7 @@
   "loadable": true,
   "sequencer": true,
   "author": "Jason Bunting",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "upgrades_from": "scroll",
   "claims": [],
   "sources": ["boundless.c", "sc_player.c", "sc_store.c"],

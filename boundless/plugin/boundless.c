@@ -60,6 +60,23 @@ static void sc_note_in(const op1_note *n, int param)
     }
 }
 static const op1_note_input sc_note_input = { sc_note_in, 0 };
+/* Velocity mode (green push): notes are entered at a value set with green, not as played, and green also changes the
+ * highlighted notes or the one picked with its key. */
+static volatile uint8_t sc_dial[2], sc_dial_vel[2] = { 96, 96 };
+static void sc_dial_toggle(int mode)
+{
+    sc_dial[mode] = (uint8_t)!sc_dial[mode];
+    sc_vel_unpick(mode);
+    if (sc_dial[mode]) sc_msg_ms = 0; else sc_say("VELOCITY AS PLAYED");
+}
+static void sc_dial_turn(int mode, int by)
+{
+    int v = sc_dial_vel[mode] + by;
+    v = v < 1 ? 1 : v > SC_VELOCITY ? SC_VELOCITY : v;
+    sc_dial_vel[mode] = (uint8_t)v;
+    sc_msg_ms = 0;                                        /* the value shows at once */
+    if (sc_vel_apply(mode, v)) sc_changed();
+}
 
 /* ---- player (vtable layout: op1_feature_seq.h) ---- */
 static int sc_nop(void *self) { (void)self; return 0; }
@@ -72,14 +89,14 @@ static int sc_pkey_down(void *self, int key)
     if (shown) {                                          /* as stock: the key sounds and the arrow moves */
         if (sc_saved[m]) return 0;                        /* the SAVED screen: the key only sounds */
         if (SC_SHIFT()) {
-            int step = sc_edit_step(m), r = sc_note_entry(m, key);
+            int step = sc_edit_step(m), r = sc_dial[m] ? sc_vel_enter(m, key, sc_dial_vel[m]) : sc_note_entry(m, key);
             if (r == SC_VOICES) {
                 sc_refused_flash = 0;
                 sc_refused_mode = (uint8_t)m; sc_refused_step = (uint16_t)step; sc_refused_key = (uint8_t)key;
                 sc_refused_flash = 1000;
             } else if (r == SC_FULL) sc_say("FULL");
             else {
-                if (sc_bank[m].steps[step] >> key & 1) {  /* added, not erased: its velocity comes next */
+                if (!sc_dial[m] && sc_bank[m].steps[step] >> key & 1) {   /* added, not erased: its velocity comes next */
                     sc_vel_step = (uint16_t)step;
                     sc_vel_key = (uint8_t)key;
                     sc_vel_mode = (int8_t)m;
@@ -87,7 +104,10 @@ static int sc_pkey_down(void *self, int key)
                 sc_changed();
             }
         }
-        else sc_set_pitch(m, key);
+        else if (sc_dial[m]) {                            /* the cursor's note on this key is picked, value and all */
+            int v = sc_vel_pick(m, key);
+            if (v) { sc_dial_vel[m] = (uint8_t)v; sc_msg_ms = 0; }
+        } else sc_set_pitch(m, key);
         return 0;
     }
     if (SC_SHIFT()) return 0;                             /* elsewhere Shift + key stays stock */
@@ -444,6 +464,7 @@ static void sc_press_ev(int mode, int knob, int shift)
     if (sc_ask != SC_ASK_NONE && sc_ask_mode != mode) sc_ask = SC_ASK_NONE;   /* asked in the other mode */
     if (sc_saved[mode]) { sc_saved_press(mode, knob, shift); return; }
     if (!shift && knob == SC_ORANGE) { sc_saved_toggle(mode); return; }   /* the SAVED screen */
+    if (!shift && knob == SC_GREEN) { sc_dial_toggle(mode); return; }
     if (shift && knob == SC_ORANGE) {                     /* undo, stopped */
         int r = sc_undo(mode);
         sc_say(r == SC_OK ? "UNDONE" : r == SC_RUNNING ? "STOP FIRST" : "NOTHING TO UNDO");
@@ -480,7 +501,8 @@ static void sc_turn_ev(int mode, int knob, int delta, int shift)
     case SC_WHITE:                                        /* a bar */
         if (!shift) sc_move_cursor(mode, st * SC_BAR);
         break;
-    case SC_GREEN:
+    case SC_GREEN:                                        /* swing; in velocity mode the value, Shift: by tens */
+        if (sc_dial[mode & 1]) { sc_dial_turn(mode & 1, shift ? st * 10 : st); break; }
         if (shift) break;
         sc_add_swing(mode, st);
         sq_cat(sq_num(sq_cat(sc_swing_text, "SWING "), sc_bank[mode & 1].swing, 1), "%");
@@ -639,6 +661,7 @@ static void sc_scr_update(void *scr, int dt)
         uint32_t n = b->steps[view + c];
         for (int k = 0; n && k < SC_KEYS; k++, n >>= 1) {
             if (!(n & 1)) continue;
+            if (b->pick == k + 1 && view + c == b->cursor) sq_dot(r, sc_x(c), sc_key_y(k), OP1_Q10(7), sc_c_white);   /* picked */
             sq_dot(r, sc_x(c), sc_key_y(k), OP1_Q10(5), sc_c_vel[(sc_vel(m, view + c, k) * 8 - 1) / 128]);
         }
     }
@@ -646,6 +669,10 @@ static void sc_scr_update(void *scr, int dt)
         sq_dot(r, sc_x(sc_refused_step - view), sc_key_y(sc_refused_key), OP1_Q10(5), sc_c_red);
     sc_draw_arrow(r, OP1_Q10(6), OP1_Q10(17), sc_key_y(b->pitch_key), OP1_Q10(4), sc_c_white);
     if (sc_msg && sc_msg_ms > 0) sq_text(r, SC_GRID_X, OP1_Q10(144), OP1_Q10(1.3), sc_msg, 0x400, sc_c_white);
+    else if (sc_dial[m]) {
+        sq_num(sq_cat(t, "VEL "), sc_dial_vel[m], 1);
+        sq_text(r, SC_GRID_X, OP1_Q10(144), OP1_Q10(1.3), t, 0x400, sc_c_dot);
+    }
 }
 const op1_screen_t SCREEN_boundless = { sc_scr_init, sc_scr_update };
 

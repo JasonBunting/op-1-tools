@@ -9,6 +9,8 @@ sc_bank_t sc_bank[2];
 static sc_bank_t *bank(int mode) { return &sc_bank[mode & 1]; }
 static int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 static int is_running(const sc_bank_t *b) { return b->hold || b->down; }
+/* the highlight, the picked note and a velocity turn under way all end with any cursor move or other edit */
+static void drop(sc_bank_t *b) { b->sel_on = b->pick = b->vel_join = 0; }
 static int bits(uint32_t v)
 {
     int n = 0;
@@ -57,6 +59,33 @@ static void vel_put(sc_bank_t *b, int step, int key, int vel)   /* vel 0 or SC_V
         b->vval[i] = (uint8_t)vel;
         b->vcount = (uint16_t)(n + 1);
     }
+}
+/* The velocities of every note on steps at to at + n - 1, rewritten in one pass: v has one per note in order (0: full);
+ * without v they all get vel. Putting them one by one would move the rest of the list for each. */
+static void vel_range(sc_bank_t *b, int at, int n, const uint8_t *v, int vel)
+{
+    int lo = vel_find(b, at << 5), hi = vel_find(b, (at + n) << 5), count = b->vcount, keep = 0, i = lo;
+    const uint8_t *p = v;
+    for (int s = at; s < at + n; s++)
+        for (uint32_t m = b->steps[s]; m; m &= m - 1) {
+            int x = p ? *p++ : vel;
+            keep += x > 0 && x < SC_VELOCITY;
+        }
+    int d = keep - (hi - lo);
+    if (d > 0) for (int j = count - 1; j >= hi; j--) { b->vcode[j + d] = b->vcode[j]; b->vval[j + d] = b->vval[j]; }
+    if (d < 0) for (int j = hi; j < count; j++) { b->vcode[j + d] = b->vcode[j]; b->vval[j + d] = b->vval[j]; }
+    p = v;
+    for (int s = at; s < at + n; s++) {
+        uint32_t m = b->steps[s];
+        for (int k = 0; m; k++, m >>= 1) {
+            if (!(m & 1)) continue;
+            int x = p ? *p++ : vel;
+            if (x <= 0 || x >= SC_VELOCITY) continue;
+            b->vcode[i] = (uint16_t)(s << 5 | k);
+            b->vval[i++] = (uint8_t)x;
+        }
+    }
+    b->vcount = (uint16_t)(count + d);
 }
 int sc_vel(int mode, int step, int key)
 {
@@ -114,7 +143,7 @@ static void stopped(sc_bank_t *b)
 static void begin(sc_bank_t *b)
 {
     silence(b);
-    b->sel_on = 0;
+    drop(b);
     b->from = b->pos = (uint16_t)(b->cursor < b->end ? b->cursor : 0);
     b->elapsed = 0;
     b->started = 0;
@@ -207,8 +236,10 @@ void sc_silence_all(int mode)
  *   H_NOTE  [step (2), key, velocity]: a toggle
  *   H_ERASE [count (2), then per step: step (2), notes (3), a velocity per note (0: full)]: undo puts them back
  *   H_SPAN  [at (2), steps (2), the steps before, the steps after (each as H_ERASE's)]: a cut or a paste over
- *   H_INSERT [at (2), steps (2), the steps inserted]: undo takes them out again, pulling the rest back */
-enum { H_NOTE = 1, H_ERASE, H_SPAN, H_INSERT };
+ *   H_INSERT [at (2), steps (2), the steps inserted]: undo takes them out again, pulling the rest back
+ *   H_VEL   [at (2), steps (2), key or VEL_ALL, the new velocity, the old one of each note in order (0: full)] */
+enum { H_NOTE = 1, H_ERASE, H_SPAN, H_INSERT, H_VEL };
+#define VEL_ALL 0xFF                        /* every note on those steps */
 static int rec_size(const uint8_t *p) { return p[0] | p[1] << 8; }
 static void put_size(uint8_t *r, int size)
 {
@@ -305,7 +336,14 @@ static void shift_left(sc_bank_t *b, int at, int n)     /* the n steps at at go;
 }
 static void hist_apply(sc_bank_t *b, uint8_t *r, int undo)     /* r: the payload */
 {
-    b->sel_on = 0;
+    drop(b);
+    if (r[-1] == H_VEL) {
+        int at = r[0] | r[1] << 8, n = r[2] | r[3] << 8;
+        if (r[4] == VEL_ALL) vel_range(b, at, n, undo ? r + 6 : 0, r[5]);
+        else vel_put(b, at, r[4], undo ? r[6] : r[5]);
+        b->cursor = (uint16_t)at;
+        return;                             /* no note came or went */
+    }
     if (r[-1] == H_SPAN || r[-1] == H_INSERT) {
         int at = r[0] | r[1] << 8, n = r[2] | r[3] << 8;
         if (r[-1] == H_SPAN) {
@@ -370,6 +408,16 @@ void sc_set_pitch(int mode, int key)
     sc_init(mode);
     if (key >= 0 && key < SC_KEYS) bank(mode)->pitch_key = (uint8_t)key;
 }
+static int note_add(sc_bank_t *b, int mode, int at, int key, int vel)   /* vel 0: full */
+{
+    if (bits(b->steps[at]) >= (mode & 1 ? SC_VOICES_DRUM : SC_VOICES_SYNTH)) return SC_VOICES;
+    if (b->total >= SC_NOTES_MAX) return SC_FULL;
+    note_set(b, at, key, vel);
+    note_done(b, at, key, vel);
+    update_end(b);
+    if (!is_running(b) && b->cursor + 1 < SC_STEPS) b->cursor++;
+    return SC_OK;
+}
 int sc_note_entry(int mode, int key)
 {
     sc_bank_t *b = bank(mode);
@@ -377,7 +425,7 @@ int sc_note_entry(int mode, int key)
     sc_init(mode);
     b->pitch_key = (uint8_t)key;
     erasing[mode & 1] = 0;
-    b->sel_on = 0;
+    drop(b);
     int at = sc_edit_step(mode);
     if (b->steps[at] >> key & 1) {          /* already there: erase it, and the cursor stays */
         note_done(b, at, key, vel_get(b, at, key));
@@ -385,13 +433,7 @@ int sc_note_entry(int mode, int key)
         update_end(b);
         return SC_OK;
     }
-    if (bits(b->steps[at]) >= (mode & 1 ? SC_VOICES_DRUM : SC_VOICES_SYNTH)) return SC_VOICES;
-    if (b->total >= SC_NOTES_MAX) return SC_FULL;
-    note_set(b, at, key, 0);
-    note_done(b, at, key, 0);
-    update_end(b);
-    if (!is_running(b) && b->cursor + 1 < SC_STEPS) b->cursor++;
-    return SC_OK;
+    return note_add(b, mode, at, key, 0);
 }
 void sc_note_velocity(int mode, int step, int key, int vel)
 {
@@ -403,12 +445,89 @@ void sc_note_velocity(int mode, int step, int key, int vel)
     uint8_t *r = last_rec(b);                /* the entry's record, so redo brings the note back as played */
     if (r[2] == H_NOTE && (r[3] | r[4] << 8) == step && r[5] == key) r[6] = (uint8_t)vel;
 }
+
+/* ---- setting velocities ---- */
+/* The notes on steps at to at + n - 1 (key: only that one) get vel (0: full). Joining, it is the same edit as the last
+ * one, which was on the same notes: that one's old velocities stay. Nothing is recorded when nothing changes. */
+static void vel_change(sc_bank_t *b, int at, int n, int key, int vel, int join)
+{
+    uint8_t *r = join && b->hist_top && b->hist_end == b->hist_top && last_rec(b)[2] == H_VEL ? last_rec(b) + 3 : 0;
+    int all = key == VEL_ALL, notes = all ? 0 : 1, same = 1;
+    if (all) for (int s = at; s < at + n; s++) notes += bits(b->steps[s]);
+    if (!r) {
+        for (int s = at; same && s < at + n; s++) {
+            uint32_t m = all ? b->steps[s] : 1u << key;
+            for (int k = 0; same && m; k++, m >>= 1) if (m & 1) same = vel_get(b, s, k) == vel;
+        }
+        if (same) return;
+        r = hist_push(b, H_VEL, 6 + notes);
+        r[0] = (uint8_t)at; r[1] = (uint8_t)(at >> 8); r[2] = (uint8_t)n; r[3] = (uint8_t)(n >> 8); r[4] = (uint8_t)key;
+        uint8_t *d = r + 6;
+        for (int s = at; s < at + n; s++) {
+            uint32_t m = all ? b->steps[s] : 1u << key;
+            for (int k = 0; m; k++, m >>= 1) if (m & 1) *d++ = (uint8_t)vel_get(b, s, k);
+        }
+    }
+    r[5] = (uint8_t)vel;
+    if (all) vel_range(b, at, n, 0, vel); else vel_put(b, at, key, vel);
+    b->vel_join = 1;
+    same = 1;
+    for (int i = 0; same && i < notes; i++) same = r[6 + i] == vel;
+    if (!same) return;
+    b->hist_top = b->hist_end = (uint16_t)(r - 3 - b->hist);   /* turned back to where it was: no edit */
+    b->vel_join = 0;
+}
+static int vel_kept(int vel) { return vel >= SC_VELOCITY ? 0 : vel < 1 ? 1 : vel; }
+int sc_vel_enter(int mode, int key, int vel)
+{
+    sc_bank_t *b = bank(mode);
+    if (key < 0 || key >= SC_KEYS) return SC_OK;
+    sc_init(mode);
+    b->pitch_key = (uint8_t)key;
+    erasing[mode & 1] = 0;
+    drop(b);
+    int at = sc_edit_step(mode);
+    if (!(b->steps[at] >> key & 1)) return note_add(b, mode, at, key, vel_kept(vel));
+    vel_change(b, at, 1, key, vel_kept(vel), 0);
+    b->vel_join = 0;
+    if (!is_running(b) && b->cursor + 1 < SC_STEPS) b->cursor++;
+    return SC_OK;
+}
+int sc_vel_pick(int mode, int key)
+{
+    sc_bank_t *b = bank(mode);
+    sc_set_pitch(mode, key);
+    if (key < 0 || key >= SC_KEYS || is_running(b)) return 0;
+    int there = b->steps[b->cursor] >> key & 1;
+    if (there || b->pick) drop(b);          /* a key with no note there leaves a highlight alone */
+    if (!there) return 0;
+    b->pick = (uint8_t)(key + 1);
+    return sc_vel(mode, b->cursor, key);
+}
+void sc_vel_unpick(int mode) { if (bank(mode)->pick) drop(bank(mode)); }
+int sc_vel_apply(int mode, int vel)
+{
+    sc_bank_t *b = bank(mode);
+    int at, n, notes = 0;
+    if (is_running(b)) return 0;
+    if (sc_selection(mode, &at, &n)) {
+        for (int s = at; s < at + n; s++) notes += bits(b->steps[s]);
+        if (!notes) return 0;
+        erasing[mode & 1] = 0;
+        vel_change(b, at, n, VEL_ALL, vel_kept(vel), b->vel_join);
+        return notes;
+    }
+    if (!b->pick || !(b->steps[b->cursor] >> (b->pick - 1) & 1)) return 0;
+    erasing[mode & 1] = 0;
+    vel_change(b, b->cursor, 1, b->pick - 1, vel_kept(vel), b->vel_join);
+    return 1;
+}
 void sc_move_cursor(int mode, int delta)
 {
     sc_bank_t *b = bank(mode);
     sc_init(mode);
     if (is_running(b)) return;
-    b->sel_on = 0;
+    drop(b);
     b->cursor = (uint16_t)clamp(b->cursor + delta, 0, SC_STEPS - 1);
 }
 void sc_cursor_to(int mode, int step)
@@ -416,7 +535,7 @@ void sc_cursor_to(int mode, int step)
     sc_bank_t *b = bank(mode);
     sc_init(mode);
     if (is_running(b)) return;
-    b->sel_on = 0;
+    drop(b);
     b->cursor = (uint16_t)clamp(step, 0, SC_STEPS - 1);
 }
 void sc_erase_move(int mode, int delta)
@@ -424,7 +543,7 @@ void sc_erase_move(int mode, int delta)
     sc_bank_t *b = bank(mode);
     sc_init(mode);
     if (is_running(b)) return;
-    b->sel_on = 0;
+    drop(b);
     int step = delta < 0 ? -1 : 1;
     for (int i = delta < 0 ? -delta : delta; i > 0; i--) {
         int at = b->cursor;
@@ -462,7 +581,7 @@ void sc_clear(int mode)
     b->transpose = 0;
     b->elapsed = b->started = b->odd = 0;
     b->hist_top = b->hist_end = 0;
-    b->sel_on = 0;
+    drop(b);
     erasing[mode & 1] = 0;
 }
 
@@ -473,9 +592,10 @@ void sc_select_move(int mode, int delta)
     sc_init(mode);
     if (is_running(b)) return;
     if (!b->sel_on) { b->anchor = b->cursor; b->sel_on = 1; }
+    b->pick = b->vel_join = 0;
     b->cursor = (uint16_t)clamp(b->cursor + delta, 0, SC_STEPS - 1);
 }
-void sc_select_clear(int mode) { bank(mode)->sel_on = 0; }
+void sc_select_clear(int mode) { drop(bank(mode)); }
 int sc_selection(int mode, int *at, int *n)
 {
     const sc_bank_t *b = bank(mode);
@@ -584,7 +704,7 @@ int sc_copy(int mode)
     int at, n;
     if (!range_of(b, mode, &at, &n)) return SC_EMPTY;
     copy_range(b, at, n);
-    b->sel_on = 0;
+    drop(b);
     return SC_OK;
 }
 int sc_cut(int mode)
@@ -600,7 +720,7 @@ int sc_cut(int mode)
     if (r) { r = put_range(put_at(r, at, n), b, at, n); r[0] = r[1] = 0; }   /* after: nothing */
     for (int s = at; s < at + n; s++) step_wipe(b, s);
     update_end(b);
-    b->sel_on = 0;
+    drop(b);
     b->cursor = (uint16_t)at;
     return r ? SC_OK : SC_NOUNDO;
 }
@@ -632,7 +752,7 @@ int sc_paste(int mode, int insert)
     }
     erasing[mode & 1] = 0;
     update_end(b);
-    b->sel_on = 0;
+    drop(b);
     b->cursor = (uint16_t)clamp(at + n, 0, SC_STEPS - 1);   /* just after what was pasted: another drop follows on */
     return r ? SC_OK : SC_NOUNDO;
 }

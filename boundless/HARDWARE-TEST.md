@@ -18,6 +18,7 @@
 | White push | Cursor to the first step |
 | Shift + white push | Cursor just past the last note |
 | Green turn | Swing, shown under the grid |
+| Green push | Velocity mode on or off (below) |
 | Orange turn | HOLD on (right) or off (left). Playing starts at the cursor; stopping leaves the cursor where playback was |
 | Stop twice | Cursor to the first step, as tape goes to its start (stopped) |
 | Shift + orange push | Undo (stopped) |
@@ -31,6 +32,16 @@
 
 Playback starts at the cursor and, at the white line (the end of the last bar with notes), loops back to the first step and plays the whole grid from there (0.1.9). With the cursor past the white line, it starts from the first step.
 
+In velocity mode (`VEL` and a number under the grid; everything not listed works as usual):
+
+| Control | Does |
+| --- | --- |
+| Green turn | The value, 1 to 127. Also changes the highlighted notes, or the picked one |
+| Shift + green turn | The same, by tens |
+| Shift + note key | Adds the note at the value, however hard it is played. If that note is already there, it takes the value and isn't erased. The cursor moves on either way |
+| Note key | Stopped, with that note on the cursor's step: picks it (a white ring) and shows its velocity. Moving the cursor lets it go |
+| Green push | Back to velocity as played |
+
 ## Coming from Scroll (0.2.2)
 
 Do this first, on an OP-1 that has Scroll with some grids and save slots, and core 3.3.2-vp15.
@@ -42,6 +53,25 @@ Do this first, on an OP-1 that has Scroll with some grids and save slots, and co
 4. In Drum mode. Expected: the same, with Scroll's drum grid.
 5. Push orange. Expected: the same save slots, with their names; load one. Expected: its grid.
 6. Change the grid, switch the OP-1 off and on. Expected: your change is still there (the copy happened once).
+
+## Velocity mode test (0.3.0)
+
+Not yet tried on the device. In Synth mode, on an empty grid (push orange, push green on `NEW`, then green for yes),
+stopped, with a sound that changes clearly with velocity.
+
+1. Push green. Expected: `VEL 96` in green under the grid.
+2. Hold Shift and press three different note keys, one hard, one soft, one hard. Expected: three dots of the same green, on the first three steps.
+3. Turn green left a few clicks. Expected: `VEL` goes down by one a click. Hold Shift and turn green left until it reads below 40. Expected: it goes down by ten a click.
+4. Hold Shift and press two more keys. Expected: two darker dots. Turn orange right. Expected: three louder notes, then two softer ones. Turn orange left.
+5. Push white to go to the first step. Turn green to `VEL 30`. Hold Shift and press the first note's own key. Expected: its dot goes dark, it is not erased, and the cursor moves to step 2.
+6. Push Shift + orange. Expected: `UNDONE`, and the first note is as bright as before.
+7. With the cursor on the first step, press the first note's key without Shift. Expected: a white ring round its dot, and `VEL 96`. Turn green left ten clicks, one at a time. Expected: `VEL 86`.
+8. Push Shift + orange once. Expected: the ring goes; press the key again and it reads `VEL 96`: the ten clicks were one undo. (Pausing between clicks is fine.)
+9. Push white to go to the first step. Hold Shift and press right four times, then let go. Expected: the blue band over all five notes. Turn green. Expected: all five dots turn the same green.
+10. Push Shift + orange. Expected: all five go back to what they were, bright ones and dark ones. Push blue. Expected: all the same again.
+11. Turn orange right, hold Shift and press a note key. Expected: a dot at the playhead, at the `VEL` value. Turn orange left.
+12. Push green. Expected: `VELOCITY AS PLAYED`. Hold Shift and press the key of a note already under the cursor. Expected: it is erased, as before.
+13. Turn green. Expected: the swing changes, not the velocity.
 
 ## First test (0.1.0, bar numbers moved in 0.1.1)
 

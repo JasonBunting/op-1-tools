@@ -3,14 +3,15 @@
 A sequencer type for Hundekraft 3.3.2: one long grid per mode that scrolls right as you go, instead of pages and
 chains. It is built from [Pattern+](../patternplus/README.md) and plays the same way, and the screen is only the grid.
 
-Status: proof of concept, 0.2.2 (renamed from Scroll; carries on from it since 0.2.2); 0.1.0 played well on the device. Named for stock Endless, and
+Status: proof of concept, 0.3.0 (renamed from Scroll; carries on from it since 0.2.2); 0.1.0 played well on the device. Named for stock Endless, and
 because stock Pattern has bounds. It may become a mode of Pattern+ later.
 
 1. **The grid:** 1,024 steps (64 bars of 16), up to 2,048 notes per mode. Bar numbers sit under the grid; a white
    line marks where playback loops: the end of the last bar with notes.
 2. **Velocity:** each note keeps the velocity it was entered with (keyvel or a MIDI keyboard). A note is drawn
-   brighter the harder it was played. Full-velocity notes take no room in a save.
-3. **Undo and redo** of every note and erase.
+   brighter the harder it was played. Full-velocity notes take no room in a save. Green push turns on velocity
+   mode, where green sets the velocity of new notes, of highlighted notes, or of one note picked with its key.
+3. **Undo and redo** of every note, erase, paste and velocity change.
 4. **Saving:** the work follows every change, as Pattern+'s does. Orange push opens the SAVED screen: eight named
    slots per mode, each with a backup of what it held before, as Pattern+'s.
 5. **Copy, cut and paste:** highlight with Shift + left / right, then lift, scissors, drop (over) or Shift + drop (insert). With nothing highlighted, lift and scissors take every bar.

@@ -5,7 +5,8 @@ A sequencer type for Hundekraft 3.3.2 that looks and plays like the OP-1's stock
 1. **Pages:** more than one pattern per mode, switched with Shift + blue and green pushes.
 2. **Chains:** play pages in an order you set, such as `A > B > C > C > D`.
 3. **Rhythms:** stock Endless's trigger patterns over what plays, muting or delaying the notes that land on a rest.
-4. **Saving:** your work comes back after a power off, and there are 8 named save slots per mode.
+4. **Velocity:** notes keep how hard they were played, or take a value you set with green (push green on the grid).
+5. **Saving:** your work comes back after a power off, and there are 8 named save slots per mode.
 
 Status: in progress. The grid, pages and chains work on the device. Saving is newer and has had less testing, so
 don't trust it with a good idea yet. There is no release; build it from source.

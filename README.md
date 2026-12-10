@@ -7,8 +7,8 @@ Plugins and companion apps for the original OP-1 running [Hundekraft](https://hu
 | Project | What it is | Status | Get it |
 | --- | --- | --- | --- |
 | [OP-1 Mirror](mirror/README.md) | Shows the OP-1's screen live on Windows or an Android phone: a plugin plus two viewer apps | Works, v1.2.3 | [Releases](https://github.com/JasonBunting/op-1-tools/releases) |
-| [Pattern+](patternplus/README.md) | A sequencer plugin like stock Pattern, plus pages, chains and saving | In progress, 0.7.4 | [Build from source](patternplus/README.md) |
-| [Boundless](boundless/README.md) | One endless grid sequencer that scrolls right, built from Pattern+: no pages, no chains, only the grid | Proof of concept, 0.2.2 | [Build from source](boundless/README.md) |
+| [Pattern+](patternplus/README.md) | A sequencer plugin like stock Pattern, plus pages, chains and saving | In progress, 0.8.2 | [Build from source](patternplus/README.md) |
+| [Boundless](boundless/README.md) | One endless grid sequencer that scrolls right, built from Pattern+: no pages, no chains, only the grid | Proof of concept, 0.3.0 | [Build from source](boundless/README.md) |
 | [Bragi](bragi/README.md) | The poet (was Mouth): a singing, babbling voice synth: vowels, voices from bass to soprano, and made-up words | In progress, 0.7.0 | [Build from source](bragi/README.md) |
 | [Ratatoskr](ratatoskr/README.md) | Grains from the sampler's recording around a squirrel playhead that holds, travels, bounces, wanders or jumps up a tree | In progress, 0.3.9 | [Build from source](ratatoskr/README.md) |
 | [Norn](norn/README.md) | Synthesis models from Mutable Instruments' Plaits; the waveshaper, two-operator FM, formant, wave terrain, filtered noise, virtual analog, phase distortion, kick and modal | Prototype, 0.9.0 (needs our custom core, 3.3.2-vp13; 0.5.2 runs on the official core) | [Build from source](norn/README.md) |

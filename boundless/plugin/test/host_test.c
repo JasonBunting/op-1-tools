@@ -333,6 +333,117 @@ static void test_clipboard(void)
     check("nothing to undo", sc_undo(0), SC_EMPTY);
 }
 
+/* enters key at step with velocity vel (127: full) */
+static void put(int mode, int step, int key, int vel) { sc_cursor_to(mode, step); sc_vel_enter(mode, key, vel); }
+static void test_set_velocity(void)
+{
+    fresh();
+    check("enter at 40", sc_vel_enter(0, 3, 40), SC_OK);
+    check("at 40", sc_vel(0, 0, 3), 40);
+    check("cursor moved on", sc_bank[0].cursor, 1);
+    sc_cursor_to(0, 0);
+    check("there already", sc_vel_enter(0, 3, 90), SC_OK);
+    check("takes the value, not erased", has(0, 0, 3) && sc_vel(0, 0, 3) == 90, 1);
+    check("cursor moved on again", sc_bank[0].cursor, 1);
+    sc_undo(0);
+    check("undo: its old velocity", has(0, 0, 3) && sc_vel(0, 0, 3) == 40, 1);
+    sc_undo(0);
+    check("undo: the note goes", sc_bank[0].total, 0);
+    sc_redo(0);
+    check("redo: the note at 40", sc_vel(0, 0, 3), 40);
+    sc_redo(0);
+    check("redo: 90", sc_vel(0, 0, 3), 90);
+    sc_cursor_to(0, 0);
+    int top = sc_bank[0].hist_top;
+    sc_vel_enter(0, 3, 90);
+    check("the same value: no edit", sc_bank[0].hist_top, top);
+
+    /* one note of a chord */
+    fresh();
+    put(0, 4, 1, 30); put(0, 4, 2, 50); put(0, 4, 3, 127);
+    sc_cursor_to(0, 4);
+    check("nothing picked: nothing changes", sc_vel_apply(0, 9), 0);
+    check("pick reads it", sc_vel_pick(0, 2), 50);
+    check("the arrow moves too", sc_bank[0].pitch_key, 2);
+    for (int v = 51; v <= 60; v++) sc_vel_apply(0, v);
+    check("only that note", sc_vel(0, 4, 1) == 30 && sc_vel(0, 4, 2) == 60 && sc_vel(0, 4, 3) == 127, 1);
+    sc_undo(0);
+    check("a turn is one undo", sc_vel(0, 4, 2), 50);
+    check("undo unpicks", sc_vel_apply(0, 9), 0);
+    sc_redo(0);
+    check("redo: where the turn ended", sc_vel(0, 4, 2), 60);
+    check("a full note reads 127", sc_vel_pick(0, 3), 127);
+    sc_vel_apply(0, 20);
+    sc_vel_pick(0, 3);
+    sc_vel_apply(0, 10);
+    sc_undo(0);
+    check("picked again: a new edit", sc_vel(0, 4, 3), 20);
+    sc_vel_pick(0, 3);
+    top = sc_bank[0].hist_top;
+    sc_vel_apply(0, 21); sc_vel_apply(0, 20);
+    check("turned back: no edit", sc_bank[0].hist_top, top);
+    sc_vel_apply(0, 25);
+    sc_undo(0);
+    check("and on again: one edit", sc_vel(0, 4, 3), 20);
+    sc_vel_pick(0, 3);
+    sc_move_cursor(0, 1); sc_move_cursor(0, -1);
+    check("moving the cursor unpicks", sc_vel_apply(0, 9), 0);
+    check("no note on that key", sc_vel_pick(0, 9), 0);
+
+    /* a highlight: mixed velocities, with soft notes before and after it */
+    fresh();
+    put(0, 0, 5, 11); put(0, 2, 1, 22); put(0, 2, 7, 127); put(0, 3, 4, 33); put(0, 5, 2, 127); put(0, 9, 6, 44);
+    sc_cursor_to(0, 2);
+    sc_select_move(0, 3);
+    check("four notes", sc_vel_apply(0, 70), 4);
+    check("a key with no note keeps the highlight", sc_vel_pick(0, 20), 0);
+    sc_vel_apply(0, 71);
+    check("all 71", sc_vel(0, 2, 1) == 71 && sc_vel(0, 2, 7) == 71 && sc_vel(0, 3, 4) == 71 && sc_vel(0, 5, 2) == 71, 1);
+    check("others untouched", sc_vel(0, 0, 5) == 11 && sc_vel(0, 9, 6) == 44, 1);
+    sc_vel_apply(0, 127);
+    check("full: none kept for them", sc_bank[0].vcount, 2);
+    sc_undo(0);
+    check("undo: each its own", sc_vel(0, 2, 1) == 22 && sc_vel(0, 2, 7) == 127 && sc_vel(0, 3, 4) == 33 && sc_vel(0, 5, 2) == 127, 1);
+    check("others still untouched", sc_vel(0, 0, 5) == 11 && sc_vel(0, 9, 6) == 44, 1);
+    sc_redo(0);
+    check("redo", sc_vel(0, 2, 1) == 127 && sc_vel(0, 3, 4) == 127 && sc_bank[0].vcount == 2, 1);
+    sc_cursor_to(0, 6); sc_select_move(0, 2);
+    check("a highlight of blanks", sc_vel_apply(0, 50), 0);
+
+    /* every note there can be, in one edit that still undoes */
+    fresh();
+    for (int s = 0; s < SC_NOTES_MAX / 2; s++) { put(1, s, 1, 1 + s % 126); put(1, s, 2, 127); }
+    sc_cursor_to(1, 0); sc_select_move(1, SC_STEPS);
+    check("all of them", sc_vel_apply(1, 64), SC_NOTES_MAX);
+    int ok = sc_bank[1].vcount == SC_NOTES_MAX;
+    for (int s = 0; s < SC_STEPS; s++) ok = ok && sc_vel(1, s, 1) == 64 && sc_vel(1, s, 2) == 64;
+    check("all 64", ok, 1);
+    check("undoable", sc_undo(1), SC_OK);
+    ok = sc_bank[1].vcount == SC_NOTES_MAX / 2;
+    for (int s = 0; s < SC_STEPS; s++) ok = ok && sc_vel(1, s, 1) == 1 + s % 126 && sc_vel(1, s, 2) == 127;
+    check("all as they were", ok, 1);
+
+    /* playing: entry at the playhead; no picking or highlights */
+    fresh();
+    put(0, 0, 3, 127);
+    sc_cursor_to(0, 0);
+    sc_vel_pick(0, 3);
+    sc_set_hold(0, 1);
+    ticks(0, 1);
+    check("starting unpicks", sc_vel_apply(0, 9), 0);
+    check("no picking while playing", sc_vel_pick(0, 3), 0);
+    check("at the playhead", sc_vel_enter(0, 3, 55), SC_OK);
+    check("set while playing", sc_vel(0, 0, 3), 55);
+    sc_set_hold(0, 0);
+    check("recorded all the same", sc_undo(0) == SC_OK && sc_vel(0, 0, 3) == 127, 1);
+    /* a full step still takes velocities, and refuses another note */
+    fresh();
+    for (int k = 0; k < SC_VOICES_SYNTH; k++) put(0, 5, k, 60);
+    sc_cursor_to(0, 5);
+    check("one more refused", sc_vel_enter(0, 20, 60), SC_VOICES);
+    check("one there takes it", sc_vel_enter(0, 2, 61), SC_OK);
+}
+
 int main(void)
 {
     test_entry_and_velocity();
@@ -344,6 +455,7 @@ int main(void)
     test_undo();
     test_save();
     test_clipboard();
+    test_set_velocity();
     printf(failures ? "%d FAILED\n" : "all passed\n", failures);
     return failures != 0;
 }

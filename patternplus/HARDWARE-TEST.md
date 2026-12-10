@@ -1,6 +1,6 @@
 # Pattern+ couch sheet and tests
 
-0.7.0 adds rhythms: white push on the grid opens a view with stock Endless's 48 trigger patterns, which drop (Mute) or push back (Delay) the notes that land on a rest; see the rhythm test below. 0.6.7 keeps a backup of each slot from before its last save; Shift + green push in the saved view restores it. 0.6.6 asks before saving over a used slot, and every question (load, start new, paste over, overwrite) now fills the screen. 0.6.5 gives each entered note its velocity, from the keyboard (with Hundekraft's keyvel) or a MIDI keyboard. 0.6.4 visits repeated chain pages once when walking the cursor, and starts HOLD from the underlined entry in the chain view. 0.6.3 adds Shift + scissors to delete a page. 0.6.2 puts `NEW` at the top of the saved view and goes back to the grid after loading or saving. 0.6.1 moves staying on one page from holding Help to pushing orange, and gives Help back to the core. 0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
+0.8.2 takes the settings (swing, section and direction) out of undo. 0.8.0 adds velocity mode: green push on the grid, then green sets velocities outright; see the velocity mode test below. 0.7.0 adds rhythms: white push on the grid opens a view with stock Endless's 48 trigger patterns, which drop (Mute) or push back (Delay) the notes that land on a rest; see the rhythm test below. 0.6.7 keeps a backup of each slot from before its last save; Shift + green push in the saved view restores it. 0.6.6 asks before saving over a used slot, and every question (load, start new, paste over, overwrite) now fills the screen. 0.6.5 gives each entered note its velocity, from the keyboard (with Hundekraft's keyvel) or a MIDI keyboard. 0.6.4 visits repeated chain pages once when walking the cursor, and starts HOLD from the underlined entry in the chain view. 0.6.3 adds Shift + scissors to delete a page. 0.6.2 puts `NEW` at the top of the saved view and goes back to the grid after loading or saving. 0.6.1 moves staying on one page from holding Help to pushing orange, and gives Help back to the core. 0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
 
 ## Before you trust it with a good idea
 
@@ -44,6 +44,7 @@ Open the Hundekraft workshop, go to **Your plugins**, add `build/patternplus.knl
 | Shift + blue push | Previous page | New |
 | Shift + green push | Next page, or a new blank page after the last one | New |
 | Shift + white push | Next view: grid, chain, saved, then grid again. Playback isn't disturbed | New |
+| Green push | Velocity mode on or off (below) | New |
 | White push | Opens the rhythm view (below) | New |
 | Shift + orange push | Playing: makes the grid follow the playing page again and ends live edit. Stopped: undoes the last edit | New |
 | Blue push | Stopped: redoes the last edit undone | New |
@@ -67,6 +68,16 @@ In the chain view:
 | Orange turn | HOLD, as in the grid, but starting from the underlined entry |
 | Orange push | Stay on one page, as in the grid. `PAGE` shows next to HOLD |
 | Shift + orange push / blue push | Stopped: undo / redo, as in the grid |
+
+In velocity mode (`VEL` and a number under the grid; everything not listed works as usual):
+
+| Control | Action |
+| --- | --- |
+| Green turn | The value, 1 to 127. Also changes the highlighted notes, or the picked one |
+| Shift + green turn | The same, by tens |
+| Shift + note key | Adds the note at the value, however hard it is played. If that note is already there, it takes the value and isn't erased. The cursor moves on either way |
+| Note key | Stopped, with that note on the cursor's step: picks it (a white ring) and shows its velocity. Moving the cursor lets it go |
+| Green push | Back to velocity as played |
 
 In the rhythm view:
 
@@ -116,6 +127,25 @@ On the Synth, Drum, Tape and Mixer screens, holding a note key plays the page tr
 3. The grid follows the playing page. Changing page by hand during chain playback stops that and shows `FREE`, and the cursor works on any page that isn't playing. Shift + orange push, or starting playback again, resumes following.
 4. Limits: 16 pages (A to P), 32 chain entries, one chain per mode.
 5. Staying on one page (orange push) when you start HOLD plays the page on screen instead of the first entry. After you push orange again, the chain carries on from that page.
+
+## Velocity mode test (0.8.0)
+
+Not yet tried on the device. In Synth mode, on an empty page, stopped, with the cursor on the first step and a sound
+that changes clearly with velocity.
+
+1. Push green. Expected: `VEL 96` in green under the grid.
+2. Hold Shift and press three different note keys, one hard, one soft, one hard. Expected: three dots of the same green, on the first three steps.
+3. Turn green left a few clicks. Expected: `VEL` goes down by one a click. Hold Shift and turn green left until it reads below 40. Expected: it goes down by ten a click.
+4. Hold Shift and press two more keys. Expected: two darker dots. Turn orange right. Expected: three louder notes, then two softer ones. Turn orange left.
+5. Turn blue left until the cursor is on the first step. Turn green to `VEL 30`. Hold Shift and press the first note's own key. Expected: its dot goes dark, it is not erased, and the cursor moves to step 2.
+6. Push Shift + orange. Expected: `UNDONE`, and the first note is as bright as before.
+7. With the cursor on the first step, press the first note's key without Shift. Expected: a white ring round its dot, and `VEL 96`. Turn green left ten clicks, one at a time. Expected: `VEL 86`.
+8. Push Shift + orange once. Expected: the ring goes; press the key again and it reads `VEL 96`: the ten clicks were one undo. (Pausing between clicks is fine.)
+9. Turn blue left until the cursor is on the first step. Hold Shift and press right four times, then let go. Expected: the blue band over all five notes. Turn green. Expected: all five dots turn the same green.
+10. Push Shift + orange. Expected: all five go back to what they were, bright ones and dark ones. Push blue. Expected: all the same again.
+11. Turn orange right, hold Shift and press a note key. Expected: a dot at the playhead, at the `VEL` value. Turn orange left.
+12. Push green. Expected: `VELOCITY AS PLAYED`. Hold Shift and press the key of a note already under the cursor. Expected: it is erased, as before.
+13. Turn green. Expected: the swing changes, not the velocity. Hold Shift and turn green. Expected: the notes rotate.
 
 ## Steps test (0.7.3)
 
@@ -238,7 +268,7 @@ Not yet tried on the device. In Synth mode, select `patternplus`, with an empty 
 5. Turn orange right. While the playhead is on the first column, hold Shift and press another new key. Expected: a red dot flashes on the first column and nothing is added. Turn orange left.
 6. Switch to Drum mode and do steps 1 and 2 with twelve keys, then a thirteenth. Expected: the thirteenth shows the red dot.
 
-## Undo and redo test (0.6.0)
+## Undo and redo test (0.6.0; settings left out since 0.8.2)
 
 Not yet tried on the device. In Synth mode, select `patternplus`, with an empty page and nothing playing.
 
@@ -246,9 +276,9 @@ Not yet tried on the device. In Synth mode, select `patternplus`, with an empty 
 2. Press Shift + orange push. Expected: `UNDONE`, the third dot goes, and the cursor is back on the third column.
 3. Push blue. Expected: `REDONE`, and the third dot is back.
 4. Push blue again. Expected: `NOTHING TO REDO`.
-5. Turn green right several clicks, so swing reads about 60%. Then turn white left a few clicks to shorten the section.
-6. Press Shift + orange push. Expected: the section is full length again, and swing still reads 60%. Press it again. Expected: swing is back to 50%, all in one go.
-7. Turn green right one click, then push blue. Expected: `NOTHING TO REDO`, because a new edit forgets what was undone.
+5. Turn green right several clicks, so swing reads about 60%. Then turn white left a few clicks to shorten the section, and hold Shift and turn orange right one click to change the direction arrow.
+6. Press Shift + orange push. Expected: the third dot goes. The swing, the short section and the direction arrow stay as you set them.
+7. Turn green right one click, then push blue. Expected: `REDONE`, the third dot is back, and the swing stays where you turned it. Press Shift + orange push, hold Shift and press a note key, then push blue. Expected: `NOTHING TO REDO`, because a new edit forgets what was undone.
 8. Press Shift + green push to make page B, then press Shift + orange push. Expected: B is gone and the page counter reads `/A` again.
 9. Make the chain `A > A` in the chain view. Still in the chain view, press Shift + orange push. Expected: `UNDONE` on the bottom line, and the chain is just `A`. Push blue: `A > A` again.
 10. Turn orange right to play. Hold Shift and press a new note key. Press Shift + orange push. Expected: nothing is undone; it only makes the grid follow the playing page, as before. Push blue: `STOP FIRST`.
