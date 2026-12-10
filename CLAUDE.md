@@ -67,3 +67,34 @@ every plugin:
 Every plugin, doc, build path and release script follows the core installed on the OP-1 (3.3.2 at the time of
 writing). On a core upgrade, rebuild every plugin and update every reference in one pass. The official plugin guide is
 https://hundekraft.github.io/op1-workshop/llms.txt.
+
+## Original OP-1 performance
+
+Target the ADSP-BF524 with this repo's toolchain and plugin SDK.
+Check the actual callback rate and block size for the code you touch.
+Preserve sound, timing, and supported polyphony unless we agree to a tradeoff.
+
+- Do work at the lowest rate that preserves behavior. Compute coefficients
+  when parameters change, move block constants outside sample loops, and
+  smooth updates where needed. Keep allocation, logging, and I/O out of
+  the audio callback. Redraw UI only when it changes.
+- Reuse the SDK's fixed-point, saturation, and lookup helpers. Favor
+  fixed-point in hot DSP loops. Document scaling and accumulator headroom.
+  Check generated code for software float, division, and wide-arithmetic
+  helper calls before assuming a loop is cheap.
+- Keep hot loops simple and buffers contiguous and aligned. Check whether
+  the compiler emits hardware loops and multiply-accumulate instructions.
+  Use SDK-managed L1 for measured hotspots where the budget allows.
+  Compare code size and cycles before keeping inlining, loop unrolling,
+  larger tables, or assembly.
+- For performance changes, report before/after peak audio-block time or
+  load, packaged plugin bytes, and any material RAM change. Use the same
+  patch and workload on both builds, including max voices, release tails,
+  and tape/FX when relevant. Label simulator results separately from
+  measurements on the device.
+- Apply the DSP guidance to on-device audio code in plugins such as Norn and 
+  Ratatoskr. For sequencers and USB MIDI code such as Pattern Plus and 
+  Bifrost, focus on callback timing, bounded work, and code size. When a 
+  plugin has a measured CPU or voice budget, document it alongside that 
+  plugin. For fixed-point changes that can affect sound, compare the audio 
+  before and after.
