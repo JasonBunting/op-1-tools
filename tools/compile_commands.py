@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,7 +61,20 @@ def main():
                             'arguments': ['clang', '-std=gnu11', '-O2', '-Wall', '-D_USE_MATH_DEFINES', *defs,
                                           f'-I{pdir}', f'-I{sdk}', '-c', str(t)]})
     out = ROOT / 'compile_commands.json'
-    out.write_text(json.dumps(entries, indent=1) + '\n')
+    # write beside it and swap in, so clangd (or a second run) never reads a half-written file
+    tmp = out.with_name(f'{out.name}.{os.getpid()}.tmp')
+    try:
+        tmp.write_text(json.dumps(entries, indent=1) + '\n')
+        for attempt in range(40):                               # Windows: a reader may hold the old file briefly
+            try:
+                os.replace(tmp, out)
+                break
+            except PermissionError:
+                if attempt == 39:
+                    raise
+                time.sleep(0.05)
+    finally:
+        tmp.unlink(missing_ok=True)
     print(f'{out}: {len(entries)} files')
 
 
