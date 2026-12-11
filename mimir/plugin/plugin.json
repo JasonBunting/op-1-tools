@@ -1,0 +1,9 @@
+{
+  "name": "mimir",
+  "kind": "feature",
+  "symbol": "FEATURE_mimir",
+  "sources": ["mimir.c", "mm_core.c"],
+  "loadable": true,
+  "author": "Jason Bunting",
+  "version": "0.1.0"
+}
