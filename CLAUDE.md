@@ -32,6 +32,8 @@ The repository is organized by project, so anyone can take one piece without the
    (Pattern+'s is the model: its own copy of `manual.css`, `keys/`, and `img/` for screenshots); keep it in step with
    the controls when they change.
 5. Personal files (device backups, videos, downloads, the Hundekraft source) stay outside the repository.
+6. Never commit EPUB files (`.gitignore` skips them), and don't generate one unless asked. The Markdown, such as
+   `HARDWARE-TEST.md`, is the only copy to keep up to date.
 
 ## Designing controls: think about LFOs
 

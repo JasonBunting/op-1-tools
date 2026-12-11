@@ -31,6 +31,9 @@ compile_commands.json
 # Archives
 *.7z
 
+# E-books: made from the Markdown on request, never committed
+*.epub
+
 # Copies of the OP-1's databases
 dbcopy/
 
