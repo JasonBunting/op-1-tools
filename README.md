@@ -13,6 +13,7 @@ Plugins and companion apps for the original OP-1 running [Hundekraft](https://hu
 | [Ratatoskr](ratatoskr/README.md) | Grains from the sampler's recording around a squirrel playhead that holds, travels, bounces, wanders or jumps up a tree | In progress, 0.3.9 | [Build from source](ratatoskr/README.md) |
 | [Norn](norn/README.md) | Synthesis models from Mutable Instruments' Plaits; the waveshaper, two-operator FM, formant, wave terrain, filtered noise, virtual analog, phase distortion, kick and modal | Prototype, 0.9.0 (needs our custom core, 3.3.2-vp13; 0.5.2 runs on the official core) | [Build from source](norn/README.md) |
 | [Kári](kari/README.md) (was rotor147) | A rotary speaker effect: horn and bass rotors with their own inertia, drive, near or far mics | Prototype, 0.5.4 | [Build from source](kari/README.md) |
+| [Loptr](loptr/README.md) | A phaser and flanger effect: 4- or 8-stage phaser or a flanger, bipolar feedback, a stereo spread on the master | Prototype, 0.3.0 | [Build from source](loptr/README.md) |
 | [Bifrost](bifrost/README.md) | Plug a USB MIDI keyboard straight into the OP-1 through an OTG adapter and play it, no computer needed | Prototype, 0.4.1 | [Build from source](bifrost/README.md) |
 | [Hamr](hamr/README.md) | Blends two of your saved sampler sounds into one shapeshifting voice, morphing between them live | Prototype, 0.1.0 (needs our local core) | [Build from source](hamr/README.md) |
 | [Sleipnir](sleipnir/README.md) | Shortcuts: hold Shift and a key, tap another. Three-key chords, set on the clock screen's T2 page or in a text file, that change any plugin's settings | Prototype, 0.3.1, awaiting device test (needs our custom core, 3.3.2-vp15; not published, ask in an issue) | [Manual](sleipnir/manual/manual.html) |
@@ -42,6 +43,7 @@ Each project is a folder of its own, so you can take just the piece you want:
 | `ratatoskr/` | Ratatoskr: `plugin/` (engine, screen, host test), `manual/`, `HARDWARE-TEST.md`. |
 | `norn/` | Norn: `plugin/` (engine, ported Plaits models, host test, comparison with Plaits), `manual/`, `design/`, `HARDWARE-TEST.md`. |
 | `kari/` | Kári: `plugin/` (DSP, adapter, host test and renders), `manual/`, `HARDWARE-TEST.md`. |
+| `loptr/` | Loptr: `plugin/` (DSP, tables and their generator, adapter and plain screen, host test and renders). |
 | `bifrost/` | Bifrost: `plugin/` (the feature, the USB host code, host test), `manual/`, `HARDWARE-TEST.md`. |
 | `hamr/` | Hamr: `plugin/` (engine, DSP, tables, host test), `docs/`, `HARDWARE-TEST.md`. |
 | `sleipnir/` | Sleipnir (shortcuts): `plugin/` (input filter, chord logic, the file, the T2 editor, host test), `manual/`, `HARDWARE-TEST.md`. |
