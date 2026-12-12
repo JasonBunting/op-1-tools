@@ -1,6 +1,6 @@
 /* Host test of norn_models.h: blue's walk is valid for the core (op1_engine_knob_order: ids below NR_IDS, none twice),
- * alphabetical by screen name, lands on each listed model, and every blue word reads the same model as before ids
- * ((blue * 4) >> 15, Norn 0.5.x) outside ids 1 .. 5, so saved sounds and an LFO on blue are kept.
+ * the grid's built cells in order (Plaits' order, three rows of eight), lands on each listed model, and
+ * an id not built yet reads the nearest built one below it.
  *   gcc -O2 -Wall -I norn/plugin norn/plugin/test/models_test.c -o /tmp/norn_models && /tmp/norn_models
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
 #include <stdio.h>
@@ -18,10 +18,16 @@ int main(void)
         for (int b = 0; b < a; b++) CHECK(nr_order[a] != nr_order[b], "id %d listed twice", nr_order[a]);
         const int m = nr_id_model[nr_order[a]];
         CHECK(nr_model_id[m] == nr_order[a], "order[%d] = id %d is not model %d's own id", a, nr_order[a], m);
-        CHECK(nr_order_pos(m) == a, "model %d's place %d, want %d", m, nr_order_pos(m), a);
-        if (a) CHECK(strcmp(nr_model_name[nr_id_model[nr_order[a - 1]]], nr_model_name[m]) < 0,
-                     "not alphabetical: %s before %s", nr_model_name[nr_id_model[nr_order[a - 1]]], nr_model_name[m]);
     }
+    /* the walk is the grid's built cells, left to right, row by row */
+    int n = 0;
+    for (int k = 0; k < NR_SLOTS; k++) {
+        if (nr_slot_id[k] == NR_NONE) continue;
+        CHECK(n < NR_ORDER_N && nr_order[n] == nr_slot_id[k], "cell %d holds id %d, the walk's place %d does not", k, nr_slot_id[k], n);
+        CHECK(nr_slot_of(nr_id_model[nr_slot_id[k]]) == k, "cell %d's model reads cell %d", k, nr_slot_of(nr_id_model[nr_slot_id[k]]));
+        n++;
+    }
+    CHECK(n == NR_ORDER_N && NR_SLOTS == 3 * NR_COLS, "%d built cells, %d in the walk", n, NR_ORDER_N);
     for (int m = 0; m < NR_MODELS; m++) {
         int listed = 0;
         for (int a = 0; a < NR_ORDER_N; a++) listed |= nr_order[a] == nr_model_id[m];
@@ -33,13 +39,11 @@ int main(void)
         const int16_t w = (int16_t)((2 * nr_order[a] + 1) * 32767 / (2 * NR_IDS));
         CHECK(nr_model_of(w) == nr_id_model[nr_order[a]], "id %d's word %d reads model %d", nr_order[a], w, nr_model_of(w));
     }
-    /* every word as before ids, except on ids 1 .. 5 (the models added since 0.6.0) */
-    for (int32_t b = -1; b <= 32767; b++) {
-        const int old = b <= 0 ? 0 : b >= 32767 ? 3 : (b * 4) >> 15, id = (b < 0 ? 0 : b) * NR_IDS >> 15;
-        if (id >= 1 && id <= 5) continue;
-        if (nr_model_of(b) != old) { CHECK(0, "blue %d reads model %d, was %d", b, nr_model_of(b), old); break; }
+    /* an id not built yet reads the nearest built id below it */
+    for (int id = 0, m = nr_id_model[0]; id < NR_IDS; id++) {
+        if (nr_model_id[nr_id_model[id]] == id) m = nr_id_model[id];
+        CHECK(nr_id_model[id] == m, "id %d reads model %d, want %d", id, nr_id_model[id], m);
     }
-    for (int id = 6; id < 8; id++) CHECK(nr_id_model[id] == PL_WS, "id %d left the waveshaper", id);
     printf("blue's walk:");
     for (int a = 0; a < NR_ORDER_N; a++) printf(" %s", nr_model_name[nr_id_model[nr_order[a]]]);
     printf(fails ? "\n%d FAILED\n" : "\nall passed\n", fails);

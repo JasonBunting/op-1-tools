@@ -1,13 +1,14 @@
 /* Norn's screen, "Three Keepers" (norn/design/Claude-UI-Handoff.md): three blue figures (norn.svg, the cached static
  * part) hold the green, white and orange threads; four readouts across the top in encoder order. Drawn here every
  * frame, on the GUI thread:
- *   the top strip: MODEL with a segment per model in blue's (alphabetical) order, and green / white / orange with their label, value and a track (ends,
+ *   the top strip: MODEL over a grid of Plaits' 24 models, three rows of eight in blue's order (norn_models.h), and
+ *   green / white / orange with their label, value and a track (ends,
  *   centre, the saved setting solid, the live one hollow while T4 moves it);
  *   the weave (norn_weave.h): each thread from its hand, shaped by the live knobs, its crossings marked;
  *   a ring and letter at the hand of a knob just turned, fading over 1.3 s;
  *   while notes play, a highlight running along each thread, fading 0.65 s after the last release.
  * Blue picks the labels and the weave's pattern from its saved setting; when T4 moves blue into another model, that
- * model's segment is underlined (the sound follows the live value).
+ * model's cell is a thin blue line (the sound follows the live value).
  * Blue's page 2 (a push of blue; norn.c) is the output: while it is open, blue's readout is OUTPUT, OUT or AUX, over two
  * segments; back on page 1, a small "aux" beside MODEL's label says the sound plays AUX.
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
@@ -31,17 +32,47 @@ static const uint8_t c_blue[4] = { 0x70, 0x9C, 0xFF, 0xFF }, c_green[4] = { 0x62
 static const uint8_t *const col4[4] = { c_blue, c_green, c_white, c_orange };
 /* lowercase: the stock font draws lowercase letters as capitals; its uppercase codes are icons (SDK
  * docs/feature-hooks.md) */
-static const char *const knob_name[NR_MODELS][3] = { { "curve", "fold", "slope" }, { "ratio", "depth", "feedback" },
-                                             { "interval", "formant", "width" }, { "terrain", "radius", "offset" },
-                                             { "filter", "clock", "resonance" }, { "detune", "square", "saw" },
-                                             { "ratio", "amount", "slant" },
-                                             { "punch", "tone", "decay" },
-                                             { "structure", "bright", "damping" } };
+static const char *const knob_name[NR_MODELS][3] = {
+    { "curve", "fold", "slope" },
+    { "ratio", "depth", "feedback" },
+    { "interval", "formant", "width" },
+    { "terrain", "radius", "offset" },
+    { "filter", "clock", "resonance" },
+    { "detune", "square", "saw" },
+    { "ratio", "amount", "slant" },
+    { "punch", "tone", "decay" },
+    { "structure", "bright", "damping" },
+    { "chord", "arp", "shape" },
+    { "character", "cutoff", "shape" },
+    { "noise", "tone", "decay" },
+    { "bank", "row", "column" },
+    { "bumps", "centre", "width" },
+    { "snappy", "tone", "decay" },
+    { "spread", "density", "ring" },
+};
 
 /* AUX: the knobs that do something else there (0: as OUT). Modal's structure does nothing on AUX (no modes play). */
-static const char *const knob_name_aux[NR_MODELS][3] = { { 0, 0, 0 }, { 0, 0, 0 }, { "mode", 0, "contour" }, { 0, 0, 0 },
-                                                 { "interval", 0, 0 }, { 0, "sync", "shape" }, { 0, 0, 0 },
-                                                 { "sweep", 0, 0 }, { 0, 0, 0 } };
+static const char *const knob_name_aux[NR_MODELS][3] = {
+    { 0, 0, 0 },
+    { 0, 0, 0 },
+    { "mode", 0, "contour" },
+    { 0, 0, 0 },
+    { "interval", 0, 0 },
+    { 0, "sync", "shape" },
+    { 0, 0, 0 },
+    { "sweep", 0, 0 },
+    { 0, 0, 0 },
+    { 0, 0, 0 },
+    { 0, 0, 0 },
+    { 0, 0, 0 },
+    { 0, 0, 0 },
+    { 0, 0, 0 },
+    { 0, "sweep", 0 },
+    { 0, 0, 0 },
+};
+
+/* the weave's pattern for each model (norn_weave.h has nine): a newer model borrows its nearest kin's */
+static const uint8_t nr_weave[NR_MODELS] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 5, 5, 4, 3, 0, 7, 4 };
 
 enum { TX_LAB, TX_VAL = 4, TX_KEEP = 8, TX_AUX = 11, TX_N = 12 };
 static uint32_t tx[TX_N][OP1_TEXT_SIZE / 4];
@@ -57,7 +88,7 @@ static uint8_t was_seq, was_active, have_release;
 /* the blue knob's model: norn.c's pl_model */
 static int nr_model(int32_t blue) { return nr_model_of(blue); }
 
-/* blue: one model a detent, alphabetical (local core 3.3.2-vp13; Norn needs it: an older core refuses the file) */
+/* blue: one model a detent, in the grid's order (local core 3.3.2-vp13; Norn needs it: an older core refuses the file) */
 extern const op1_engine_t ENGINE_norn;
 int op1_engine_knob_order(const op1_engine_t *e, int knob, int n, const uint8_t *order, int m);
 
@@ -182,12 +213,14 @@ static void nr_screen_update(void *scr, int dt)
         txt(r, TX_LAB, "model");
         if (aux) txt(r, TX_AUX, "aux");
         txt(r, TX_VAL, nr_model_name[model]);
-        const int at = nr_order_pos(model), live_at = nr_order_pos(live_model);
-        const int pitch = 76 / NR_ORDER_N, seg = pitch > 6 ? pitch - 4 : pitch - 2;   /* the bars share blue's 76 px */
-        for (int j = 0; j < NR_ORDER_N; j++) {
-            ln(r, Q(7 + pitch * j), Q(TRACK_Y), Q(7 + pitch * j + seg), Q(TRACK_Y), 0x800, j == at ? c_blue : c_seg);
-            if (j == live_at && j != at)
-                ln(r, Q(7 + pitch * j), Q(TRACK_Y + 3), Q(7 + pitch * j + seg), Q(TRACK_Y + 3), 0x400, c_blue);
+        /* the grid: Plaits' 24 models, three rows of eight (norn_models.h), inside the band the other knobs' tracks
+         * and T4 boxes use (y 29 .. 37). A cell is 6 x 2 px: dim while its model is not built, grey when it is, blue
+         * for the chosen one; where T4 holds blue on another model, that cell is a thin blue line. */
+        const int at = nr_slot_of(model), live_at = nr_slot_of(live_model);
+        for (int j = 0; j < NR_SLOTS; j++) {
+            const int32_t x = Q(7 + 9 * (j % NR_COLS)), y = Q(TRACK_Y - 1 + 3 * (j / NR_COLS));
+            if (j == live_at && j != at) ln(r, x, y, x + Q(6), y, 0x400, c_blue);
+            else ln(r, x, y, x + Q(6), y, 0x800, j == at ? c_blue : nr_slot_id[j] == NR_NONE ? c_seg : c_tick);
         }
     }
     for (int i = 1; i < 4; i++) {
@@ -210,10 +243,10 @@ static void nr_screen_update(void *scr, int dt)
 
     /* the weave, from the live knobs */
     static int32_t ys[3][NW_GRID_N];
-    nw_in in = { model, live[1], live[2], live[3], now_ms, active };
+    nw_in in = { nr_weave[model], live[1], live[2], live[3], now_ms, active };
     nw_threads(OP1_SINE_TABLE, &in, ys);
     const int step = op1_gfx_heavy() ? 2 : 1;           /* fewer segments while the frame governor is busy */
-    const int32_t wt = 1088 + (model == 2 ? (live[3] * 576) >> 15 : 0);   /* 0.85 px (formant: + 0.45 x morph) */
+    const int32_t wt = 1088 + (model == PL_GR ? (live[3] * 576) >> 15 : 0);   /* 0.85 px (formant: + 0.45 x morph) */
     for (int i = 0; i < 3; i++) {
         int32_t px = nw_hand_x[i], py = nw_hand_y[i];
         for (int k = 0; k < NW_GRID_N; k += step) {

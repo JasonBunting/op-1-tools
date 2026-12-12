@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Norn Manual</title>
-<meta name="description" content="Norn, a synth engine for the OP-1 under Hundekraft: nine of Mutable Instruments Plaits' synthesis models.">
+<meta name="description" content="Norn, a synth engine for the OP-1 under Hundekraft: sixteen of Mutable Instruments Plaits' synthesis models.">
 <link rel="stylesheet" href="manual.css">
 </head>
 <body>
-<header><a href="manual.html" class="wordmark">Norn <span>nine voices from plaits</span></a><span class="edition">ORIGINAL OP–1 · CUSTOM HUNDEKRAFT CORE 3.3.2-VP13+ · NORN 0.8.1</span></header>
+<header><a href="manual.html" class="wordmark">Norn <span>sixteen voices from plaits</span></a><span class="edition">ORIGINAL OP–1 · CUSTOM HUNDEKRAFT CORE 3.3.2-VP13+ · NORN 0.10.0</span></header>
 <main>
-<section class="intro"><div class="intro-art"><img src="img/screen.png" alt="Norn on the OP-1: three keepers holding green, white and orange threads woven by the knobs"></div><div class="eyebrow">NORN / MANUAL</div><h1>Nine engines, three threads.</h1><p>Norn is a synth engine that holds nine synthesis models from Mutable Instruments' Plaits: a waveshaper, two-operator FM, a formant voice, wave terrain, virtual analog, phase distortion, filtered noise, a kick drum and a modal resonator. Blue picks the model; green, white and orange shape it. On the screen, three keepers weave the threads your knobs set.</p><p class="myth">In Norse myth, the Norns are the three women who sit at the roots of Yggdrasil and spin the threads of fate. Norn's models come from Mutable Instruments' Plaits, and a plait is woven thread, so the weaving went to the Norns.</p><div class="manual-actions"><a href="#start">Get started ↓</a><a href="#models">The models ↓</a><a href="#controls">All controls ↓</a></div></section>
+<section class="intro"><div class="intro-art"><img src="img/screen.png" alt="Norn on the OP-1: three keepers holding green, white and orange threads woven by the knobs"></div><div class="eyebrow">NORN / MANUAL</div><h1>Sixteen engines, three threads.</h1><p>Norn is a synth engine that holds sixteen of the twenty-four synthesis models in Mutable Instruments' Plaits: virtual analog, a waveshaper, two-operator FM, a formant voice, additive harmonics, wavetables, filtered noise, particle noise, a modal resonator, a kick, a snare, a hi-hat, filtered waveshapes, phase distortion, wave terrain and a chiptune voice. Blue picks the model; green, white and orange shape it. On the screen, three keepers weave the threads your knobs set.</p><p class="myth">In Norse myth, the Norns are the three women who sit at the roots of Yggdrasil and spin the threads of fate. Norn's models come from Mutable Instruments' Plaits, and a plait is woven thread, so the weaving went to the Norns.</p><div class="manual-actions"><a href="#start">Get started ↓</a><a href="#models">The models ↓</a><a href="#controls">All controls ↓</a></div></section>
 <div class="manual-grid">
 <details class="toc" open><summary>Contents</summary><ol>
 <li><a href="#about">About this manual</a><ol><li><a href="#notation">How to read the controls</a></li></ol></li>
@@ -45,20 +45,26 @@
 <li>Press <img class="okey" src="keys/synth.png" alt="synth" title="synth"> and pick a sound with a sound key, 1 to 8.</li>
 <li>Hold <span class="okey okey-text">Shift</span> and press <span class="okey okey-text">T1</span>. Turn <span class="enc enc-b">blue</span> to <code>norn</code> and press <span class="okey okey-text">T1</span>.</li>
 <li>Play a key. Norn starts on the shaper with a little fold: a warm, slightly buzzy tone.</li>
-<li>Turn <span class="enc enc-b">blue</span> one click at a time to step through the nine models, and play each one.</li>
+<li>Turn <span class="enc enc-b">blue</span> one click at a time to step through the sixteen models, and play each one.</li>
 </ol>
 </section>
 
 <section class="chapter" id="screen"><h2>The screen</h2>
-<figure class="screen side"><img src="img/screen.png" alt="Norn's screen on the shaper with a chord held: curve 80%, fold 75% and slope 26% across the top, the three keepers on the left holding green, white and orange threads, and a highlight running along each thread."><figcaption><b>Fig. 1</b> Norn's screen.</figcaption><ol class="legend"><li><i class="dot dot-b">1</i><span>The model, and a short bar for each model: the bright one is the model <span class="enc enc-b">blue</span> has picked</span></li><li><i class="dot dot-n">2</i><span>Each knob's name and value in its colour, over a track with marks at its ends and centre. The solid marker is where the knob is set</span></li><li><i class="dot dot-n">3</i><span>The three keepers, holding the green, white and orange threads</span></li><li><i class="dot dot-n">4</i><span>The weave: the threads, shaped by the knobs. Small diamonds mark where threads cross</span></li></ol></figure>
+<figure class="screen side"><img src="img/screen.png" alt="Norn's screen on the shaper with a chord held: curve 80%, fold 75% and slope 26% across the top, the three keepers on the left holding green, white and orange threads, and a highlight running along each thread."><figcaption><b>Fig. 1</b> Norn's screen.</figcaption><ol class="legend"><li><i class="dot dot-b">1</i><span>The model, over a grid of three rows of eight: one cell for each of Plaits' 24 models. The blue cell is the model <span class="enc enc-b">blue</span> has picked, grey cells are the others you can pick, and dim cells are models Norn doesn't have yet</span></li><li><i class="dot dot-n">2</i><span>Each knob's name and value in its colour, over a track with marks at its ends and centre. The solid marker is where the knob is set</span></li><li><i class="dot dot-n">3</i><span>The three keepers, holding the green, white and orange threads</span></li><li><i class="dot dot-n">4</i><span>The weave: the threads, shaped by the knobs. Small diamonds mark where threads cross</span></li></ol></figure>
 <p>The knob names change with the model: each model uses green, white and orange for something different, and the screen always shows what they do now. A small <span class="lcd">aux</span> beside the model's name means the sound is playing its <a href="#aux">second output</a>.</p>
 <p>Turn a knob and its keeper's hand rings, with her letter for a moment: <span class="lcd">h</span>, <span class="lcd">t</span> or <span class="lcd">m</span>, for harmonics, timbre and morph, the names these knobs have on Plaits. Play notes and a highlight runs along the threads. When an LFO (<span class="okey okey-text">T4</span>) moves a knob, a small hollow marker under its track shows where the LFO has taken it, and the weave follows.</p>
 <aside class="note note-tip"><span>Note</span><p>The weave is a picture of the settings, not of the waveform. Use it to see at a glance how far each knob is turned and what the LFO is doing.</p></aside>
 </section>
 
 <section class="chapter" id="models"><h2>The models</h2>
-<p><span class="enc enc-b">blue</span> picks the model, one per click, in alphabetical order: <span class="lcd">2-op fm</span>, <span class="lcd">analog</span>, <span class="lcd">formant</span>, <span class="lcd">kick</span>, <span class="lcd">modal</span>, <span class="lcd">noise</span>, <span class="lcd">phase</span>, <span class="lcd">shaper</span>, <span class="lcd">terrain</span>. It stops at either end. A saved sound keeps its model, even as models are added.</p>
-<aside class="note note-note"><span>Custom core</span><p>Norn 0.6.0 and later need our own custom build of the Hundekraft core, 3.3.2-vp13 or later, which adds the one-click, alphabetical model choice. That core isn't published, and the official core won't load these versions. Norn 0.5.2, on the front page, runs on the official core, with blue cut into four zones instead. If you're interested in the custom core, <a href="https://github.com/JasonBunting/op-1-tools/issues/new">open an issue on GitHub</a> and say so.</p></aside>
+<p><span class="enc enc-b">blue</span> picks the model, one per click, in the order Plaits keeps them, which is also the grid on the screen, read left to right, row by row. It stops at either end and steps over the models Norn doesn't have yet.</p>
+<ol>
+<li>Top row, the pitched models: <span class="lcd">analog</span>, <span class="lcd">shaper</span>, <span class="lcd">2-op fm</span>, <span class="lcd">formant</span>, <span class="lcd">harmonic</span>, <span class="lcd">wavetable</span>.</li>
+<li>Middle row, noise and drums: <span class="lcd">noise</span>, <span class="lcd">particle</span>, <span class="lcd">modal</span>, <span class="lcd">kick</span>, <span class="lcd">snare</span>, <span class="lcd">hi-hat</span>.</li>
+<li>Bottom row, the models Plaits added later: <span class="lcd">filter</span>, <span class="lcd">phase</span>, <span class="lcd">terrain</span>, <span class="lcd">chip</span>.</li>
+</ol>
+<p>A saved sound keeps its model, even as models are added.</p>
+<aside class="note note-note"><span>Custom core</span><p>Norn 0.6.0 and later need our own custom build of the Hundekraft core, 3.3.2-vp13 or later, which adds the one-click model choice. That core isn't published, and the official core won't load these versions. Norn 0.5.2, on the front page, runs on the official core, with blue cut into four zones instead. If you're interested in the custom core, <a href="https://github.com/JasonBunting/op-1-tools/issues/new">open an issue on GitHub</a> and say so.</p></aside>
 <p>The other three knobs follow Plaits: <span class="enc enc-g">green</span> is the model's harmonics, <span class="enc enc-w">white</span> its timbre, and <span class="enc enc-o">orange</span> its morph.</p>
 <div class="sub">
 <h3 id="shaper">Shaper</h3>
@@ -148,6 +154,71 @@
 <tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">offset</span></td><td data-label="Does">Where the circle sits on the landscape, sliding it across. Towards the edges the circle shrinks to stay on the map</td></tr>
 </tbody></table></div>
 </div>
+<div class="sub">
+<h3 id="harmonic">Harmonic</h3>
+<p>Twenty-four pure harmonics of the note, with a window deciding how loud each one is: organ-like tones, hollow ones, and glassy peaks that sweep through the harmonics.</p>
+<div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">bumps</span></td><td data-label="Does">How many peaks the window has: one at the left, more towards the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">centre</span></td><td data-label="Does">Which harmonic is loudest: the note itself at the left, the highest harmonics at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">width</span></td><td data-label="Does">The peaks' shape: broad and full at the left to narrow and whistling at the right</td></tr>
+</tbody></table></div>
+</div>
+<div class="sub">
+<h3 id="wavetable">Wavetable</h3>
+<p>Four banks of single-cycle waves, each bank a grid of eight by eight. The knobs glide through a bank from wave to wave.</p>
+<div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">bank</span></td><td data-label="Does">The bank of waves. The sound crossfades as it moves from one bank to the next</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">row</span></td><td data-label="Does">Up and down the bank's grid</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">column</span></td><td data-label="Does">Across the bank's grid</td></tr>
+</tbody></table></div>
+</div>
+<div class="sub">
+<h3 id="particle">Particle</h3>
+<p>A spray of clicks, each one ringing a filter tuned near the note: rain, crackle, dripping, or a shimmering cloud. Higher notes make brighter grains.</p>
+<div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">spread</span></td><td data-label="Does">How far each grain's pitch is thrown from the note: all on the note at the left, scattered at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">density</span></td><td data-label="Does">How many grains a second: a few drops at the left to a dense spray at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">ring</span></td><td data-label="Does">Right of centre, how long each grain rings. Left of centre, the grains are smeared into a soft wash instead</td></tr>
+</tbody></table></div>
+</div>
+<div class="sub">
+<h3 id="hihat">Hi-hat</h3>
+<p>An analog-style hi-hat, struck by every note. The key played only shifts its pitches a little.</p>
+<div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">noise</span></td><td data-label="Does">Metallic and ringing at the left to plain noise at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">tone</span></td><td data-label="Does">Dark and full at the left to thin and bright at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">decay</span></td><td data-label="Does">A closed tick at the left to a long open hat at the right</td></tr>
+</tbody></table></div>
+</div>
+<div class="sub">
+<h3 id="snare">Snare</h3>
+<p>An analog-style snare, struck by every note: a tuned drum head with a rattle of noise on top. Play different keys to tune it.</p>
+<p>The snare plays four notes at a time: a fifth hit cuts the oldest one still ringing.</p>
+<div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">snappy</span></td><td data-label="Does">The balance of drum and rattle: mostly drum at the left to mostly noise at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">tone</span></td><td data-label="Does">The drum head's character: its low thump at the left to its higher ring at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">decay</span></td><td data-label="Does">Short and tight at the left to long and ringing at the right</td></tr>
+</tbody></table></div>
+</div>
+<div class="sub">
+<h3 id="filter">Filter</h3>
+<p>A saw and square through a resonant low-pass filter, the classic synth sound. The filter follows the note, so a sweep sounds the same up and down the keyboard.</p>
+<div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">character</span></td><td data-label="Does">The filter: steep with a strong whistle at the left, plain with none at the centre, gentler with a strong whistle at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">cutoff</span></td><td data-label="Does">The filter's cutoff: two octaves below the note at the left to eight above at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">shape</span></td><td data-label="Does">The wave: a saw with a low square under it, a saw, a square, a thin pulse, and the low square returning at the far right</td></tr>
+</tbody></table></div>
+</div>
+<div class="sub">
+<h3 id="chip">Chip</h3>
+<p>A square wave that plays arpeggios, like an old game console. Each key you press plays the next note of the chord, counted from that key, so a run of presses on one key plays the arpeggio. All the voices share one place in the pattern.</p>
+<p>With <span class="enc enc-g">green</span> fully left and <span class="enc enc-w">white</span> on a one-octave pattern, every key plays its own pitch: a plain chip voice. <span class="enc enc-g">green</span> and <span class="enc enc-w">white</span> are read when a note starts, so turning them changes the next note, not the one sounding.</p>
+<div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">chord</span></td><td data-label="Does">The chord the arpeggio walks, eleven of them: a single note at the left</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">arp</span></td><td data-label="Does">The pattern, twelve of them: up, down, up and down, or random, each over one, two or four octaves</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">shape</span></td><td data-label="Does">The square's width, from even to thin</td></tr>
+</tbody></table></div>
+</div>
 </section>
 
 <section class="chapter" id="aux"><h2>The second output</h2>
@@ -172,6 +243,13 @@
 <tr><td data-label="Model"><span class="lcd">noise</span></td><td data-label="AUX">The same clocked noise through two band-pass filters: whistling, vowel-like</td><td data-label="Knobs"><span class="enc enc-g">green</span> <span class="lcd">interval</span>: how far the second band sits from the note, two octaves below at the left to two above at the right</td></tr>
 <tr><td data-label="Model"><span class="lcd">phase</span></td><td data-label="AUX">The same sound with its second oscillator running free of the note instead of restarting with it: rougher, slowly shifting</td><td data-label="Knobs">As OUT</td></tr>
 <tr><td data-label="Model"><span class="lcd">terrain</span></td><td data-label="AUX">A sine folded over the same landscape: brighter and buzzier than OUT</td><td data-label="Knobs">As OUT</td></tr>
+<tr><td data-label="Model"><span class="lcd">harmonic</span></td><td data-label="AUX">A drawbar organ: the same window over eight organ harmonics instead of twenty-four</td><td data-label="Knobs">As OUT</td></tr>
+<tr><td data-label="Model"><span class="lcd">wavetable</span></td><td data-label="AUX">The same wave at low resolution: gritty, with a hiss that follows the wave</td><td data-label="Knobs">As OUT</td></tr>
+<tr><td data-label="Model"><span class="lcd">particle</span></td><td data-label="AUX">The raw clicks, before any filter: dust, with no pitch</td><td data-label="Knobs"><span class="enc enc-g">green</span> and <span class="enc enc-o">orange</span> do nothing here; <span class="enc enc-w">white</span> still sets how many</td></tr>
+<tr><td data-label="Model"><span class="lcd">hi-hat</span></td><td data-label="AUX">A second, harsher hat: clangy, held a moment and then cut short</td><td data-label="Knobs">As OUT</td></tr>
+<tr><td data-label="Model"><span class="lcd">snare</span></td><td data-label="AUX">A second, synthetic snare: two sines that drop in pitch at the hit, over filtered noise</td><td data-label="Knobs"><span class="enc enc-w">white</span> <span class="lcd">sweep</span>: how far the pitch drops at the hit</td></tr>
+<tr><td data-label="Model"><span class="lcd">filter</span></td><td data-label="AUX">The filter's high-pass side: the same sweep heard from above, thin where OUT is full</td><td data-label="Knobs">As OUT</td></tr>
+<tr><td data-label="Model"><span class="lcd">chip</span></td><td data-label="AUX">A console's stepped triangle bass, an octave below the key. It follows the arpeggio's octave but not its chord notes</td><td data-label="Knobs"><span class="enc enc-o">orange</span> does nothing here</td></tr>
 </tbody></table></div>
 </div>
 <div class="sub">
@@ -205,17 +283,19 @@
 <li><strong>Phase:</strong> the synth envelope on <span class="enc enc-w">amount</span> gives a bright attack that settles, like a CZ.</li>
 <li><strong>Terrain:</strong> a slow LFO on <span class="enc enc-o">offset</span> wanders across the landscape, so a held chord keeps changing.</li>
 </ol>
-<aside class="note note-note"><span>Tip</span><p>An LFO on <span class="enc enc-b">blue</span> switches models as it moves, a favourite trick on the real Plaits. It sweeps them in the order of their permanent numbers, not alphabetically: <span class="lcd">shaper</span>, <span class="lcd">noise</span>, <span class="lcd">analog</span>, <span class="lcd">phase</span>, <span class="lcd">kick</span>, <span class="lcd">modal</span>, <span class="lcd">2-op fm</span>, <span class="lcd">formant</span>, <span class="lcd">terrain</span>, with gaps that later models will fill.</p></aside>
+<aside class="note note-note"><span>Tip</span><p>An LFO on <span class="enc enc-b">blue</span> switches models as it moves, a favourite trick on the real Plaits. It sweeps them in the order of their permanent numbers, not the grid's order: <span class="lcd">shaper</span>, <span class="lcd">noise</span>, <span class="lcd">analog</span>, <span class="lcd">phase</span>, <span class="lcd">kick</span>, <span class="lcd">modal</span>, <span class="lcd">chip</span>, <span class="lcd">filter</span>, <span class="lcd">2-op fm</span>, <span class="lcd">harmonic</span>, <span class="lcd">wavetable</span>, <span class="lcd">particle</span>, <span class="lcd">snare</span>, <span class="lcd">hi-hat</span>, <span class="lcd">formant</span>, <span class="lcd">terrain</span>, and the cell it is on shows as a thin blue line.</p></aside>
 <aside class="note note-note"><span>Note</span><p>If that sweep passes through <span class="lcd">kick</span> while you hold a chord, only one note comes out the other side: the <a href="#kick">kick</a> plays one note at a time, and the notes it cut stay silent until their keys are pressed again. Keep the LFO's range clear of the kick, or play single notes, to avoid it.</p></aside>
 </section>
 
 <section class="chapter" id="limits"><h2>Limits</h2>
 <ol>
 <li>Six voices, as every OP-1 synth engine.</li>
-<li>Nine of Plaits' models; the rest may follow.</li>
+<li>Sixteen of Plaits' 24 models; the rest may follow.</li>
 <li>Velocity sets the loudness only when notes arrive with velocity, such as over MIDI: the original OP-1's keys always play at full.</li>
-<li>Norn uses about a quarter to a third of the OP-1's processing with all six voices playing, depending on the model (the five models added in 0.7.0 and 0.8.0, and every model's second output, are still to be measured on the OP-1). Busy effects on top can be too much.</li>
+<li>Norn uses about a quarter to a third of the OP-1's processing with all six voices playing, depending on the model (only the first four models have been measured on the OP-1; the rest, and every model's second output, are estimates). Busy effects on top can be too much.</li>
 <li>The kick plays one note at a time, on both outputs: it is too heavy for more. A new hit cuts the last one's tail, and a held chord swept onto the kick by <span class="enc enc-b">blue</span> or an LFO is left with one note until its keys are pressed again.</li>
+<li>The snare plays four notes at a time, on both outputs; a fifth hit cuts the oldest.</li>
+<li>Chip plays arpeggios only: the module's other way, all of a chord's notes at once from one key, is not built.</li>
 </ol>
 </section>
 
@@ -237,7 +317,7 @@
 <section class="chapter" id="plaits"><h2>Coming from Plaits</h2>
 <p>If you know the module, this is where its panel went.</p>
 <div class="table"><table><thead><tr><th scope="col">On Plaits</th><th scope="col">On Norn</th></tr></thead><tbody>
-<tr><td data-label="On Plaits">The two model buttons</td><td data-label="On Norn"><span class="enc enc-b">blue</span>, one model a click, alphabetical</td></tr>
+<tr><td data-label="On Plaits">The two model buttons</td><td data-label="On Norn"><span class="enc enc-b">blue</span>, one model a click, in Plaits' order; the grid on the screen is Plaits' three banks of eight</td></tr>
 <tr><td data-label="On Plaits">FREQUENCY, and the V/OCT input</td><td data-label="On Norn">The keys: each plays its note. The OP-1's octave and transpose do the coarse tuning; there is no fine tune</td></tr>
 <tr><td data-label="On Plaits">HARMONICS</td><td data-label="On Norn"><span class="enc enc-g">green</span></td></tr>
 <tr><td data-label="On Plaits">TIMBRE</td><td data-label="On Norn"><span class="enc enc-w">white</span></td></tr>
@@ -253,7 +333,7 @@
 </section>
 
 <section class="chapter" id="credits"><h2>Where it comes from</h2>
-<p>Norn's nine models are ported from <a href="https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/manual/" target="_blank" rel="noopener noreferrer">Plaits</a>, a Eurorack module by Émilie Gillet of Mutable Instruments, whose code and tables are MIT licensed. They were rewritten in whole-number maths so they fit the OP-1, and checked against Plaits' own engines. Norn is not a Mutable Instruments product. The three keepers are drawn by Astra.</p>
+<p>Norn's sixteen models are ported from <a href="https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/manual/" target="_blank" rel="noopener noreferrer">Plaits</a>, a Eurorack module by Émilie Gillet of Mutable Instruments, whose code and tables are MIT licensed. They were rewritten in whole-number maths so they fit the OP-1, and checked against Plaits' own engines. Norn is not a Mutable Instruments product. The three keepers are drawn by Astra.</p>
 </section>
 
 </article>

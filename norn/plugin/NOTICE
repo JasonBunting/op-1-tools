@@ -31,8 +31,19 @@ phase distortion engine (plaits/dsp/engine2/phase_distortion_engine.cc); the kic
 Plaits' bass drum engine (plaits/dsp/engine/bass_drum_engine.cc, plaits/dsp/drums/analog_bass_drum.h and
 plaits/dsp/fx/overdrive.h); modal in md_dsp.h and md_modes.S is an integer port of Plaits' modal engine
 (plaits/dsp/engine/modal_engine.cc, plaits/dsp/physical_modelling/modal_voice.cc, resonator.cc and resonator.h,
-with stmlib's Svf and Limiter); and the tables in ws_tables.h, fm_tables.h and wt_tables.h are
-generated (gen_tables.py) from Plaits' plaits/resources.cc (wt_waves: its wav_integrated_waves),
+with stmlib's Svf and Limiter); the harmonic model in hm_dsp.h and hm_harm.S is an integer port of Plaits' additive
+engine (plaits/dsp/engine/additive_engine.cc and plaits/dsp/oscillator/harmonic_oscillator.h); the wavetable model
+in wv_dsp.h of its wavetable engine (plaits/dsp/engine/wavetable_engine.cc and
+plaits/dsp/oscillator/wavetable_oscillator.h); particle noise in pt_dsp.h and pt_ring.S of its particle engine
+(plaits/dsp/engine/particle_engine.cc, plaits/dsp/noise/particle.h and plaits/dsp/fx/diffuser.h); the hi-hat in
+hh_dsp.h of its hi-hat engine (plaits/dsp/engine/hi_hat_engine.cc and plaits/dsp/drums/hi_hat.h); the snare in
+sd_dsp.h of its snare drum engine (plaits/dsp/engine/snare_drum_engine.cc, plaits/dsp/drums/analog_snare_drum.h and
+synthetic_snare_drum.h); the filter model in vf_dsp.h of its virtual analog VCF engine
+(plaits/dsp/engine2/virtual_analog_vcf_engine.cc); the chip model in ct_dsp.h of its chiptune engine
+(plaits/dsp/engine2/chiptune_engine.cc, arpeggiator.h, plaits/dsp/oscillator/super_square_oscillator.h,
+nes_triangle_oscillator.h and plaits/dsp/chords/chord_bank.cc); and the tables in ws_tables.h, fm_tables.h and
+wt_tables.h are generated (gen_tables.py), and those in ct_tables.h, sd_tables.h and vf_tables.h (gen_ct.py,
+gen_sd.py, gen_vf.py), from Plaits' plaits/resources.cc and sources (wt_waves: its wav_integrated_waves),
 https://github.com/pichenettes/eurorack, under the MIT License:
 
     Copyright 2016-2021 Emilie Gillet.

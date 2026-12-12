@@ -1,14 +1,19 @@
-# Norn: hardware check (0.9.0)
+# Norn: hardware check (0.10.0)
 
-0.9.0 adds the second output: push blue and pick OUT or AUX, Plaits' second sound for each model (steps 7 to 12).
-0.8.1 brought back the three keepers' softer faces. 0.8.0 added MODAL (struck resonators, partly written in Blackfin
-assembly); 0.7.0 added ANALOG, KICK, NOISE and PHASE, which haven't been on the device yet either. It needs the custom
-core **3.3.2-vp13** or later (already on the OP-1 if 0.6.0 ran). Install `build/norn.knl` and open Norn's engine
-screen (T1).
+0.10.0 adds seven models (HARMONIC, WAVETABLE, PARTICLE, SNARE, HI-HAT, FILTER, CHIP) and a new model display: a grid
+of three rows of eight under MODEL (steps 1 and 16 to 22). 0.9.0 added the second output: push blue and pick OUT or
+AUX (steps 7 to 13). It needs the custom core **3.3.2-vp13** or later. Install `build/norn.knl` and open Norn's
+engine screen (T1).
 
-1. Turn blue all the way left, then right one click at a time.
-   - Expect: 2-OP FM, ANALOG, FORMANT, KICK, MODAL, NOISE, PHASE, SHAPER, TERRAIN, one per click. Further clicks right
-     stay on TERRAIN.
+1. Turn blue all the way left, then right one click at a time, watching the small grid under the word MODEL.
+   - Expect: ANALOG, SHAPER, 2-OP FM, FORMANT, HARMONIC, WAVETABLE, NOISE, PARTICLE, MODAL, KICK, SNARE, HI-HAT,
+     FILTER, PHASE, TERRAIN, CHIP, one per click. Further clicks right stay on CHIP.
+   - Expect: the grid is three rows of eight short bars. One bar is blue and moves with each click: along the top
+     row for the first six models, the middle row for the next six, the bottom row for the last four. Eight bars
+     stay very dim and blue never lands on them: the last two of the top row, the first and fourth of the middle
+     row, and the third, fourth, fifth and seventh of the bottom row.
+   - Expect: the grid does not touch the model's name above it or the figures below it.
+   - Expect: the longest names (WAVETABLE, HARMONIC, PARTICLE) end before green's number to their right begins.
 2. On each of ANALOG, KICK, MODAL, NOISE and PHASE, play a few keys and turn green, white and orange end to end.
    - Expect: sound on every model (KICK plays a drum hit per key, best on low notes; MODAL rings like a struck bell,
      string or metal bar, longer with orange to the right); no clicks, crackle or dropouts.
@@ -36,7 +41,7 @@ screen (T1).
 10. Turn blue one click right (AUX) and push blue again.
     - Expect: the top left shows MODEL again, with the model's name and a small AUX beside it. Turning blue now
       changes the model, and the small AUX stays.
-11. With AUX on, go through all nine models with blue. On each, play a few keys and turn green, white and orange end
+11. With AUX on, go through all sixteen models with blue. On each, play a few keys and turn green, white and orange end
     to end. Then push blue, turn it one click left (OUT), push blue again, and play the same keys.
     - Expect on AUX, each a clearly different sound from OUT, with no clicks, crackle or dropouts:
       - 2-OP FM: a smooth, deep tone an octave lower.
@@ -50,11 +55,11 @@ screen (T1).
       - TERRAIN: a brighter, buzzier tone.
     - Also: holding a key while switching between OUT and AUX restarts the note cleanly, with no stuck or silent
       note afterwards.
-12. CPU on AUX, once for each of the nine models: with AUX on, pick the model with blue and turn green, white and
+12. CPU on AUX, once for each of the sixteen models: with AUX on, pick the model with blue and turn green, white and
     orange fully right. Hold **Shift** and press **Help**, then press **T1**: the resource monitor. Turn **blue**
     until the bottom line starts with **2/6 synth**. Hold six keys and write down the number after "synth". Press
     **T1** to go back to Norn for the next model.
-    - Report: the nine numbers, and any "norn muted: too slow" or "audio overload". TERRAIN and SHAPER are the
+    - Report: the sixteen numbers, and any "norn muted: too slow" or "audio overload". TERRAIN and SHAPER are the
       ones most likely to be high.
 13. Save the sound with AUX on to a sound key, pick another sound, then come back to it.
     - Expect: the small AUX is still beside the model's name, and it sounds the same.
@@ -67,3 +72,25 @@ Report anything that looks wrong.
     - Expect: one kick (the last key to land), no dropouts, no "audio overload". Repeat both with AUX on.
 15. Pick ANALOG with blue and hold a six-note chord, then turn blue one click at a time to KICK and on to MODAL.
     - Expect: on KICK the chord becomes a single kick; on MODAL, new keys play chords again.
+16. On each of HARMONIC, WAVETABLE, PARTICLE, FILTER and CHIP, play a few keys and turn green, white and orange end to
+    end, slowly and then quickly.
+    - Expect: sound on every one, no clicks or stuck notes, no silence at any knob position (PARTICLE with white
+      fully left is a few drops a second, not silence).
+17. SNARE and HI-HAT: on each, tap a key several times, then turn orange fully right and tap again.
+    - Expect: a drum hit for every tap that dies away by itself; with orange right it rings longer. HI-HAT sounds
+      nearly the same on every key; SNARE is tuned by the key.
+18. SNARE with orange fully right: press six keys one after another, quickly.
+    - Expect: no more than four hits ring at once (the oldest is cut, with no click), no "audio overload".
+19. CHIP: turn green to the middle and white fully left. Press one key eight times.
+    - Expect: the pitch changes from press to press, walking through a chord and coming round again.
+    Then turn green fully left and press three different keys.
+    - Expect: each key plays its own pitch.
+20. PARTICLE: turn orange slowly from fully right to fully left while holding a key.
+    - Expect: ringing grains on the right, plain clicks near the centre, a soft wash on the left; no bang or
+      dropout as orange crosses the centre.
+21. CPU, once for each of the seven new models: pick it with blue (OUT), turn green, white and orange fully right,
+    open the resource monitor as in step 12, hold six keys and write down the number after "synth".
+    - Report: the seven numbers, and any "norn muted: too slow" or "audio overload". PARTICLE and SNARE are the
+      ones most likely to be high.
+22. After step 21, switch the OP-1 off and on, open Norn and play PARTICLE.
+    - Expect: Norn loads and plays as before (it uses more memory than 0.9.0 did).

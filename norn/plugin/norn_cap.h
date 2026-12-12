@@ -15,7 +15,7 @@
 enum { NR_CUT_NO, NR_CUT_FADE, NR_CUT_SILENT };
 
 /* by model (PL_*): shaper, FM, formant, terrain, noise, analog, phase, kick, modal */
-static const uint8_t nr_cap_of[NR_MODELS] = { 6, 6, 6, 6, 6, 6, 6, 1, 6 };
+static const uint8_t nr_cap_of[NR_MODELS] = { 6, 6, 6, 6, 6, 6, 6, 1, 6, 6, 6, 6, 6, 6, 4, 6 };
 
 typedef struct {
     uint8_t model[NR_CAP_VOICES];                     /* PL_*, without the output */
