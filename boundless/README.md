@@ -3,7 +3,7 @@
 A sequencer type for Hundekraft 3.3.2: one long grid per mode that scrolls right as you go, instead of pages and
 chains. It is built from [Pattern+](../patternplus/README.md) and plays the same way, and the screen is only the grid.
 
-Status: proof of concept, 0.3.0 (renamed from Scroll; carries on from it since 0.2.2); 0.1.0 played well on the device. Named for stock Endless, and
+Status: proof of concept, 0.3.1 (renamed from Scroll; carries on from it since 0.2.2); 0.1.0 played well on the device. Named for stock Endless, and
 because stock Pattern has bounds. It may become a mode of Pattern+ later.
 
 1. **The grid:** 1,024 steps (64 bars of 16), up to 2,048 notes per mode. Bar numbers sit under the grid; a white
@@ -15,6 +15,16 @@ because stock Pattern has bounds. It may become a mode of Pattern+ later.
 4. **Saving:** the work follows every change, as Pattern+'s does. Orange push opens the SAVED screen: eight named
    slots per mode, each with a backup of what it held before, as Pattern+'s.
 5. **Copy, cut and paste:** highlight with Shift + left / right, then lift, scissors, drop (over) or Shift + drop (insert). With nothing highlighted, lift and scissors take every bar.
+
+## Cursor and playhead
+
+These are two different things; keep them apart.
+
+1. **The cursor** exists only while the Boundless screen is up and being used: it is where you edit, and where HOLD
+   (orange) starts playing. Stopping HOLD leaves the cursor where playback was; stop twice sends it to the first step.
+2. **The playhead** is what plays. A note key held on any other screen (Synth, Drum, T2, T3, T4, and so on) plays the
+   grid from its first step, transposed to that key, for as long as it is held, as stock Pattern does. Every new
+   press starts at the first step again. This playback never reads or moves the cursor, or changes anything else the Boundless screen shows.
 
 | Path | What |
 | --- | --- |

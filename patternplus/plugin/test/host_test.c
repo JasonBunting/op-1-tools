@@ -98,7 +98,8 @@ int main(void)
     check("cursor wraps", pp_bank[0].cursor, 14);
     check("no line 16: wrap stays in 0..15", pp_bank[0].cursor < PP_COLS, 1);
 
-    /* --- stopped anywhere, the cursor stays where the playhead was; stopping when stopped moves nothing --- */
+    /* --- HOLD stopped anywhere, the cursor stays where the playhead was; a key's playback leaves it alone; stopping
+     * when stopped moves nothing --- */
     fresh();
     pp_note_entry(0, 3);
     pp_set_hold(0, 1);
@@ -109,10 +110,10 @@ int main(void)
     pp_key_down(0, 7);
     ticks(0, 1 + 24 * 9);
     pp_key_up(0, 7);
-    check("a key's release too", pp_bank[0].cursor, 9);
+    check("a key's release leaves the cursor", pp_bank[0].cursor, 6);
     pp_move_cursor(0, 2);
     pp_silence_all(0);
-    check("stopping when stopped moves nothing", pp_bank[0].cursor, 11);
+    check("stopping when stopped moves nothing", pp_bank[0].cursor, 8);
     pp_cursor_home(0);
     check("double stop: first step", pp_bank[0].cursor, 0);
 
@@ -432,6 +433,53 @@ int main(void)
     for (int c = 0; c < PP_COLS; c++) page(0, 0)->notes[c] = c == 4 || c == 5 ? 0 : 1;
     check("notes outside the section don't count", pp_has_notes(0), 0);
     page(0, 0)->start = 0; page(0, 0)->len = PP_COLS;
+    {   /* a key held off the screen: a chain plays from its first entry's first step, else the page shown does; the
+         * screen's page, cursor, highlight, live edit and one-page key stay as they were */
+        fresh();
+        pp_bank_t *b = &pp_bank[0];
+        pp_page_next(0); pp_page_next(0);                        /* A B C, each with its letter's key on step 1 */
+        for (int i = 0; i < 3; i++) page(0, i)->notes[0] = 1u << i;
+        b->chain[0] = 2; b->chain[1] = 0; b->chain_len = 2;      /* C > A */
+        b->sel = 1; b->cursor = 5; b->solo = 1; b->chain_pos = 1; b->play_page = 0;
+        pp_select_move(0, 2);
+        check("one page: has notes", pp_has_notes(0), 1);
+        pp_key_down(0, PP_ROOT_KEY);
+        ticks(0, 1);
+        check("one page: the page shown", last_key, 1);
+        ticks(0, 24 * PP_COLS);
+        check("looping", last_key, 1);
+        pp_key_up(0, PP_ROOT_KEY);
+        check("one page stays on", b->solo, 1);
+        b->solo = 0;
+        check("a chain: has notes, whatever the page shown", pp_has_notes(0), 1);
+        pp_key_down(0, PP_ROOT_KEY);
+        ticks(0, 1);
+        check("a chain: its first entry", last_key, 2);
+        ticks(0, 24 * PP_COLS);
+        check("then the chain", last_key, 0);
+        check("the page shown stays", b->sel, 1);
+        pp_key_up(0, PP_ROOT_KEY);
+        check("and the cursor", b->cursor, 7);
+        check("and the highlight", b->sel_on, 1);
+        check("and the playing entry", b->play_page == 0 && b->chain_pos == 1, 1);
+        pp_key_down(0, PP_ROOT_KEY + 1);
+        ticks(0, 1);
+        check("a new press starts over", last_key, 2);
+        check("from the first step", b->pos, 0);
+        pp_rewind(0);
+        pp_key_up(0, PP_ROOT_KEY + 1);
+        check("a rewind while keyed keeps what to put back", b->play_page == 0 && b->chain_pos == 1, 1);
+        b->chain_len = 0;
+        page(0, 1)->notes[3] = 1; page(0, 1)->start = 3; page(0, 1)->len = 4;
+        pp_key_down(0, PP_ROOT_KEY);
+        check("no chain: the page shown, from its first step", b->play_page == 1 && b->pos == 3, 1);
+        pp_set_hold(0, 1);
+        pp_key_up(0, PP_ROOT_KEY);
+        check("HOLD takes over", pp_running(0) && !b->keyed, 1);
+        pp_set_hold(0, 0);
+    }
+    fresh();
+    for (int c = 0; c < PP_COLS; c++) page(0, 0)->notes[c] = 1;
     pp_rewind(0);
     check("rewind silences", sounding, 0);
     {   /* stopped, a rewind (a MIDI start reaches both modes) leaves the page shown alone */

@@ -118,11 +118,24 @@ static void test_play(void)
     sc_set_hold(0, 0);
     check("silent", sounding, 0);
     check("stopped: the cursor stays where it played", sc_bank[0].cursor, at);
+    sc_cursor_to(0, at);
+    sc_select_move(0, 2);
     sc_key_down(0, 7);
-    check("starts from the cursor", sc_bank[0].pos, at);
+    check("a key starts from the first step", sc_bank[0].pos, 0);
+    check("and keeps the highlight", sc_bank[0].sel_on, 1);
     ticks(0, 1 + 24 * 3);
+    sc_key_down(0, 9);
+    check("another key only transposes", sc_bank[0].pos, 3);
+    sc_rewind(0);
+    check("a rewind starts a key's playback over", sc_bank[0].pos, 0);
+    sc_key_up(0, 9);
     sc_key_up(0, 7);
-    check("a key's release too", sc_bank[0].cursor, at + 3);
+    check("letting go leaves the cursor", sc_bank[0].cursor, at + 2);
+    check("and the highlight", sc_bank[0].sel_on, 1);
+    sc_cursor_to(0, at);
+    sc_set_hold(0, 1);
+    check("HOLD still starts from the cursor", sc_bank[0].pos, at);
+    sc_set_hold(0, 0);
     sc_cursor_to(0, 20);                                     /* from step 20, looping back to the first step at 32 */
     nplayed = 0;
     sc_set_hold(0, 1);

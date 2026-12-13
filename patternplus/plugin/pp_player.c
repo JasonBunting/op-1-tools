@@ -152,7 +152,7 @@ static void ended(pp_bank_t *b)
     b->transpose = 0;
 }
 
-/* Stopped anywhere: the cursor stays where the playhead was, when the grid shows the page playing (live edit keeps
+/* HOLD stopped anywhere: the cursor stays where the playhead was, when the grid shows the page playing (live edit keeps
  * its own cursor). */
 static void stopped(pp_bank_t *b)
 {
@@ -247,7 +247,29 @@ static void begin(pp_bank_t *b)
     b->odd = 0;
     place_first(b);
 }
-/* The end of a page's cycle: the only place the playing page changes. */
+static void begin_key(pp_bank_t *b)        /* see pp_key_down */
+{
+    silence(b);
+    trig_restart(b);
+    b->keyed = 1;
+    b->key_page = b->play_page;
+    b->key_pos = b->chain_pos;
+    b->chain_pos = 0;
+    b->play_page = b->chain_len && !b->solo ? b->chain[0] : b->sel;
+    if (b->solo) b->chain_pos = (int8_t)cursor_occ(b);   /* as HOLD's one page: the page shown loops */
+    b->elapsed = 0;
+    b->started = 0;
+    b->odd = 0;
+    place_first(b);
+}
+static void end_key(pp_bank_t *b)          /* the screen's state as it was */
+{
+    if (!b->keyed) return;
+    b->keyed = 0;
+    b->play_page = b->key_page;
+    b->chain_pos = b->key_pos;
+}
+/* The end of a page's cycle: the only place the playing page changes. A key's playback never moves the page shown. */
 static void loop_point(pp_bank_t *b)
 {
     int len = b->chain_len;
@@ -258,7 +280,7 @@ static void loop_point(pp_bank_t *b)
         if (next >= len) next = 0;
         b->chain_pos = (int8_t)next;
         b->play_page = b->chain[next];
-        if (b->follow) b->sel = b->play_page;
+        if (b->follow && !b->keyed) b->sel = b->play_page;
     } else {
         b->chain_pos = 0;
         b->play_page = b->sel;
@@ -330,7 +352,7 @@ void pp_key_down(int mode, int key)
     if (key < 0 || key >= PP_KEYS) return;
     pp_init(mode);
     b->transpose = (int8_t)(key - PP_ROOT_KEY);
-    if (!is_running(b)) begin(b);
+    if (!is_running(b)) begin_key(b);
     b->down |= 1u << key;
 }
 void pp_key_up(int mode, int key)
@@ -338,7 +360,7 @@ void pp_key_up(int mode, int key)
     pp_bank_t *b = bank(mode);
     if (key < 0 || key >= PP_KEYS || !(b->down >> key & 1)) return;
     b->down &= ~(1u << key);
-    if (!is_running(b)) stopped(b);
+    if (!is_running(b)) { end_key(b); ended(b); }   /* the playhead's alone: the cursor stays where it was */
 }
 void pp_set_hold(int mode, int on)
 {
@@ -346,6 +368,7 @@ void pp_set_hold(int mode, int on)
     pp_init(mode);
     int was = is_running(b);
     if (on && !was) begin(b);
+    if (on) b->keyed = 0;                   /* HOLD takes over a key's playback where it is */
     b->hold = (uint8_t)(on != 0);
     if (!is_running(b)) { if (was) stopped(b); else ended(b); }
 }
@@ -360,7 +383,10 @@ void pp_rewind(int mode)
 {
     pp_bank_t *b = bank(mode);
     if (!b->init) return;
-    if (is_running(b)) { begin(b); return; }
+    if (is_running(b)) {
+        if (b->keyed) { end_key(b); begin_key(b); } else begin(b);
+        return;
+    }
     silence(b);                             /* stopped: begin would move the page shown to the chain's first */
     trig_restart(b);
     b->elapsed = 0;
@@ -374,7 +400,8 @@ void pp_silence_all(int mode)
     int was = is_running(b);
     b->down = 0;
     b->hold = 0;
-    if (was) stopped(b); else ended(b);
+    if (b->keyed) { end_key(b); ended(b); }
+    else if (was) stopped(b); else ended(b);
     trig_restart(b);
     b->elapsed = 0;
     b->started = 0;

@@ -1,6 +1,6 @@
 # Pattern+ couch sheet and tests
 
-0.8.2 takes the settings (swing, section and direction) out of undo. 0.8.0 adds velocity mode: green push on the grid, then green sets velocities outright; see the velocity mode test below. 0.7.0 adds rhythms: white push on the grid opens a view with stock Endless's 48 trigger patterns, which drop (Mute) or push back (Delay) the notes that land on a rest; see the rhythm test below. 0.6.7 keeps a backup of each slot from before its last save; Shift + green push in the saved view restores it. 0.6.6 asks before saving over a used slot, and every question (load, start new, paste over, overwrite) now fills the screen. 0.6.5 gives each entered note its velocity, from the keyboard (with Hundekraft's keyvel) or a MIDI keyboard. 0.6.4 visits repeated chain pages once when walking the cursor, and starts HOLD from the underlined entry in the chain view. 0.6.3 adds Shift + scissors to delete a page. 0.6.2 puts `NEW` at the top of the saved view and goes back to the grid after loading or saving. 0.6.1 moves staying on one page from holding Help to pushing orange, and gives Help back to the core. 0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
+0.8.4: a key held off the Pattern+ screen plays the chain from its first entry (or, with no chain or one page on, loops the page last on screen) and changes nothing on the Pattern+ screen; see the key playback test below. 0.8.3 leaves the cursor alone when a held key's playback stops. 0.8.2 takes the settings (swing, section and direction) out of undo. 0.8.0 adds velocity mode: green push on the grid, then green sets velocities outright; see the velocity mode test below. 0.7.0 adds rhythms: white push on the grid opens a view with stock Endless's 48 trigger patterns, which drop (Mute) or push back (Delay) the notes that land on a rest; see the rhythm test below. 0.6.7 keeps a backup of each slot from before its last save; Shift + green push in the saved view restores it. 0.6.6 asks before saving over a used slot, and every question (load, start new, paste over, overwrite) now fills the screen. 0.6.5 gives each entered note its velocity, from the keyboard (with Hundekraft's keyvel) or a MIDI keyboard. 0.6.4 visits repeated chain pages once when walking the cursor, and starts HOLD from the underlined entry in the chain view. 0.6.3 adds Shift + scissors to delete a page. 0.6.2 puts `NEW` at the top of the saved view and goes back to the grid after loading or saving. 0.6.1 moves staying on one page from holding Help to pushing orange, and gives Help back to the core. 0.6.0 makes every edit undoable, with redo; see the undo and redo test below. The grid, pages and basic chain playback have passed on the device. 0.5.2 is for Hundekraft 3.3, where the synth octave arrows now transpose what a sequencer plays, as on stock; see the octave test below. 0.5.3 is a rebuild for Hundekraft 3.3.1, whose pop-up messages show capital letters, so its two save warnings start with "Pattern+". 0.5.4 is a rebuild for Hundekraft 3.3.2, with no changes. 0.5.1 adds stock's live edit: Shift + left / right while playing frees the cursor from the playhead. 0.5.0 made the cursor walk along the chain, and added Help as a key you hold to keep the cursor and HOLD on one page. Cutting, copying and pasting patterns between pages, with undo, came in 0.4. Saving is automatic and comes back after a power off; saved collections are a separate list you can name, load and start over from.
 
 ## Before you trust it with a good idea
 
@@ -108,7 +108,7 @@ If the automatic save can't be read at power on, `Pattern+ save unreadable, copy
 
 The grid's other controls, including Shift + note key, do nothing in the chain and saved views.
 
-On the Synth, Drum, Tape and Mixer screens, holding a note key plays the page transposed, or changes the transposition if HOLD is on.
+On any screen but Pattern+'s (Synth, Drum, T2, T3, T4 and so on), holding a note key plays the page transposed, or changes the transposition if HOLD is on. With a chain and one page off, it plays from the first step of the chain's first entry and follows the chain; with no chain, or one page on, it loops the page last on screen from its first step. Nothing on the Pattern+ screen changes: page, cursor, highlight, live edit and one page stay as you left them.
 
 ## Differences from stock in this build
 
@@ -126,7 +126,25 @@ On the Synth, Drum, Tape and Mixer screens, holding a note key plays the page tr
 2. Pages change when a page finishes its cycle, including its direction and section. Repeats of a page share its notes, so editing B changes every B.
 3. The grid follows the playing page. Changing page by hand during chain playback stops that and shows `FREE`, and the cursor works on any page that isn't playing. Shift + orange push, or starting playback again, resumes following.
 4. Limits: 16 pages (A to P), 32 chain entries, one chain per mode.
-5. Staying on one page (orange push) when you start HOLD plays the page on screen instead of the first entry. After you push orange again, the chain carries on from that page.
+5. Staying on one page (orange push) when you start HOLD plays the page on screen instead of the first entry. After you push orange again, the chain carries on from that page. A key held off the screen honors it too: it loops the page on screen.
+
+## Key playback test (0.8.4)
+
+Not yet tried on the device. In Synth mode, nothing playing. Make pages A, B and C, each with a different note on its
+first step, and the chain `C > A`.
+
+1. On the grid, go to page B and put the cursor on step 6. Push orange so `PAGE` shows.
+2. Press the Synth key. Hold a note key for a few seconds. Expected: only B's note, over and over, transposed to the
+   key you hold.
+3. Let go and press the sequencer key. Expected: page B, the cursor on step 6, `PAGE` still showing. Push orange so
+   `PAGE` goes.
+4. Press the Synth key. Hold a note key for a few seconds. Expected: you hear C's note first, then A's, then C's
+   again.
+5. Let go, then hold a different key. Expected: it starts again from C's first step.
+6. Let go and press the sequencer key. Expected: page B, the cursor on step 6.
+7. Empty the chain in the chain view and go back to the grid on page B. Press the Synth key and hold a note key.
+   Expected: B's note, over and over. Let go, and press the sequencer key. Expected: page B, the cursor where you
+   left it.
 
 ## Velocity mode test (0.8.0)
 
@@ -195,7 +213,8 @@ Not yet tried on the device. On a page with notes, nothing playing:
 1. Turn orange right, wait a few steps, then turn orange left. Expected: the blue cursor line is where the white
    playhead line was when it stopped, not where it was before playing.
 2. Hold a note key off the Pattern+ screen (in Synth, with the sequencer on), let it play a few steps, then let go.
-   Open the Pattern+ screen. Expected: the same: the cursor is where it stopped.
+   Open the Pattern+ screen. Expected: the cursor is where step 1 left it, not where the key's playback stopped
+   (since 0.8.3; older builds moved it).
 3. Turn orange right on a chain, let it reach another page, then stop. Expected: the grid shows the page it stopped
    on, with the cursor where it stopped.
 

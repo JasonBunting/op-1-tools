@@ -103,8 +103,10 @@ void sc_clear(int mode);                    /* stop and start over with an empty
 int sc_serialize(int mode, char *out, int cap);     /* -> length, 0 if it doesn't fit; no terminator */
 int sc_parse(int mode, const char *s, int len);     /* 0 replaced this mode's work (stopped); -1 refused, nothing changed */
 
-/* playback: from the cursor, looping back to the first step at the end of the last bar with notes (from the first
- * step when the cursor is past that) */
+/* playback: HOLD starts from the cursor, looping back to the first step at the end of the last bar with notes (from
+ * the first step when the cursor is past that), and stopping leaves the cursor where it played. A key held off the
+ * Boundless screen plays from the first step, and letting go leaves the cursor alone: the cursor belongs to the
+ * Boundless screen only, and key playback is the playhead's alone (README: Cursor and playhead). */
 void sc_key_down(int mode, int key);        /* start, or change the transposition */
 void sc_key_up(int mode, int key);
 void sc_set_hold(int mode, int on);

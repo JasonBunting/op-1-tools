@@ -54,6 +54,9 @@ typedef struct {
     volatile int8_t edit_occ;               /* the occurrence the cursor is on, when the selected page is in the chain */
     volatile uint8_t solo;                  /* one page is on: the cursor and HOLD stay on one page */
     volatile uint8_t start_from;            /* entry + 1 to start playing from, while starting; 0: the usual */
+    volatile uint8_t keyed;                 /* playing for a key held off the Pattern+ screen (pp_key_down) */
+    volatile uint8_t key_page;              /* while keyed: play_page and chain_pos as they were, put back after */
+    volatile int8_t key_pos;
     volatile uint8_t live;                  /* live edit: the cursor is free of the playhead until playback restarts */
     volatile uint8_t trig, trig_rot, trig_mode;   /* the rhythm: pattern (0: none), rotation, PP_TRIG_MUTE / DELAY */
     volatile uint8_t trig_pos, trig_at, held;     /* the rhythm's next step, the step playing, and whether that step
@@ -79,7 +82,7 @@ void pp_out_off(int id);
 
 void pp_init(int mode);
 int pp_running(int mode);
-int pp_has_notes(int mode);                 /* would playing produce any note */
+int pp_has_notes(int mode);                 /* would a held key's playback produce any note */
 int pp_edit_col(int mode);                  /* where a note goes: the playhead while it runs on this page (unless in
                                                live edit), else the cursor */
 
@@ -178,8 +181,14 @@ int pp_serialize(int mode, char *out, int cap);     /* -> length, 0 if it doesn'
 int pp_parse(int mode, const char *s, int len);     /* 0 replaced this mode's work (stopped); -1 refused, nothing changed */
 
 /* playback */
+/* A key held off the Pattern+ screen plays for as long as it is held, transposed, and is the playhead's alone: with a
+ * chain and one page off, from the first step of its first entry, following the chain; otherwise (no chain, or one
+ * page on) the page shown loops from its first step.
+ * Nothing the Pattern+ screen shows changes (page, cursor, highlight, live edit, one page), and every new press starts
+ * over. HOLD, on the screen, starts as before (begin). */
 void pp_key_down(int mode, int key);        /* start, or change the transposition */
-void pp_key_up(int mode, int key);          /* safe for a key this mode does not hold */
+void pp_key_up(int mode, int key);          /* safe for a key this mode does not hold. Leaves the cursor alone: it
+                                               belongs to the Pattern+ screen, and key playback to the playhead */
 void pp_set_hold(int mode, int on);         /* starting: from the chain's first entry */
 void pp_set_hold_from(int mode, int on, int entry);  /* starting: from this chain entry (the chain view's underline) */
 void pp_tick(int mode);                     /* mode: the one receiving ticks */

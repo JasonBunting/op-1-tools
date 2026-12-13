@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="manual.css">
 </head>
 <body>
-<header><a href="manual.html" class="wordmark">Pattern+ <span>a sequencer for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · HUNDEKRAFT 3.3.2 · PATTERN+ 0.8.2</span></header>
+<header><a href="manual.html" class="wordmark">Pattern+ <span>a sequencer for hundekraft</span></a><span class="edition">ORIGINAL OP–1 · HUNDEKRAFT 3.3.2 · PATTERN+ 0.8.4</span></header>
 <main>
 <section class="intro"><div class="intro-art"><img src="img/grid.png" alt="Pattern+ on the OP-1: the step grid with notes, swing 55%, HOLD, and page B of four"></div><div class="eyebrow">PATTERN+ / MANUAL</div><h1>Pattern, with pages.</h1><p>Pattern+ plays like the OP-1's own Pattern sequencer and adds pages, chains, rhythms, cut, copy and paste, and saving. This manual covers only what is different.</p><div class="manual-actions"><a href="#pages">Pages ↓</a><a href="#chains">Chains ↓</a><a href="#rhythm">Rhythm ↓</a><a href="#differences">Where it differs ↓</a></div></section>
 <div class="manual-grid">
@@ -60,7 +60,7 @@
 <tr><td data-label="Control"><span class="okey okey-text">Shift</span> + <span class="enc enc-b">blue</span> push</td><td data-label="Does">Previous page</td></tr>
 </tbody></table></div>
 <p>HOLD with no chain loops the page on screen, as stock loops its one pattern. A page with no notes plays a bar of silence at its own length.</p>
-<p>When playback stops, the cursor stays where the playhead was, so you can pick up editing right there. Press stop twice, as on tape, and the cursor goes back to the first step of the page that plays first.</p>
+<p>When HOLD stops, the cursor stays where the playhead was, so you can pick up editing right there. Playing with a held key from another screen leaves the cursor where it was: the cursor belongs to the Pattern+ screen. Press stop twice, as on tape, and the cursor goes back to the first step of the page that plays first.</p>
 <div class="sub">
 <h3 id="velocity">Velocity</h3>
 <p>A note entered with <span class="okey okey-text">Shift</span> + a key remembers how hard it was played, and plays back at that velocity.</p>
@@ -109,6 +109,7 @@
 <ol>
 <li>Turning <span class="enc enc-o">orange</span> right starts the chain from its first entry. An empty chain loops the page on screen.</li>
 <li>The next page starts when the current one finishes its cycle, including its own section and direction.</li>
+<li>Holding a note key on any other screen (Synth, Drum, T2, T3, T4 and so on) plays from the first step of the chain's first entry, transposed, for as long as you hold it, and follows the chain. Without a chain, or with <a href="#one-page">one page</a> on, it loops the page that was on screen. Every new press starts over, and it changes nothing you left on the Pattern+ screen: the page, the cursor and staying on one page are as you left them.</li>
 <li>The grid follows the playing page. Change page by hand and it stops following: <span class="lcd">FREE</span> shows under the page letter, and the cursor is free on any page that isn't playing. To edit the page that is playing, start live edit with <span class="okey okey-text">Shift</span> + <img class="okey" src="keys/left.png" alt="left" title="left"> or <img class="okey" src="keys/right.png" alt="right" title="right">. <span class="okey okey-text">Shift</span> + <span class="enc enc-o">orange</span> push, or starting again, follows the chain once more.</li>
 <li>Whenever the cursor is free (stopped, or playing with the cursor off the playhead), moving it past the end of a page's section carries on to the next page in the chain, and past its start back to the previous one, wrapping round. Repeats in a row are visited once: in <span class="lcd">A &gt; B &gt; B &gt; C</span> the cursor goes A, B, C. A page that isn't in the chain keeps the cursor to itself.</li>
 </ol>
@@ -120,6 +121,7 @@
 <ol>
 <li>While stopped, the cursor wraps within the page instead of moving along the chain.</li>
 <li>While a chain plays, the playing page repeats until you push <span class="enc enc-o">orange</span> again. Then the chain carries on from there.</li>
+<li>A note key held on another screen loops the page on screen too, instead of playing the chain.</li>
 <li>Turn it on before you start HOLD to begin from the page on screen instead of the chain's first entry.</li>
 </ol>
 </div>

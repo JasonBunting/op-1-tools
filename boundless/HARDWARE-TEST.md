@@ -5,7 +5,7 @@
 | Control | Does |
 | --- | --- |
 | Shift + note key | Adds the note at the cursor, which then moves one step right. If that note is already there, erases it and the cursor stays. Playing: at the playhead |
-| Note key | Moves the pitch arrow at the left, as on Pattern+. Off the Boundless screen: plays the grid, transposed |
+| Note key | Moves the pitch arrow at the left, as on Pattern+. Off the Boundless screen: plays the grid from the first step, transposed, while held. The cursor plays no part: see Cursor and playhead in the README |
 | Left / right arrows | Cursor one step (stopped). Held: after a moment it keeps going, about 20 steps a second |
 | Shift + left / right | Highlights steps from the cursor (stopped). Held: keeps highlighting |
 | Blue turn | Cursor one step (stopped) |
@@ -53,6 +53,19 @@ Do this first, on an OP-1 that has Scroll with some grids and save slots, and co
 4. In Drum mode. Expected: the same, with Scroll's drum grid.
 5. Push orange. Expected: the same save slots, with their names; load one. Expected: its grid.
 6. Change the grid, switch the OP-1 off and on. Expected: your change is still there (the copy happened once).
+
+## Playing from a key test (0.3.1)
+
+Not yet tried on the device. In Synth mode, with notes in the first few bars, stopped.
+
+1. Open Boundless and turn white right twice, so the cursor is in bar 3. Press the Synth key.
+2. Hold a note key for a few seconds, then let go. Expected: the grid plays from its first step, transposed, and stops
+   when you let go.
+3. Hold a note key again. Expected: it starts from the first step again, not where it stopped.
+4. While holding it, press a second note key. Expected: the pitch changes, and playback carries on without restarting.
+5. Let go of both, then press the sequencer key. Expected: the cursor is still in bar 3.
+6. Turn orange right. Expected: playback starts from the cursor, in bar 3. Turn orange left. Expected: the cursor is
+   where it stopped.
 
 ## Velocity mode test (0.3.0)
 

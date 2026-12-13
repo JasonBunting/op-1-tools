@@ -140,11 +140,10 @@ static void stopped(sc_bank_t *b)
     b->cursor = b->pos;
     ended(b);
 }
-static void begin(sc_bank_t *b)
+static void begin(sc_bank_t *b, int at)     /* at: the step to start from; past the white line, the first */
 {
     silence(b);
-    drop(b);
-    b->from = b->pos = (uint16_t)(b->cursor < b->end ? b->cursor : 0);
+    b->from = b->pos = (uint16_t)(at < b->end ? at : 0);
     b->elapsed = 0;
     b->started = 0;
     b->odd = 0;
@@ -193,7 +192,8 @@ void sc_key_down(int mode, int key)
     if (key < 0 || key >= SC_KEYS) return;
     sc_init(mode);
     b->transpose = (int8_t)(key - SC_ROOT_KEY);
-    if (!is_running(b)) begin(b);
+    if (!is_running(b)) begin(b, 0);        /* a key plays the grid from its first step, as stock, and leaves the
+                                               screen as it was: no highlight or pick is dropped */
     b->down |= 1u << key;
 }
 void sc_key_up(int mode, int key)
@@ -201,14 +201,14 @@ void sc_key_up(int mode, int key)
     sc_bank_t *b = bank(mode);
     if (key < 0 || key >= SC_KEYS || !(b->down >> key & 1)) return;
     b->down &= ~(1u << key);
-    if (!is_running(b)) stopped(b);
+    if (!is_running(b)) ended(b);           /* and leaves the cursor where it was */
 }
 void sc_set_hold(int mode, int on)
 {
     sc_bank_t *b = bank(mode);
     sc_init(mode);
     int was = is_running(b);
-    if (on && !was) begin(b);
+    if (on && !was) { drop(b); begin(b, b->cursor); }   /* HOLD, on the screen, ends a highlight */
     b->hold = (uint8_t)(on != 0);
     if (!is_running(b)) { if (was) stopped(b); else ended(b); }
 }
@@ -216,7 +216,7 @@ void sc_rewind(int mode)
 {
     sc_bank_t *b = bank(mode);
     if (!b->init) return;
-    begin(b);
+    begin(b, is_running(b) && !b->hold ? 0 : b->cursor);   /* a key's playback starts over from the first step */
 }
 void sc_silence_all(int mode)
 {
