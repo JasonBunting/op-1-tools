@@ -50,9 +50,11 @@
 enum { LP_PHASE4, LP_PHASE8, LP_FLANGE, LP_MODES };
 static const uint8_t LP_NSTAGES[2] = { 4, 8 };
 /* page 1 and page 2 defaults (plugin.json too), tuned by ear on the master: rate 0.33 Hz, depth 69%, feedback +0.69,
- * manual 33%; mode flanger (step 2 of 3: word 5 * 32768 / 6), spread 90 degrees, mix 69% */
+ * manual 33%; mode flanger (step 2 of 3: word 5 * 32768 / 6), spread 90 degrees; mix 70% (Shift + orange step 14 of
+ * 0..20, in bits 8..14 of word 7: 14 << 8; 69% by ear, the nearest step) */
 #define LP_DEFAULTS    { 14781, 22610, 29732, 10813 }
-#define LP_P2_DEFAULTS { 27307, 16384, 22610 }
+#define LP_P2_DEFAULTS { 27307, 16384, 3584 }
+enum { LP_MIX_STEPS = 21 };                      /* mix on Shift + orange: 0, 5 .. 100% */
 
 typedef struct {
     int16_t ring[2][LP_RING];                    /* flanger rings, L and R */
@@ -126,7 +128,8 @@ static inline void lp_clear_wet(lp_state *s)
 }
 
 /* ---- controls (once per block, before render), all 0..32767: page 1 blue rate, green depth, white feedback
- * (centre 0), orange manual; page 2 blue mode (3 steps), green spread, white mix ---- */
+ * (centre 0), orange manual; page 2 blue mode (3 steps), green spread; mix (q[6], from the Shift + orange step:
+ * lp_mix_word) ---- */
 /* the word laws, shared with the screen (loptr.c, lp_screen.h) */
 static inline int32_t lp_fb_q15(int32_t q)       /* white page 1: feedback, Q15, +-LP_FB_MAX */
 {
@@ -139,7 +142,16 @@ static inline int32_t lp_mode_of(int32_t q)      /* blue page 2: the mode, 0 .. 
     const int32_t m = (q * LP_MODES) >> 15;
     return m < LP_MODES ? m : LP_MODES - 1;
 }
-static inline int32_t lp_mix_q14(int32_t q) { return (q * 16385) >> 15; }   /* white page 2: mix, 0 .. 16384 exactly */
+static inline int32_t lp_mix_q14(int32_t q) { return (q * 16385) >> 15; }   /* mix word: 0 .. 16384 exactly */
+/* Shift + orange: the mix step in bits 8..14 of word 7 (op1_fx_shift's orange field), 0 .. LP_MIX_STEPS - 1, as a
+ * mix word: step * 32768 / 20 rounded, 32767 at the top (20 * 107374182 + 32768 < 2^32) */
+static inline int32_t lp_mix_word(int32_t w7)
+{
+    uint32_t st = ((uint32_t)w7 >> 8) & 0x7F;
+    if (st > LP_MIX_STEPS - 1) st = LP_MIX_STEPS - 1;
+    const int32_t x = (int32_t)((st * 107374182u + 32768u) >> 16);
+    return x > 32767 ? 32767 : x;
+}
 
 static inline void lp_control(lp_state *s, const int32_t q[7])
 {

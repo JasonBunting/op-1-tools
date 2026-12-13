@@ -7,6 +7,7 @@ LP_AP    first-order allpass coefficient (Q15) for a break frequency of 40 Hz ..
          a = (tan(pi f / fs) - 1) / (tan(pi f / fs) + 1), for H(z) = (a + z^-1) / (1 + a z^-1).
 LP_DLY   flanger delay (Q16 samples): 9.6 ms .. 0.15 ms, exponential (6 octaves), so a higher position is a higher
          first notch in both modes.
+LP_HZ    the screen's copy of LP_AP's break frequency, in whole hertz (40 .. 10240), for showing the phaser's sweep.
 Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE).
 """
 import math
@@ -33,6 +34,10 @@ def dly(k):
     return round(ms / 1000 * FS * 65536)
 
 
+def hz(k):
+    return round(40 * 2 ** (8 * k / 32))
+
+
 def rows(vals, per=11):
     return ",\n".join("    " + ", ".join(str(v) for v in vals[i:i + per]) for i in range(0, len(vals), per))
 
@@ -56,6 +61,10 @@ static const int16_t LP_AP[{N}] = {{
 /* flanger delay (Q16 samples): 9.6 ms .. 0.15 ms, 3/16 octave a point */
 static const int32_t LP_DLY[{N}] = {{
 {rows([dly(k) for k in range(N)], 8)} }};
+
+/* the screen's: LP_AP's break frequency in hertz (the 90-degree point of each allpass stage) */
+static const uint16_t LP_HZ[{N}] = {{
+{rows([hz(k) for k in range(N)])} }};
 
 #endif
 """

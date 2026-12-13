@@ -330,12 +330,47 @@ static int same(const int32_t q[LP_CELLS], int k, int master, const char *want)
 }
 static void test_screen(void)
 {
-    const int32_t d[LP_CELLS] = { PDEF[0], PDEF[1], PDEF[2], PDEF[3], PDEF2[0], PDEF2[1], PDEF2[2] };
-    static const char *const want[LP_CELLS] = { "0.33 hz", "69%", "+69%", "33%", "flanger", "90 deg", "69%" };
+    const int32_t d[LP_CELLS] = { PDEF[0], PDEF[1], PDEF[2], PDEF[3], PDEF2[0], PDEF2[1], lp_mix_word(PDEF2[2]) };
+    static const char *const want[LP_CELLS] = { "0.33 hz", "4.1 oct", "+69%", "0.36-6.3 ms", "flanger", "90 deg", "70%" };
     int ok = 1;
     for (int k = 0; k < LP_CELLS; k++) ok &= same(d, k, 1, want[k]);
     ok &= same(d, 5, 0, "mono");
-    check(ok, "screen: the defaults read as designed (spread \"mono\" off the master)");
+    int32_t dp[LP_CELLS];                         /* the same knobs on phaser 4: a wider span, in hertz */
+    for (int k = 0; k < LP_CELLS; k++) dp[k] = d[k];
+    dp[4] = 0;
+    ok &= same(dp, 1, 1, "5.5 oct") & same(dp, 3, 1, "71-3.2k hz");
+    check(ok, "screen: the defaults read as designed (spread \"mono\" off the master; phaser 4 in hertz)");
+
+    /* depth's octaves and manual's range at the ends; manual's reach */
+    {   /*                        rate depth  fb   man   mode   spread mix */
+        const int32_t f0[LP_CELLS] = { 0, 0, 0, 0, 32767, 0, 0 }, f1[LP_CELLS] = { 0, 0, 0, 32767, 32767, 0, 0 },
+                      fd[LP_CELLS] = { 0, 32767, 0, 0, 32767, 0, 0 };
+        const int32_t p0[LP_CELLS] = { 0, 0, 0, 0, 0, 0, 0 }, p1[LP_CELLS] = { 0, 0, 0, 32767, 0, 0, 0 },
+                      pd[LP_CELLS] = { 0, 32767, 0, 0, 0, 0, 0 };
+        ok = same(f0, 1, 1, "0.0 oct") & same(fd, 1, 1, "6.0 oct") & same(p0, 1, 1, "0.0 oct") & same(pd, 1, 1, "8.0 oct")
+           & same(f0, 3, 1, "9.6 ms") & same(f1, 3, 1, "0.15 ms") & same(fd, 3, 1, "0.15-9.6 ms")
+           & same(p0, 3, 1, "40 hz") & same(p1, 3, 1, "10.2k hz") & same(pd, 3, 1, "40-10.2k hz");
+        check(ok, "screen: depth 0 .. 6 / 8 octaves; manual one value at depth 0, the whole range at full depth");
+        check(lp_manual_reach(p0) == 32767 && lp_manual_reach(pd) == 0 && lp_manual_reach(d) == 32767 - PDEF[1],
+              "screen: manual's reach is full at depth 0, empty at full depth");
+    }
+
+    /* mix: Shift + orange's step in bits 8..14 of word 7, every step a whole 5% */
+    ok = 1;
+    for (int st = 0; st < 128; st++) {
+        const int32_t w = lp_mix_word((st << 8) | 0x7F), want_q14 = (st > 20 ? 20 : st) * 16384 / 20;
+        int32_t q[LP_CELLS] = { 0 };
+        char v[32], e[8];
+        q[6] = w;
+        lp_value(v, q, 6, 1);
+        snprintf(e, sizeof e, "%d%%", (st > 20 ? 20 : st) * 5);
+        if (abs(lp_mix_q14(w) - want_q14) > 1 || w > 32767 || strcmp(v, e)) {
+            printf("     step %d: word %d, q14 %d, \"%s\"\n", st, w, lp_mix_q14(w), v); ok = 0;
+        }
+    }
+    ok &= lp_mix_q14(lp_mix_word(10 << 8)) == 8192 && lp_mix_q14(lp_mix_word(20 << 8)) == 16384
+        && lp_mix_word(0) == 0 && lp_mix_word(0x807F | (10 << 8)) == lp_mix_word(10 << 8);
+    check(ok, "mix: 21 steps of 5% (50% and 100% exact), above 20 held at 100%, white's field and bit 15 ignored");
     const int32_t lo[LP_CELLS] = { 0 }, hi[LP_CELLS] = { 32767, 32767, 32767, 32767, 32767, 32767, 32767 };
     const int32_t mid[LP_CELLS] = { 16384, 16384, 16384 + LP_FB_DEAD, 16384, 16383, 16384, 16384 };
     ok = same(lo, 0, 1, "0.02 hz") & same(hi, 0, 1, "10.0 hz") & same(lo, 2, 1, "-85%") & same(hi, 2, 1, "+85%")
@@ -351,6 +386,16 @@ static void test_screen(void)
             lp_value(v, q, k, 1);
             if (strlen(v) > longest) longest = strlen(v);
         }
+    for (int m = 0; m < 32768; m += 16383)            /* depth and manual read three knobs: a grid of them */
+        for (int32_t dep = -1; dep <= 32768; dep += 61)
+            for (int32_t man = -1; man <= 32768; man += 67) {
+                const int32_t q[LP_CELLS] = { 0, dep, 0, man, m, 0, 0 };
+                char v[32];
+                lp_value(v, q, 1, 1);
+                if (strlen(v) > longest) longest = strlen(v);
+                lp_value(v, q, 3, 1);
+                if (strlen(v) > longest) longest = strlen(v);
+            }
     printf("     longest value: %u chars\n", (unsigned)longest);
     check(longest <= 15, "screen: every word of every knob fits its 16-char buffer");
 }

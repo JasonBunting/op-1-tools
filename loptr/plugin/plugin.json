@@ -6,10 +6,10 @@
   "stereo": true,
   "upgrades_from": "svipul",
   "author": "Jason Bunting",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "sources": ["loptr.c"],
   "defaults": [14781, 22610, 29732, 10813],
-  "page2_defaults": [27307, 16384, 22610],
+  "page2_defaults": [27307, 16384, 3584],
   "loadable": true,
   "screen": {"svg": "loptr.svg", "symbol": "SCREEN_loptr"},
   "claims": []

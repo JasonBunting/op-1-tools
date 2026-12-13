@@ -5,23 +5,32 @@ A phaser and flanger effect for the original OP-1 running Hundekraft, for issue
 Its plugin ID is `loptr`; it was `svipul` up to 0.2.1, and plugin.json's `upgrades_from` makes our core (3.3.2-vp15 or
 later) load sounds saved with svipul as Loptr.
 
-**Status: 0.3.0, renamed from Svipul.** The DSP core with a plain working screen: page 1 at the left, page 2 at the
-right, and a strip beside the page each knob turns now. A full UI comes once the sound is settled. Host tests pass.
+**Status: 0.4.0.** The DSP core with a plain working screen: page 1 at the left, the second values at the right, and
+a strip beside the page each knob turns now. Mix moved to Shift + orange (it was white's page 2 up to 0.3.0; sounds
+saved before read a different mix). Depth and manual read in real units. A full UI comes once the sound is settled.
+Host tests pass.
 First listen on the OP-1 (0.2.0, at the master on tape playback, headphones): all three modes sound right and
 the screen works. No resource-monitor reading yet.
 
 ## Knobs
 
-| Knob | Page 1 (LFO and CC targets) | Page 2 (push) |
+| Knob | Page 1 (LFO and CC targets) | Second value |
 | --- | --- | --- |
-| Blue | **Rate:** the sweep's speed, 0.02 to 10 Hz, exponential. Default 0.33 Hz | **Mode** in three steps: 4-stage phaser, 8-stage phaser, flanger. Default flanger |
-| Green | **Depth:** how far the sweep moves. 0 is a still filter at manual; full sweeps the whole range. Default 69% | **Spread** (master only): the right side's sweep 0 to 180 degrees ahead of the left. Default 90 |
-| White | **Feedback:** -0.85 (left) to +0.85 (right), 0 at the centre, with a small dead band. Default +0.69 | **Mix:** dry (left), 50% for the deepest notches (centre), the wet alone (right; a vibrato in flanger mode). Default 69% |
-| Orange | **Manual:** where the sweep sits, low to high. Default 33% | none |
+| Blue | **Rate:** the sweep's speed, 0.02 to 10 Hz, exponential. Default 0.33 Hz | Push, page 2: **Mode** in three steps: 4-stage phaser, 8-stage phaser, flanger. Default flanger |
+| Green | **Depth:** how far the sweep moves, shown as octaves of sweep: 0 is a still filter at manual; full sweeps the whole range, 8 octaves on the phasers and 6 on the flanger. Default 69% (4.1 octaves on the flanger, 5.5 on the phasers) | Push, page 2: **Spread** (master only): the right side's sweep 0 to 180 degrees ahead of the left. Default 90 |
+| White | **Feedback:** -0.85 (left) to +0.85 (right), 0 at the centre, with a small dead band. Default +0.69 | None for now (the push does nothing) |
+| Orange | **Manual:** where the sweep sits, low to high, shown as the range the sweep covers: milliseconds of delay on the flanger, the allpass frequency on the phasers. Default 33% (0.36-6.3 ms on the flanger, 71 Hz-3.2 kHz on the phasers) | Shift + turn: **Mix** in 21 steps of 5%: dry, 50% for the deepest notches, the wet alone (a vibrato in flanger mode). Default 70% |
 
 The sweep stays inside its range: it runs from manual x (1 - depth) to that plus depth. Higher is a higher first
 notch in every mode: the phasers' allpasses move from 40 Hz to 10.24 kHz, and the flanger's delay from 9.6 ms down to
 0.15 ms.
+
+Manual can only move the sweep within the room depth leaves it: at full depth the sweep already covers everything
+and manual does nothing; at depth 0 manual alone places the still filter. The bar to the right of manual's value
+shows that room: full at depth 0, empty at full depth.
+
+Mix uses Shift + orange (`op1_fx_shift`, a kennel core from 2026-11-11 or later), which stores it in bits 8..14 of
+word 7. White's Shift field shares that word, so white has no page 2; its push and Shift are free for the full UI.
 
 Rate, depth, feedback and manual are on page 1 because they are the ones worth moving with the OP-1's LFOs. An LFO
 on manual with depth at 0 is an external sweep. A Quad LFO in GATE mode then restarts the sweep on every note. One on
@@ -64,7 +73,8 @@ compromise.
 
 ## Build and test
 
-Build with `tools/build.sh loptr` (makes `build/loptr.knl`, 7,020 bytes at 0.3.0). Regenerate the tables with
+Build with `tools/build.sh loptr` (makes `build/loptr.knl`, 8,768 bytes at 0.4.0; the screen's range and octave
+text and the reach bar added 1,748 bytes of GUI code, nothing in the audio path but one mix conversion a block). Regenerate the tables with
 `python loptr/plugin/gen_tables.py`. Host test and renders, in WSL from the repository root:
 
 ```bash
