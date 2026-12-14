@@ -6,7 +6,7 @@ marked **send**; a photo of the screen does for any of them.
 ## 0. Install
 
 1. In PowerShell, switch the local workshop to the new core:
-   `D:\src\OP-1-Related\local-workshop\use-site.ps1 -Site 3.3.2-vp6`
+   `D:\src\op-1\my repos\local-workshop\use-site.ps1 -Site 3.3.2-vp6`
 2. Open http://localhost:8766 in Chrome or Edge, connect the OP-1, and run **Review changes**. It updates the core
    to 3.3.2-vp6. Let the OP-1 restart.
 
@@ -71,7 +71,30 @@ marked **send**; a photo of the screen does for any of them.
 2. Load `mine` on another sound. Expect the plugin's own screen with your settings. **Send** if it shows the stock
    filter instead.
 
+## 8. Matrix presets and long note lengths (core 3.3.2-vp20)
+
+About 15 minutes. This needs the vp20 core and our own build of matrix in place of the Opus one.
+
+1. In PowerShell: `D:\src\op-1\my repos\local-workshop\use-site.ps1 -Site 3.3.2-vp20`
+2. Open http://localhost:8766 (Ctrl+F5), connect the OP-1. Leave **matrix** ticked: since 2026-12-14 that card is
+   our build, and a send deletes the Opus matrix file if the OP-1 still has it. Run **Review changes** and let the
+   OP-1 restart. Expect no "plugin file not loaded" message.
+3. Synth mode, a sound key whose LFO was already matrix (if you have one): press T4. Expect your old matrix rows,
+   unchanged. **Send** if they're gone or different.
+4. Any sound key: press Shift + T4, turn blue to **matrix**, press T4. Expect row 1: a sine on the blue engine knob
+   at 1/4.
+5. Hold Shift and turn the **blue** knob slowly to the left, one click at a time. Expect the rate to step 1/2t, 1/2,
+   1/1, 2/1, 4/1, then **8/1**, **16/1**, **32/1**, and stop there. Turn right: it walks back the same way and
+   stops at 1/32. **Send** a photo at 32/1.
+6. Set 16/1, set the tempo to 120 on the metronome screen, come back to T4 and hold a note.
+   The blue knob's sweep should take 16 bars there and back (32 seconds at 120). **Send** roughly how long it took.
+7. Still on row 1, without Shift: turn green to **saw up** and white to a much bigger amount. Keep 16/1. Press
+   Shift + T4, push **red**, name it `riser`, push red. Expect **saved**.
+8. Another sound key: Shift + T4, blue to **matrix**, green to **riser**. Press T4. Expect row 1 exactly as you
+   saved it (saw up, your amount, 16/1). **Send** if you see matrix's starting settings instead (a sine at 1/4).
+9. Restart the OP-1 and repeat step 8 on a third sound key. Expect the same.
+
 ## Send back
 
-1. Anything in steps 1 to 7 that didn't happen as written.
+1. Anything in sections 1 to 8 that didn't happen as written.
 2. Whether turning green to a preset makes a click or a blip of the plain effect before the preset's sound.

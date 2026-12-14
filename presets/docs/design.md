@@ -6,7 +6,7 @@ them into any other sound without touching the rest of it. Works for stock and c
 The project is called Presets (decided 2026-12-03). First build: effect and LFO presets (T3, T4). Engine presets
 (T1) come after.
 
-Facts it rests on: `D:\src\OP1-r246\NOTES.md`, "List picker, mode 8" (traced 2026-12-03), and the device check of
+Facts it rests on: `D:\src\op-1\my repos\OP1-r246\NOTES.md`, "List picker, mode 8" (traced 2026-12-03), and the device check of
 Shift + T1 the same day.
 
 ## 1. How you use it
@@ -38,7 +38,11 @@ and Shift + white held deletes.
 1. **Effect (T3):** the effect's name and its 8 parameter words, raw, as the sound stores them. Custom effects are
    kept by plugin name, not by their place in the load order, so a preset still finds its effect after plugins are
    added or removed.
-2. **LFO (T4):** the LFO's name and its 8 words.
+2. **LFO (T4):** the LFO's name and its 8 words. For an LFO whose settings live in the sound's record (matrix, the
+   bridged Opus types: `op1_feature_lforec.h`, the words hold only the record's id), also the record's 64 values
+   (core 3.3.2-vp20). A pick stores them as the slot's record under a new id and puts that id into the words, as the
+   type's own page does after an edit. Before vp20 only the id was saved, which finds nothing later: those presets load
+   the type's defaults.
 3. **Engine (T1):** the engine's name, its 8 words, and, for a custom engine, its stored record and data blob
    (`op1_plugin.h`, the engine record and `OP1_ENGINE_DATA_MAX` data). Not the envelope, effect or LFO.
 4. Nothing from the running sound: no delay buffer, no voice state.
@@ -107,7 +111,8 @@ One new table in op1.db, next to the stock ones, which stock firmware never read
 | `type` | the type's name (`delay`, `khorus`, `fm`, ...) |
 | `name` | the preset's name, `[a-z0-9 _-]`, up to 12 characters (as sound names) |
 | `words` | the 8 words |
-| `rec`, `data` | engine record and data, when there are any |
+| `rec` | an LFO's record values, comma-separated, trailing zeros left off (vp20; added by `ALTER TABLE` to an older table) |
+| `data` | engine record and data, when there are any (planned) |
 
 Rename and delete are one statement each. Presets survive a reboot and a core upgrade. Deleted presets could go to a
 second table for undo, as Hundekraft keeps the last 16 deleted sounds.
