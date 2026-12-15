@@ -19,7 +19,7 @@ differently from this spec:
 
 ## What AUX is, per model
 
-From Plaits' source (D:\src\op-1\my repos\mutable-instruments, `plaits/dsp/engine*/`):
+From Plaits' source (D:\src\github\music production\eurorack, `plaits/dsp/engine*/`):
 
 | Model | Plaits engine | AUX |
 | --- | --- | --- |

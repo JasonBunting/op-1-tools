@@ -156,10 +156,10 @@ device).
 The comparison with Plaits needs the Mutable Instruments source (`MI`, here a WSL path):
 
 ```bash
-MI="/mnt/d/src/op-1/my repos/mutable-instruments"
-g++ -O2 -Wall -I norn/plugin -I $MI norn/plugin/test/ref_compare.cc $MI/plaits/dsp/engine/waveshaping_engine.cc \
-    $MI/plaits/dsp/engine/fm_engine.cc $MI/plaits/dsp/engine/grain_engine.cc \
-    $MI/plaits/dsp/engine2/wave_terrain_engine.cc $MI/plaits/resources.cc $MI/stmlib/dsp/units.cc -o /tmp/norn_ref
+MI="/mnt/d/src/github/music production/eurorack"
+g++ -O2 -Wall -I norn/plugin -I "$MI" norn/plugin/test/ref_compare.cc "$MI"/plaits/dsp/engine/waveshaping_engine.cc \
+    "$MI"/plaits/dsp/engine/fm_engine.cc "$MI"/plaits/dsp/engine/grain_engine.cc \
+    "$MI"/plaits/dsp/engine2/wave_terrain_engine.cc "$MI"/plaits/resources.cc "$MI"/stmlib/dsp/units.cc -o /tmp/norn_ref
 /tmp/norn_ref && /tmp/norn_ref fm && /tmp/norn_ref gr && /tmp/norn_ref wt
 ```
 
@@ -173,7 +173,7 @@ one setting's spectrum.
 The newer models compare the same way:
 
 ```bash
-g++ -O2 -Wall -I norn/plugin -I $MI norn/plugin/test/ref_compare2.cc $MI/plaits/dsp/engine/noise_engine.cc     $MI/plaits/dsp/engine/virtual_analog_engine.cc $MI/plaits/dsp/engine2/phase_distortion_engine.cc     $MI/plaits/dsp/engine/bass_drum_engine.cc $MI/plaits/dsp/engine/modal_engine.cc     $MI/plaits/dsp/physical_modelling/modal_voice.cc $MI/plaits/dsp/physical_modelling/resonator.cc     $MI/plaits/resources.cc $MI/stmlib/dsp/units.cc     $MI/stmlib/utils/random.cc -o /tmp/norn_ref2
+g++ -O2 -Wall -I norn/plugin -I "$MI" norn/plugin/test/ref_compare2.cc "$MI"/plaits/dsp/engine/noise_engine.cc     "$MI"/plaits/dsp/engine/virtual_analog_engine.cc "$MI"/plaits/dsp/engine2/phase_distortion_engine.cc     "$MI"/plaits/dsp/engine/bass_drum_engine.cc "$MI"/plaits/dsp/engine/modal_engine.cc     "$MI"/plaits/dsp/physical_modelling/modal_voice.cc "$MI"/plaits/dsp/physical_modelling/resonator.cc     "$MI"/plaits/resources.cc "$MI"/stmlib/dsp/units.cc     "$MI"/stmlib/utils/random.cc -o /tmp/norn_ref2
 /tmp/norn_ref2 nz && /tmp/norn_ref2 va && /tmp/norn_ref2 pd && /tmp/norn_ref2 bd && /tmp/norn_ref2 md
 ```
 

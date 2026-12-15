@@ -2,10 +2,10 @@
  * spectra) and loudness: Plaits' own engine (float, 47,872 Hz, from the Mutable Instruments checkout) and Norn's
  * integer port (vf_dsp.h, worked out at 44.1 kHz, out at 88.2 kHz) at the same note and knobs, the oscillators
  * started at the same phases. After ref_compare2.cc.
- *   MI="/mnt/d/src/op-1/my repos/mutable-instruments"
- *   g++ -O2 -Wall -DTEST -I norn/plugin -I $MI norn/plugin/test/vf_ref.cc \
- *       $MI/plaits/dsp/engine2/virtual_analog_vcf_engine.cc $MI/plaits/resources.cc $MI/stmlib/dsp/units.cc \
- *       $MI/stmlib/utils/random.cc -o /tmp/norn_vf_ref
+ *   MI="/mnt/d/src/github/music production/eurorack"
+ *   g++ -O2 -Wall -DTEST -I norn/plugin -I "$MI" norn/plugin/test/vf_ref.cc \
+ *       "$MI"/plaits/dsp/engine2/virtual_analog_vcf_engine.cc "$MI"/plaits/resources.cc "$MI"/stmlib/dsp/units.cc \
+ *       "$MI"/stmlib/utils/random.cc -o /tmp/norn_vf_ref
  *   /tmp/norn_vf_ref                    every setting, OUT;   /tmp/norn_vf_ref 60 0.5 0.5 0.5   one, band by band
  *   /tmp/norn_vf_ref aux                the same for Plaits' AUX output against Norn's
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */

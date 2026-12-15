@@ -7,7 +7,7 @@ Marks: **[S]** established from source, **[R]** established by this repo's shipp
 
 ## 1. Versions
 
-1. Mutable Instruments: fork `JasonBunting/mutable-instruments` at `f4cfa76` (2026-10-12). Plaits code is MIT
+1. Mutable Instruments: fork `JasonBunting/eurorack` (named `mutable-instruments` until December 2026) at `f4cfa76` (2026-10-12). Plaits code is MIT
    (Emilie Gillet), so it can go into a GPL plugin with the notice kept. **[S]**
 2. Hundekraft source: `hundekraft-v3.3.2`; synth SDK `VERSION` 30; `OP1_PLUGIN_API` 1. **[S]**
 3. Installed core on the OP-1: assumed 3.3.2, the repo's current core. Confirm before the first device build. **[D]**

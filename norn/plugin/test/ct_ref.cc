@@ -6,10 +6,10 @@
  *      engine (float, 47,872 Hz) with TRIG patched and a trigger for each of eight notes a quarter second long, and
  *      Norn's port (88.2 kHz) with a note-on for each, at the same key, chord, pattern and shape. OUT, or with "aux"
  *      first, the triangle.
- *   MI="/mnt/d/src/op-1/my repos/mutable-instruments"
- *   g++ -O2 -Wall -I norn/plugin -I $MI norn/plugin/test/ct_ref.cc $MI/plaits/dsp/engine2/chiptune_engine.cc \
- *       $MI/plaits/dsp/chords/chord_bank.cc $MI/plaits/resources.cc $MI/stmlib/dsp/units.cc \
- *       $MI/stmlib/utils/random.cc -o /tmp/norn_ct_ref
+ *   MI="/mnt/d/src/github/music production/eurorack"
+ *   g++ -O2 -Wall -I norn/plugin -I "$MI" norn/plugin/test/ct_ref.cc "$MI"/plaits/dsp/engine2/chiptune_engine.cc \
+ *       "$MI"/plaits/dsp/chords/chord_bank.cc "$MI"/plaits/resources.cc "$MI"/stmlib/dsp/units.cc \
+ *       "$MI"/stmlib/utils/random.cc -o /tmp/norn_ct_ref
  *   /tmp/norn_ct_ref            every setting;   /tmp/norn_ct_ref 60 10 1 0.5   one (key, chord, pattern, morph), band by band
  *   /tmp/norn_ct_ref aux        the same for AUX
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */

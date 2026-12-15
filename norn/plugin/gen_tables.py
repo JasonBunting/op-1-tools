@@ -7,7 +7,7 @@
 4. wt_tables.h: the wave terrain model: its formulas' divisions as lookup tables over their known ranges (computed from
    Plaits' constants), and Plaits' three integrated wavetable banks, differentiated (the terrains made of wavetables).
 
-    python norn/plugin/gen_tables.py D:/src/op-1/my repos/mutable-instruments/plaits/resources.cc
+    python norn/plugin/gen_tables.py "D:/src/github/music production/eurorack/plaits/resources.cc"
 
 Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE).
 The tables are Emilie Gillet's (MIT, see NOTICE).

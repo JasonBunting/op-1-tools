@@ -3,7 +3,7 @@
  * (88.2 kHz) at the same note and knobs. Bands, not samples or harmonics: the models here are noisy, inharmonic or
  * decaying. Modes: nz (filtered noise), va (virtual analog), pd (phase distortion), bd (bass drum: the whole hit, from the strike),
  * md (modal resonator: likewise).
- *   MI="/mnt/d/src/op-1/my repos/mutable-instruments"   (build line: norn/README.md)
+ *   MI="/mnt/d/src/github/music production/eurorack"   (build line: norn/README.md)
  *   /tmp/norn_ref2 nz                   every setting;   /tmp/norn_ref2 nz 60 0.5 0.5 0.5   one, band by band
  *   /tmp/norn_ref2 aux nz               the same for Plaits' AUX output against Norn's
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */

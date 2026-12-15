@@ -5,9 +5,9 @@
  *   the decay:    the level in 10 ms steps: the time it takes to fall 20 dB and 40 dB from its loudest step.
  * Both have noise in them, so the band powers and the levels are averaged over several strikes with different noise
  * (REF_RUNS, 6). OUT is the analog snare, "aux" the synthetic one.
- *   MI="/mnt/d/src/op-1/my repos/mutable-instruments"
- *   g++ -O2 -Wall -I norn/plugin -I $MI norn/plugin/test/sd_ref.cc $MI/plaits/dsp/engine/snare_drum_engine.cc \
- *       $MI/plaits/resources.cc $MI/stmlib/dsp/units.cc $MI/stmlib/utils/random.cc -o /tmp/sd_ref
+ *   MI="/mnt/d/src/github/music production/eurorack"
+ *   g++ -O2 -Wall -I norn/plugin -I "$MI" norn/plugin/test/sd_ref.cc "$MI"/plaits/dsp/engine/snare_drum_engine.cc \
+ *       "$MI"/plaits/resources.cc "$MI"/stmlib/dsp/units.cc "$MI"/stmlib/utils/random.cc -o /tmp/sd_ref
  *   /tmp/sd_ref            every setting of OUT;   /tmp/sd_ref aux   of AUX
  *   /tmp/sd_ref [aux] 60 0.5 0.5 0.5               one (note, harmonics, timbre, morph), band by band
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
