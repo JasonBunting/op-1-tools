@@ -4,7 +4,7 @@
  * the comparison is by spectrum, not sample. `aux` first (before the model) compares Plaits' AUX output with Norn's:
  *   /tmp/norn_ref aux fm
  *   MI="/mnt/d/src/github/music production/eurorack"
- *   g++ -O2 -Wall -I norn/plugin -I "$MI" norn/test-ref... (see norn/README.md)
+ *   g++ -O2 -Wall -DTEST -I norn/plugin -I "$MI" norn/test-ref... (see norn/README.md)
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
 #include <math.h>
 #include <stdio.h>

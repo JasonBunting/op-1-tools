@@ -153,11 +153,12 @@ block (about 21,000 with all 24 on). On the simulator the whole model takes abou
 27,000 with a knob moving and 30,000 while a strike also rings, against about 28,000 for wave terrain (31% on the
 device).
 
-The comparison with Plaits needs the Mutable Instruments source (`MI`, here a WSL path):
+The comparison with Plaits needs the Mutable Instruments source (`MI`, here a WSL path). `-DTEST` makes
+stmlib build on a PC, without its ARM instructions:
 
 ```bash
 MI="/mnt/d/src/github/music production/eurorack"
-g++ -O2 -Wall -I norn/plugin -I "$MI" norn/plugin/test/ref_compare.cc "$MI"/plaits/dsp/engine/waveshaping_engine.cc \
+g++ -O2 -Wall -DTEST -I norn/plugin -I "$MI" norn/plugin/test/ref_compare.cc "$MI"/plaits/dsp/engine/waveshaping_engine.cc \
     "$MI"/plaits/dsp/engine/fm_engine.cc "$MI"/plaits/dsp/engine/grain_engine.cc \
     "$MI"/plaits/dsp/engine2/wave_terrain_engine.cc "$MI"/plaits/resources.cc "$MI"/stmlib/dsp/units.cc -o /tmp/norn_ref
 /tmp/norn_ref && /tmp/norn_ref fm && /tmp/norn_ref gr && /tmp/norn_ref wt
@@ -173,14 +174,14 @@ one setting's spectrum.
 The newer models compare the same way:
 
 ```bash
-g++ -O2 -Wall -I norn/plugin -I "$MI" norn/plugin/test/ref_compare2.cc "$MI"/plaits/dsp/engine/noise_engine.cc     "$MI"/plaits/dsp/engine/virtual_analog_engine.cc "$MI"/plaits/dsp/engine2/phase_distortion_engine.cc     "$MI"/plaits/dsp/engine/bass_drum_engine.cc "$MI"/plaits/dsp/engine/modal_engine.cc     "$MI"/plaits/dsp/physical_modelling/modal_voice.cc "$MI"/plaits/dsp/physical_modelling/resonator.cc     "$MI"/plaits/resources.cc "$MI"/stmlib/dsp/units.cc     "$MI"/stmlib/utils/random.cc -o /tmp/norn_ref2
+g++ -O2 -Wall -DTEST -I norn/plugin -I "$MI" norn/plugin/test/ref_compare2.cc "$MI"/plaits/dsp/engine/noise_engine.cc     "$MI"/plaits/dsp/engine/virtual_analog_engine.cc "$MI"/plaits/dsp/engine2/phase_distortion_engine.cc     "$MI"/plaits/dsp/engine/bass_drum_engine.cc "$MI"/plaits/dsp/engine/modal_engine.cc     "$MI"/plaits/dsp/physical_modelling/modal_voice.cc "$MI"/plaits/dsp/physical_modelling/resonator.cc     "$MI"/plaits/resources.cc "$MI"/stmlib/dsp/units.cc     "$MI"/stmlib/utils/random.cc -o /tmp/norn_ref2
 /tmp/norn_ref2 nz && /tmp/norn_ref2 va && /tmp/norn_ref2 pd && /tmp/norn_ref2 bd && /tmp/norn_ref2 md
 ```
 
 Some settings are printed but not scored, with the reason: noise too sparse to measure, analog's unison and octave
 beating (the two oscillators drift differently), and phase distortion's aliasing above Plaits' own rate.
 
-The AUX outputs compare with `aux` as the first argument (the builds need `-DTEST` for stmlib on a PC):
+The AUX outputs compare with `aux` as the first argument:
 
 ```bash
 /tmp/norn_ref aux && /tmp/norn_ref aux fm && /tmp/norn_ref aux gr && /tmp/norn_ref aux wt

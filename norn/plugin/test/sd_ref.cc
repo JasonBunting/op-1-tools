@@ -6,7 +6,7 @@
  * Both have noise in them, so the band powers and the levels are averaged over several strikes with different noise
  * (REF_RUNS, 6). OUT is the analog snare, "aux" the synthetic one.
  *   MI="/mnt/d/src/github/music production/eurorack"
- *   g++ -O2 -Wall -I norn/plugin -I "$MI" norn/plugin/test/sd_ref.cc "$MI"/plaits/dsp/engine/snare_drum_engine.cc \
+ *   g++ -O2 -Wall -DTEST -I norn/plugin -I "$MI" norn/plugin/test/sd_ref.cc "$MI"/plaits/dsp/engine/snare_drum_engine.cc \
  *       "$MI"/plaits/resources.cc "$MI"/stmlib/dsp/units.cc "$MI"/stmlib/utils/random.cc -o /tmp/sd_ref
  *   /tmp/sd_ref            every setting of OUT;   /tmp/sd_ref aux   of AUX
  *   /tmp/sd_ref [aux] 60 0.5 0.5 0.5               one (note, harmonics, timbre, morph), band by band

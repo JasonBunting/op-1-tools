@@ -4,7 +4,7 @@
  * shown), loudness, and the decay: how long the hit's level takes to fall 20 dB and 40 dB from its peak. The method
  * is test/ref_compare2.cc's (its kick).
  *   MI="/mnt/d/src/github/music production/eurorack"
- *   g++ -O2 -Wall -I norn/plugin -I "$MI" norn/plugin/test/hh_ref.cc "$MI"/plaits/dsp/engine/hi_hat_engine.cc \
+ *   g++ -O2 -Wall -DTEST -I norn/plugin -I "$MI" norn/plugin/test/hh_ref.cc "$MI"/plaits/dsp/engine/hi_hat_engine.cc \
  *       "$MI"/plaits/resources.cc "$MI"/stmlib/dsp/units.cc "$MI"/stmlib/utils/random.cc -o /tmp/norn_hh_ref
  *   /tmp/norn_hh_ref                    OUT, every setting;   /tmp/norn_hh_ref 60 0.5 0.5 0.5   one, band by band
  *   /tmp/norn_hh_ref aux                the same for Plaits' AUX (its second hat) against hh_render_aux
