@@ -214,5 +214,5 @@ evidence-backed anchors. Their body walks are **heuristics**, not confirmed func
 | `0xffa0bf68` | 90 | `0xffa0bfb0` | 0 / 0 / 0 |
 
 The machine-readable edge and span details are in
-`D:\src\OP1-r246\r246_l1_index.json`. Indirect dispatch and runtime state can
+`D:\src\op-1\my repos\OP1-r246\r246_l1_index.json`. Indirect dispatch and runtime state can
 change this map; a physical hardware comparison has not been performed.

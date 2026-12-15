@@ -1,6 +1,6 @@
 // op1inventory: serves index.html on http://localhost:8461/ and the Hundekraft workshop's own files under /ws/, so the
 // page can import the workshop's op1push.js (its USB MIDI protocol) unchanged. Web MIDI needs a secure context, and
-// localhost counts. Usage: node research/op1inventory/serve.mjs [path to op1-workshop]  (default D:\src\op1-workshop)
+// localhost counts. Usage: node research/op1inventory/serve.mjs [path to op1-workshop]  (default D:\src\op-1\my repos\op1-workshop)
 // Copyright (C) 2026 Jason Bunting. MIT.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const workshop = path.resolve(process.argv[2] || 'D:\\src\\op1-workshop');
+const workshop = path.resolve(process.argv[2] || 'D:\\src\\op-1\\my repos\\op1-workshop');
 const port = 8461;
 const types = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json'};
 

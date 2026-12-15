@@ -1,6 +1,6 @@
 # R246 Pattern voice allocation investigation
 
-Recorded 2026-12-01. Scope: original OP-1 R246 Pattern and Hundekraft Pattern Plus. This is the consolidated handoff for a step-level polyphony cue. It is a code inspection record, not a hardware measurement. The original firmware and its linear Blackfin disassembly live outside this repository at `D:\src\OP1-r246`; do not copy Teenage Engineering code into this repository. The inspected `img_01000000.bin` has SHA-256 `DBD513CD1BA3E27531E20D57B697929F20B0B16FA262BC1050EE7319D0C8ECC6`.
+Recorded 2026-12-01. Scope: original OP-1 R246 Pattern and Hundekraft Pattern Plus. This is the consolidated handoff for a step-level polyphony cue. It is a code inspection record, not a hardware measurement. The original firmware and its linear Blackfin disassembly live outside this repository at `D:\src\op-1\my repos\OP1-r246`; do not copy Teenage Engineering code into this repository. The inspected `img_01000000.bin` has SHA-256 `DBD513CD1BA3E27531E20D57B697929F20B0B16FA262BC1050EE7319D0C8ECC6`.
 
 ## Answer for the proposed feature
 
@@ -55,13 +55,13 @@ Hundekraft's optional `kn_shed.c` is **a separate audio overload response for cu
 
 | Component | Location and role |
 | --- | --- |
-| Original R246 Pattern grid | `D:\src\OP1-r246\main.s`: `0x01A07F60` reads a cell; `0x01A07FC4` toggles it. |
+| Original R246 Pattern grid | `D:\src\op-1\my repos\OP1-r246\main.s`: `0x01A07F60` reads a cell; `0x01A07FC4` toggles it. |
 | Original R246 Pattern player | Same disassembly: `0x01A08D24` handles the step, `0x01A08E46` is the synth note-on branch, `0x01A08F38` is the drum note-on branch, `0x01A85750` is VoiceCtl key down, `0x01A85840` is key up. |
 | Original R246 synth allocation | Same disassembly: `0x01A84604`, notably `0x01A84690..0x01A846BA` for first-free/greatest-age selection; `0x0191211A` resets a new voice's age; `0x019120D0` marks release. |
 | Original R246 drum allocation | Same disassembly: `0x01A84BA0`, notably `0x01A84C06..0x01A84C2C` for the 12-slot scan; `0x01967308` reads playback count. |
 | Pattern Plus storage and dispatch | [`../plugin/pp_player.h`](../plugin/pp_player.h): `PP_KEYS`, `pp_page_t`, `pp_bank_t`; [`../plugin/pp_player.c`](../plugin/pp_player.c): `pp_note_entry`, `silence`, `pp_tick`. |
-| Pattern Plus to stock VoiceCtl | [`../plugin/patternplus.c`](../plugin/patternplus.c): `pp_out_on/off`; `D:\src\hundekraft-source\ext\kennel\synth_sdk\kennel\kn_seq.c`: `seq_note_on`, `op1_seq_note_on/off`; `D:\src\hundekraft-source\ext\kennel\synth_sdk\kennel\kn_features.c`: note pipeline. |
-| Additional custom-engine behavior | `D:\src\hundekraft-source\ext\kennel\synth_sdk\kennel\kn_shed.c` (CPU overload shedding); `...\kn_drum_declick.h` (drum edge smoothing without changing the stock slot choice). |
+| Pattern Plus to stock VoiceCtl | [`../plugin/patternplus.c`](../plugin/patternplus.c): `pp_out_on/off`; `D:\src\op-1\my repos\hundekraft-source\ext\kennel\synth_sdk\kennel\kn_seq.c`: `seq_note_on`, `op1_seq_note_on/off`; `D:\src\op-1\my repos\hundekraft-source\ext\kennel\synth_sdk\kennel\kn_features.c`: note pipeline. |
+| Additional custom-engine behavior | `D:\src\op-1\my repos\hundekraft-source\ext\kennel\synth_sdk\kennel\kn_shed.c` (CPU overload shedding); `...\kn_drum_declick.h` (drum edge smoothing without changing the stock slot choice). |
 
 No hardware test is required to implement the **capacity warning** or a properly labelled **idle-start prediction**. Tests are needed to validate audible outcomes and any stronger, unqualified claim about which note a real device will make silent.
 

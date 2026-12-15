@@ -2,7 +2,7 @@
 
 Goal: a class-compliant USB MIDI keyboard plugged straight into the OP-1 on Hundekraft, as Opus 2 beta 5 does.
 These are our own notes on how the hardware and the stock firmware work. Nothing of Opus's (code, listings, binaries)
-belongs in this repository; the rebuilt Opus firmware and its disassembly stay in `D:\src\OP-1-Related\opus-fw`.
+belongs in this repository; the rebuilt Opus firmware and its disassembly stay in `D:\src\op-1\data\opus-fw`.
 
 ## The hardware: no modification
 

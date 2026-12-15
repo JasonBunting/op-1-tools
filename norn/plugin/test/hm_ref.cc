@@ -2,7 +2,7 @@
  * the Mutable Instruments checkout) and Norn's integer port (hm_dsp.h, 88.2 kHz) at the same note and knobs, both
  * started from nothing. Each harmonic's level is read by a windowed correlation at its exact frequency over an_s
  * seconds after skip_s, so every one of the 24 (AUX: 12) is scored on its own, and so is the loudness.
- *   MI=/mnt/d/src/mutable-instruments
+ *   MI="/mnt/d/src/op-1/my repos/mutable-instruments"
  *   g++ -O2 -Wall -I norn/plugin -I $MI norn/plugin/test/hm_ref.cc $MI/plaits/dsp/engine/additive_engine.cc \
  *       $MI/plaits/resources.cc $MI/stmlib/dsp/units.cc -o /tmp/norn_hm_ref
  *   /tmp/norn_hm_ref                    every setting, OUT;   /tmp/norn_hm_ref aux   the same for AUX

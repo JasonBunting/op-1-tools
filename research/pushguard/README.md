@@ -17,7 +17,7 @@ unchanged.
 Build with `tools/build.sh pushguard` (makes `build/pushguard.knl`). Host test, in WSL from the repository root:
 
 ```bash
-gcc -O2 -Wall -DPG_HOST -I /mnt/d/src/hundekraft-source/ext/kennel/synth_sdk -I research/pushguard/plugin research/pushguard/plugin/test/host_test.c -o /tmp/pg_test && /tmp/pg_test
+gcc -O2 -Wall -DPG_HOST -I "/mnt/d/src/op-1/my repos/hundekraft-source/ext/kennel/synth_sdk" -I research/pushguard/plugin research/pushguard/plugin/test/host_test.c -o /tmp/pg_test && /tmp/pg_test
 ```
 
 ## Settings (on the OP-1's settings page, under PUSH GUARD)

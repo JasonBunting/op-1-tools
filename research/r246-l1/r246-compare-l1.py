@@ -53,7 +53,7 @@ def main():
     parser.add_argument("capture", type=Path)
     parser.add_argument("report", type=Path)
     parser.add_argument("--receiver", type=Path,
-                        default=Path(r"D:\src\op1-sdk\tools\l1dump_rx.py"))
+                        default=Path(r"D:\src\op-1\my repos\op1-sdk\tools\l1dump_rx.py"))
     args = parser.parse_args()
     offline = args.offline_l1.read_bytes()
     captured, capture_format = load_capture(args.capture, args.receiver)

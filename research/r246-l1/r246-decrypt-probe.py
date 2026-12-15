@@ -70,7 +70,7 @@ def main():
     parser.add_argument("out_dir", type=Path)
     parser.add_argument("--key", required=True, help="32 hex digits from OTP page D0")
     parser.add_argument("--runtime", type=Path,
-                        default=Path(r"D:\src\hundekraft-source\tools\firmware\runtime.py"))
+                        default=Path(r"D:\src\op-1\my repos\hundekraft-source\tools\firmware\runtime.py"))
     args = parser.parse_args()
     if args.out_dir.resolve().is_relative_to(Path(__file__).resolve().parents[2]):
         parser.error("OUT_DIR must be outside the op-1-tools repository")

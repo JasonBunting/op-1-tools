@@ -156,7 +156,7 @@ device).
 The comparison with Plaits needs the Mutable Instruments source (`MI`, here a WSL path):
 
 ```bash
-MI=/mnt/d/src/mutable-instruments
+MI="/mnt/d/src/op-1/my repos/mutable-instruments"
 g++ -O2 -Wall -I norn/plugin -I $MI norn/plugin/test/ref_compare.cc $MI/plaits/dsp/engine/waveshaping_engine.cc \
     $MI/plaits/dsp/engine/fm_engine.cc $MI/plaits/dsp/engine/grain_engine.cc \
     $MI/plaits/dsp/engine2/wave_terrain_engine.cc $MI/plaits/resources.cc $MI/stmlib/dsp/units.cc -o /tmp/norn_ref

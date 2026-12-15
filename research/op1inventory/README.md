@@ -16,7 +16,7 @@ Made to find which plugin turns blue's page 2 off (see [pushprobe](../pushprobe/
    node research/op1inventory/serve.mjs
    ```
 
-   It expects the workshop in `D:\src\op1-workshop`; pass another folder as the first argument if it's elsewhere.
+   It expects the workshop in `D:\src\op-1\my repos\op1-workshop`; pass another folder as the first argument if it's elsewhere.
 3. Open http://localhost:8461/ in Chrome or Edge and press **Read from OP-1**. Allow MIDI (with system exclusive
    messages) when the browser asks.
 4. Copy the text block at the bottom into the chat.

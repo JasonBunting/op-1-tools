@@ -8,7 +8,7 @@ mixes the two recordings' cycles at the same moment, at a pitch and loudness in 
 one voice rather than two layered sounds. All of it, analysis included, happens on the OP-1.
 
 Status: 0.1.0, built, not yet on the device. It needs our local core 3.3.2-vp5 or later (it adds `op1_dir_list`, a
-folder listing, in `D:\src\hundekraft-vpitch`); on any other core the OP-1 leaves the plugin out. The groundwork (what
+folder listing, in `D:\src\op-1\my repos\hundekraft-vpitch`); on any other core the OP-1 leaves the plugin out. The groundwork (what
 the OP-1 allows, and listening tests of the method) is in [research/blendprobe](../research/blendprobe/README.md).
 
 | Doc | What |

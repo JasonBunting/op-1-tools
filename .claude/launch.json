@@ -10,7 +10,7 @@
     {
       "name": "workshop",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8766", "--bind", "127.0.0.1", "--directory", "D:\\src\\OP-1-Related\\local-workshop\\current"],
+      "runtimeArgs": ["-m", "http.server", "8766", "--bind", "127.0.0.1", "--directory", "D:\\src\\op-1\\my repos\\local-workshop\\current"],
       "port": 8766
     }
   ]

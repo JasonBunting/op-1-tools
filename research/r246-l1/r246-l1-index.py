@@ -56,7 +56,7 @@ def main():
     parser.add_argument("--markdown", type=Path,
                         help="write a derived candidate-function table (no firmware bytes)")
     parser.add_argument("--symmap", type=Path,
-                        default=Path(r"D:\src\hundekraft-source\ext\kennel\synth_sdk\symmap.py"))
+                        default=Path(r"D:\src\op-1\my repos\hundekraft-source\ext\kennel\synth_sdk\symmap.py"))
     parser.add_argument("--emulator-l1-dir", type=Path,
                         help="optional emulator dump with L1 data banks")
     args = parser.parse_args()
@@ -416,7 +416,7 @@ def main():
                          f'`{candidate["observed_end"]}` | {counts} |')
         lines += [
             "", "The machine-readable edge and span details are in",
-            "`D:\\src\\OP1-r246\\r246_l1_index.json`. Indirect dispatch and runtime state can",
+            "`D:\\src\\op-1\\my repos\\OP1-r246\\r246_l1_index.json`. Indirect dispatch and runtime state can",
             "change this map; a physical hardware comparison has not been performed.", "",
         ]
         args.markdown.write_text("\n".join(lines))

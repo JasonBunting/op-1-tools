@@ -4,7 +4,7 @@ Save an effect's or an LFO's settings under a name, and load them into any other
 touching the rest of the sound. Works for stock effects and LFOs and for plugin ones.
 
 It's part of our local Hundekraft core (3.3.2-vp6 and later), not a plugin file: the code is `kennel/kn_modpre.c` on
-the `custom` branch in `D:\src\hundekraft-vpitch`.
+the `custom` branch in `D:\src\op-1\my repos\hundekraft-vpitch`.
 
 ## How to use it
 

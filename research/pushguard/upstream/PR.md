@@ -1,6 +1,6 @@
 # Pull request for Hundekraft/op1-workshop
 
-Branch `contrib/trigguard-knob-guard` in the worktree `D:\src\OP-1-Related\op1-workshop-trigguard-pr` (from your fork's
+Branch `contrib/trigguard-knob-guard` in the worktree `D:\src\op-1\data\op1-workshop-trigguard-pr` (from your fork's
 `main`, which matches upstream's 781fac3). Files: `source/updates/trigguard-knob-guard/` (README.md, UPDATE.json,
 the patch).
 

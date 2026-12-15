@@ -8,7 +8,7 @@
 #define LP_SCREEN_H
 
 enum { LP_CELLS = 7 };                           /* 0..3 page 1 (blue..orange), 4..5 page 2 (blue, green), 6 mix */
-static const char *const LP_LABEL[LP_CELLS] = { "rate", "depth", "feedback", "manual", "mode", "spread", "mix (shift)" };
+static const char *const LP_LABEL[LP_CELLS] = { "rate", "depth", "feedback", "manual", "mode", "spread", "shift mix" };
 static const char *const LP_MODE_NAME[LP_MODES] = { "phaser 4", "phaser 8", "flanger" };
 
 static char *lp_put(char *p, const char *s) { while (*s) *p++ = *s++; *p = 0; return p; }

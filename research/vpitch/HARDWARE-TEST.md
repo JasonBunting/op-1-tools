@@ -3,8 +3,8 @@
 For issue 14 (chord glide as an effect on any synth). This test core proves one thing: can the core bend each of the
 six synth voices on its own, on every synth, while the note is held?
 
-The core change lives in `D:\src\hundekraft-vpitch` (branch `vpitch` of `hundekraft-source`, uncommitted):
-`ext/kennel/synth_sdk/kennel/kn_vpitch.c`. Firmware files are in `D:\src\OP-1-Related\vpitch-test\` (not in this
+The core change lives in `D:\src\op-1\my repos\hundekraft-vpitch` (branch `vpitch` of `hundekraft-source`, uncommitted):
+`ext/kennel/synth_sdk/kennel/kn_vpitch.c`. Firmware files are in `D:\src\op-1\data\vpitch-test\` (not in this
 repository: they contain TE's firmware).
 
 ## What the test core does

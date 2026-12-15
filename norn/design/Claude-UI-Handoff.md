@@ -22,8 +22,8 @@ Paths below are relative to `D:\src\op-1-tools` unless absolute.
 | `norn/plugin/{ws,fm,gr,wt}_dsp.h` | Actual parameter meanings and pitch-dependent behavior. These override simplified browser labels and animations. |
 | `norn/README.md`, `norn/docs/platform-contract.md`, `norn/HARDWARE-TEST.md` | Current behavior, platform constraints, and device validation. Parts of the platform contract retain historical estimates; use current source and measurements. |
 | `ratatoskr/plugin/ratatoskr.c` and its artwork/build inputs | Existing working custom screen, parameter access, text rendering, cached artwork, and bounded line rendering. |
-| `D:\src\OP-1-Related\teenage engineering ARTWORK` | User-supplied original OP-1 SVG aesthetic references. Read-only. |
-| `D:\src\hundekraft-source` and `D:\src\op1-workshop` | Additional read-only SDK/firmware references, where available. |
+| `D:\src\op-1\data\teenage engineering ARTWORK` | User-supplied original OP-1 SVG aesthetic references. Read-only. |
+| `D:\src\op-1\my repos\hundekraft-source` and `D:\src\op-1\my repos\op1-workshop` | Additional read-only SDK/firmware references, where available. |
 
 The older `Norn-Pleat-Mockup-v2.html` and its embedded handoff are historical. They describe the superseded left panel and a reserved FM slot. Do not use them as the implementation specification.
 

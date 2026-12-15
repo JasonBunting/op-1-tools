@@ -9,7 +9,7 @@
  *   hit     OUT, the note's first second with timbre at 0 and harmonics at 0: the six particles thrown at once, all at
  *           the note, so nothing is random but the diffuser's sweep (one run).
  *   aux     Plaits' AUX against Norn's: the bands, and the mean level (clicks a second x their size x their area).
- *   MI=/mnt/d/src/mutable-instruments
+ *   MI="/mnt/d/src/op-1/my repos/mutable-instruments"
  *   g++ -O2 -Wall -DTEST -I norn/plugin -I $MI norn/plugin/test/pt_ref.cc $MI/plaits/dsp/engine/particle_engine.cc \
  *       $MI/plaits/resources.cc $MI/stmlib/dsp/units.cc $MI/stmlib/utils/random.cc -o /tmp/norn_pt_ref
  *   /tmp/norn_pt_ref            every setting;   /tmp/norn_pt_ref 60 0.5 0.75 0.5   one, band by band

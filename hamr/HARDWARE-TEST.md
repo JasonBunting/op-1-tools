@@ -6,7 +6,7 @@ back are marked **send**; a screenshot does for any of them.
 ## 0. Install
 
 1. In PowerShell, switch the local workshop to the new core:
-   `D:\src\OP-1-Related\local-workshop\use-site.ps1 -Site 3.3.2-vp5`
+   `D:\src\op-1\my repos\local-workshop\use-site.ps1 -Site 3.3.2-vp5`
 2. Open http://localhost:8766 in Chrome or Edge, connect the OP-1, and run **Review changes**. It updates the core
    to 3.3.2-vp5. Let the OP-1 restart.
 3. In the same page, add `D:\src\op-1-tools\build\hamr.knl` under **Your plugins**, send it, and let it restart.

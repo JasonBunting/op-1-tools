@@ -34,14 +34,14 @@ The following paths are reference material. Do not modify either reference repos
 
 | Reference | Use |
 | --- | --- |
-| `D:\src\hundekraft-source\PLUGIN_GUIDE.md` | Standalone plugin workflow, descriptor contracts, compatibility and licensing. |
-| `D:\src\hundekraft-source\ext\kennel\synth_sdk\op1_plugin.h` | FX sample rate, block size, stereo descriptor, parameter normalization and per-position state. |
-| `D:\src\hundekraft-source\ext\kennel\synth_sdk\template\fx\myfx.c` and `plugin.json` | Minimal FX entry points and manifest. |
-| `D:\src\hundekraft-source\ext\kennel\synth_sdk\plugins\rackverb\rv_quad.c` | `p_leslie`: one-pole band split, horn delay modulation per microphone, horn/bass amplitude modulation. Its bass path is AM-only. |
-| `D:\src\hundekraft-source\ext\kennel\synth_sdk\plugins\pew\pew.c` and `pew_macro.h` | Existing musical rotary behavior and brake/slow/fast mapping; this is a synth, not an arbitrary-input FX implementation. |
-| `D:\src\hundekraft-source\ext\kennel\synth_sdk\plugins\juni_chorus\` | Stereo FX packaging, fixed-point moving delays, mono behavior, and documented cost tradeoffs. |
-| `D:\src\hundekraft-source\ext\kennel\synth_sdk\kennel\kn_exports.c` | Exact services exported by the local source snapshot. |
-| `D:\src\op1-workshop\manual.html` | Installation and user-facing firmware behavior. |
+| `D:\src\op-1\my repos\hundekraft-source\PLUGIN_GUIDE.md` | Standalone plugin workflow, descriptor contracts, compatibility and licensing. |
+| `D:\src\op-1\my repos\hundekraft-source\ext\kennel\synth_sdk\op1_plugin.h` | FX sample rate, block size, stereo descriptor, parameter normalization and per-position state. |
+| `D:\src\op-1\my repos\hundekraft-source\ext\kennel\synth_sdk\template\fx\myfx.c` and `plugin.json` | Minimal FX entry points and manifest. |
+| `D:\src\op-1\my repos\hundekraft-source\ext\kennel\synth_sdk\plugins\rackverb\rv_quad.c` | `p_leslie`: one-pole band split, horn delay modulation per microphone, horn/bass amplitude modulation. Its bass path is AM-only. |
+| `D:\src\op-1\my repos\hundekraft-source\ext\kennel\synth_sdk\plugins\pew\pew.c` and `pew_macro.h` | Existing musical rotary behavior and brake/slow/fast mapping; this is a synth, not an arbitrary-input FX implementation. |
+| `D:\src\op-1\my repos\hundekraft-source\ext\kennel\synth_sdk\plugins\juni_chorus\` | Stereo FX packaging, fixed-point moving delays, mono behavior, and documented cost tradeoffs. |
+| `D:\src\op-1\my repos\hundekraft-source\ext\kennel\synth_sdk\kennel\kn_exports.c` | Exact services exported by the local source snapshot. |
+| `D:\src\op-1\my repos\op1-workshop\manual.html` | Installation and user-facing firmware behavior. |
 | `D:\src\op-1-tools\tools\build.sh` and `tools\pack-plugin.sh` | Existing standalone build and staging flow. |
 
 CodeMap is configured for the repository's .NET projects. The rotary DSP and SDK references are C and assembly; use ordinary file tools for these. If changing any .NET code, follow the repository's CodeMap session instructions.

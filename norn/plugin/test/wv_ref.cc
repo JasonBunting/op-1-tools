@@ -3,7 +3,7 @@
  * port (88.2 kHz) at the same note and knobs, held. Scored like test/ref_compare2.cc's pitched models: over the bands
  * within 30 dB of the loudest that hold a harmonic of the note (the others hold only aliasing, which differs between
  * the two rates), band levels within 2 dB rms, none past 5 dB, loudness within 2 dB.
- *   MI=/mnt/d/src/mutable-instruments
+ *   MI="/mnt/d/src/op-1/my repos/mutable-instruments"
  *   g++ -O2 -Wall -I norn/plugin -I $MI norn/plugin/test/wv_ref.cc $MI/plaits/dsp/engine/wavetable_engine.cc \
  *       $MI/plaits/resources.cc $MI/stmlib/dsp/units.cc -o /tmp/norn_wv_ref
  *   /tmp/norn_wv_ref                    every setting (OUT);   /tmp/norn_wv_ref 60 0.5 0.5 0.5   one, band by band
