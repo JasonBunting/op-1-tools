@@ -52,7 +52,9 @@ static inline int nr_model_of(int32_t blue)
     return nr_id_model[id > NR_IDS - 1 ? NR_IDS - 1 : id];
 }
 /* blue's page 2 (preset word 5, two steps a detent apart): the output, 0 OUT (an unset word too), 1 AUX */
-#define NR_OUTPUTS 2
+#define NR_OUTPUTS 4                                     /* a listening test: OUT, OUT with the lift, AUX, AUX with the lift */
+static inline int nr_output_of(int32_t word) { const int k = (word <= 0 ? 0 : word) * NR_OUTPUTS >> 15; return k > 3 ? 3 : k; }
+static inline int nr_lift_of(int32_t word) { return nr_output_of(word) & 1; }   /* nr_lift.h, where a model has it */
 static inline int nr_aux_of(int32_t word) { return word >= 16384; }
 /* a model's cell in the grid, 0..NR_SLOTS-1 (row = cell / NR_COLS) */
 static inline int nr_slot_of(int model)

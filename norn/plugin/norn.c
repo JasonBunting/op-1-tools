@@ -28,6 +28,7 @@
 #include "hm_dsp.h"
 #include "sd_dsp.h"
 #include "pt_dsp.h"
+#include "nr_lift.h"
 #include "norn_level.h"
 #include "norn_activity.h"
 #include "norn_models.h"
@@ -61,6 +62,7 @@ typedef struct {
 
 static pl_voice voices[OP1_VOICES];
 static int16_t pt_mem[OP1_VOICES][PT_MEM];           /* particle's diffuser memory, a voice each (pt_dsp.h): never cleared */
+static nr_lift_st lifts[OP1_VOICES];
 static nr_caps caps;                                  /* which voices a capped model has cut (norn_cap.h) */
 typedef char pl_cap_voices[NR_CAP_VOICES == OP1_VOICES ? 1 : -1];
 
@@ -231,6 +233,16 @@ static void pl_render_aux(pl_voice *v, int model, int16_t *out, const int16_t *p
 
 static void pl_render(pl_voice *v, int model, int16_t *out, const int16_t *params, const int32_t *inc, int32_t gain);
 
+/* the models the treble lift is for: worked out at 44.1 kHz and brought up by halfway points (particle is too, but has
+ * next to nothing above 6 kHz, and no CPU to spare) */
+static int pl_half_rate(int model)
+{
+    switch (model) {
+    case PL_MD: case PL_VF: case PL_VF | PL_AUX: case PL_NZ | PL_AUX: case PL_VA | PL_AUX: return 1;
+    default: return 0;
+    }
+}
+
 static void pl_render_cb(void *self, int16_t *out, const int16_t *params)
 {
     int i = op1_voice_index(self);
@@ -246,6 +258,7 @@ static void pl_render_cb(void *self, int16_t *out, const int16_t *params)
         if ((model & ~PL_AUX) != caps.model[i]) nr_cap_start(&caps, i, model & ~PL_AUX);
     }
     pl_render(v, model, out, params, inc, gain);
+    if (pl_half_rate(model)) nr_lift(&lifts[i], out, OP1_BLOCK, nr_lift_of(params[OP1_ENG_PAGE_WORD(0)]));
     nr_cap_fade(&caps, i, out, OP1_BLOCK);
 }
 
