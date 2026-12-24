@@ -41,7 +41,10 @@ sd_dsp.h of its snare drum engine (plaits/dsp/engine/snare_drum_engine.cc, plait
 synthetic_snare_drum.h); the filter model in vf_dsp.h of its virtual analog VCF engine
 (plaits/dsp/engine2/virtual_analog_vcf_engine.cc); the chip model in ct_dsp.h of its chiptune engine
 (plaits/dsp/engine2/chiptune_engine.cc, arpeggiator.h, plaits/dsp/oscillator/super_square_oscillator.h,
-nes_triangle_oscillator.h and plaits/dsp/chords/chord_bank.cc); and the tables in ws_tables.h, fm_tables.h and
+nes_triangle_oscillator.h and plaits/dsp/chords/chord_bank.cc); chords in ch_dsp.h of its chord engine
+(plaits/dsp/engine/chord_engine.cc, plaits/dsp/chords/chord_bank.cc, plaits/dsp/oscillator/string_synth_oscillator.h
+and wavetable_oscillator.h); the swarm in sw_dsp.h of its swarm engine (plaits/dsp/engine/swarm_engine.h and .cc);
+and the tables in ws_tables.h, fm_tables.h and
 wt_tables.h are generated (gen_tables.py), and those in ct_tables.h, sd_tables.h and vf_tables.h (gen_ct.py,
 gen_sd.py, gen_vf.py), from Plaits' plaits/resources.cc and sources (wt_waves: its wav_integrated_waves),
 https://github.com/pichenettes/eurorack, under the MIT License:

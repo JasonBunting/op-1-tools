@@ -4,8 +4,10 @@ A synth engine for the original OP-1 running Hundekraft 3.3.2, built from the sy
 Instruments' [Plaits](https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/manual/). Not a
 Mutable Instruments product.
 
-**Status: prototype 0.10.2 (needs our custom core, 3.3.2-vp13 or later; 0.5.2 runs on the official core).** 0.10.2
-puts back the treble that half-rate models lose (`plugin/nr_lift.h`, below). 0.10.0
+**Status: prototype 0.11.0 (needs our custom core, 3.3.2-vp13 or later; 0.5.2 runs on the official core).** 0.11.0
+adds chords and swarm (eighteen of Plaits' 24; `plugin/ch_dsp.h`, `plugin/sw_dsp.h`): about 221 KB, 74 KB of RAM
+(15 KB of it the chords' wave blends). 0.10.2
+put back the treble that half-rate models lose (`plugin/nr_lift.h`, below). 0.10.0
 added seven models (harmonic, wavetable, particle, snare, hi-hat, filter, chip: sixteen of Plaits' 24) and a new model
 display, a grid of three rows of eight in Plaits' own order; none of that has been on the device. 0.9.0 added Plaits'
 second output, AUX, for every model: push blue and pick `out` or `aux` (below). Device CPU for six voices is known for
@@ -21,7 +23,7 @@ The [manual](manual/manual.html) covers playing it; this README is the short ver
 
 Blue chooses the **model**, one per click, in Plaits' own order, which is also the screen's grid (three rows of
 eight, one cell for each of Plaits' 24 models, dim where Norn has none yet): ANALOG, SHAPER, 2-OP FM, FORMANT,
-HARMONIC, WAVETABLE; NOISE, PARTICLE, MODAL, KICK, SNARE, HI-HAT; FILTER, PHASE, TERRAIN, CHIP
+HARMONIC, WAVETABLE, CHORDS; SWARM, NOISE, PARTICLE, MODAL, KICK, SNARE, HI-HAT; FILTER, PHASE, TERRAIN, CHIP
 (`plugin/norn_models.h`; the core call `op1_engine_knob_order`, custom core 3.3.2-vp13). A sound saves the model's
 permanent id, so adding models never changes a saved sound. An LFO on blue sweeps the models in id order.
 
@@ -110,6 +112,8 @@ waveform.
 | `plugin/pt_dsp.h`, `plugin/pt_ring.S` | Particle noise in integers; its filters in Blackfin assembly. The diffuser's memory (8 KB a voice) is in `norn.c`. |
 | `plugin/sd_dsp.h`, `plugin/sd_tables.h`, `plugin/gen_sd.py` | The snare (analog on OUT, synthetic on AUX) in integers; its resonators are modal's. |
 | `plugin/hh_dsp.h` | The hi-hat in integers, worked out at Plaits' own rate. |
+| `plugin/ch_dsp.h` | Chords (Plaits' chord engine) in integers: a divide-down organ and wavetable notes; reads wave terrain's wave data. |
+| `plugin/sw_dsp.h` | Swarm in integers: eight saws (OUT) or sines (AUX) with their grain envelopes. |
 | `plugin/vf_dsp.h`, `plugin/vf_tables.h`, `plugin/gen_vf.py` | Filter (Plaits' virtual analog with filter) in integers, at half rate. |
 | `plugin/ct_dsp.h`, `plugin/ct_tables.h`, `plugin/gen_ct.py` | Chip (Plaits' chiptune engine) in integers, and its chords. |
 | `plugin/test/{hm,wv,pt,sd,hh,vf,ct}_test.c` | Host safety test of each of those, both outputs: every note and knob corner, jumps, retriggers. |
@@ -227,6 +231,8 @@ range is over still and moving knobs at two notes; the device decides):
 | Hi-hat | 19,300 to 20,300 | 25,100 to 26,100 |
 | Filter | 21,400 to 27,400 | 14,600 to 18,800 |
 | Chip | 7,900 to 13,500 | 8,500 to 13,600 |
+| Chords | 17,000 to 37,200 | 7,300 to 12,600 |
+| Swarm | 21,800 to 32,900 | 25,100 to 27,300 |
 
 The kick is far over on both outputs, so it plays one voice at a time (`plugin/norn_cap.h`: a cap for each model, six
 for the rest): a new hit cuts the one still ringing, which fades over its next block, and a cut voice costs nothing.
@@ -234,6 +240,11 @@ One kick is half the synth's share on OUT, a quarter on AUX. Analog, phase and n
 they keep six voices until the device says otherwise.
 
 The snare's OUT is over with its upper modes on (tone in the right third) or knobs moving, so it plays four voices.
+Chords' OUT is under with its knobs still (17,000 to 28,000) and over while orange moves (the wave being reblended:
+37,200 at low notes), so it plays five. Swarm's OUT is over only from about C8 up (to 41,600 at the very top); it
+keeps six. Chords and swarm (0.11.0) were sanity-checked against Plaits on a few dozen settings each, not swept:
+`test/ch_ref.cc` and `test/sw_ref.cc` hold the comparisons; swarm's AUX is 3 to 15 dB low in one band 35 dB or more
+under the note at one setting, untraced.
 Particle's worst case is 99 % of a voice's share. The seven models of 0.10.0 against Plaits (each `_ref.cc` prints
 its own limits):
 

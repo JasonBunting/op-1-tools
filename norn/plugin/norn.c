@@ -1,6 +1,6 @@
 /* Norn: Mutable Instruments Plaits' synthesis models for the OP-1 under Hundekraft. Blue chooses the model, one a
  * detent in Plaits' own order; a sound saves the model's permanent id (norn_models.h), so adding models moves none.
- *   blue   : the model, sixteen so far (norn_models.h); each model's header (ws_dsp.h and the rest)
+ *   blue   : the model, eighteen so far (norn_models.h); each model's header (ws_dsp.h and the rest)
  *            says what its green (HARMONICS), white (TIMBRE) and orange (MORPH) do, as on Plaits
  *   blue's page 2 (push blue; preset word 5, two steps): the output, OUT (the model's main sound, as before, and what
  *            an unset word plays) or AUX (Plaits' second output of the same model and knobs: each model's header says
@@ -31,6 +31,8 @@
 #include "hm_dsp.h"
 #include "sd_dsp.h"
 #include "pt_dsp.h"
+#include "ch_dsp.h"
+#include "sw_dsp.h"
 #include "nr_lift.h"
 #include "norn_level.h"
 #include "norn_activity.h"
@@ -56,6 +58,8 @@ typedef struct {
         sd_voice sd;
         sdx_voice sdx;
         pt_voice pt;
+        ch_voice ch;
+        sw_voice sw;
         gz_voice gz;                                  /* AUX voices with their own state */
         bdx_voice bdx;
     } u;
@@ -110,6 +114,8 @@ static void pl_start(pl_voice *v, int model)
     case PL_HM: hm_voice_note(&v->u.hm); break;
     case PL_SD: sd_voice_note(&v->u.sd); break;
     case PL_PT: pt_voice_note(&v->u.pt); break;
+    case PL_CH: ch_voice_note(&v->u.ch); break;
+    case PL_SW: sw_voice_note(&v->u.sw); break;
     default: break;
     }
 }
@@ -223,6 +229,18 @@ static void pl_render_aux(pl_voice *v, int model, int16_t *out, const int16_t *p
         pt_knobs k;
         pt_knobs_make_aux(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
         pt_render_aux(&v->u.pt, &k, OP1_BLOCK, gain, out);
+        break;
+    }
+    case PL_CH: {
+        ch_knobs k;
+        ch_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
+        ch_render_aux(&v->u.ch, &k, OP1_BLOCK, gain, out);
+        break;
+    }
+    case PL_SW: {
+        sw_knobs k;
+        sw_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
+        sw_render_aux(&v->u.sw, &k, OP1_BLOCK, gain, out, op1_sin_tab());
         break;
     }
     default: {
@@ -357,6 +375,18 @@ static void pl_render(pl_voice *v, int model, int16_t *out, const int16_t *param
         pt_knobs k;
         pt_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
         pt_render(&v->u.pt, &k, OP1_BLOCK, gain, out, pt_mem[v - voices]);
+        break;
+    }
+    case PL_CH: {
+        ch_knobs k;
+        ch_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
+        ch_render(&v->u.ch, &k, OP1_BLOCK, gain, out);
+        break;
+    }
+    case PL_SW: {
+        sw_knobs k;
+        sw_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
+        sw_render(&v->u.sw, &k, OP1_BLOCK, gain, out, op1_sin_tab());
         break;
     }
     default: {

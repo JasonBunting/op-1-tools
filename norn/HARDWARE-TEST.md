@@ -1,5 +1,6 @@
-# Norn: hardware check (0.10.2)
+# Norn: hardware check (0.11.0)
 
+0.11.0 adds two models, CHORDS and SWARM (steps 1 and 24 to 27).
 0.10.2 keeps the treble correction tried in 0.10.1 on all the time, and blue's second page is OUT and AUX again (step
 23).
 0.10.0 adds seven models (HARMONIC, WAVETABLE, PARTICLE, SNARE, HI-HAT, FILTER, CHIP) and a new model display: a grid
@@ -8,12 +9,12 @@ AUX (steps 7 to 13). It needs the custom core **3.3.2-vp13** or later. Install `
 engine screen (T1).
 
 1. Turn blue all the way left, then right one click at a time, watching the small grid under the word MODEL.
-   - Expect: ANALOG, SHAPER, 2-OP FM, FORMANT, HARMONIC, WAVETABLE, NOISE, PARTICLE, MODAL, KICK, SNARE, HI-HAT,
-     FILTER, PHASE, TERRAIN, CHIP, one per click. Further clicks right stay on CHIP.
+   - Expect: ANALOG, SHAPER, 2-OP FM, FORMANT, HARMONIC, WAVETABLE, CHORDS, SWARM, NOISE, PARTICLE, MODAL, KICK,
+     SNARE, HI-HAT, FILTER, PHASE, TERRAIN, CHIP, one per click. Further clicks right stay on CHIP.
    - Expect: the grid is three rows of eight short bars. One bar is blue and moves with each click: along the top
-     row for the first six models, the middle row for the next six, the bottom row for the last four. Eight bars
-     stay very dim and blue never lands on them: the last two of the top row, the first and fourth of the middle
-     row, and the third, fourth, fifth and seventh of the bottom row.
+     row for the first seven models, the middle row for the next seven, the bottom row for the last four. Six bars
+     stay very dim and blue never lands on them: the last of the top row, the fourth of the middle row, and the
+     third, fourth, fifth and seventh of the bottom row.
    - Expect: the grid does not touch the model's name above it or the figures below it.
    - Expect: the longest names (WAVETABLE, HARMONIC, PARTICLE) end before green's number to their right begins.
 2. On each of ANALOG, KICK, MODAL, NOISE and PHASE, play a few keys and turn green, white and orange end to end.
@@ -43,7 +44,7 @@ engine screen (T1).
 10. Turn blue one click right (AUX) and push blue again.
     - Expect: the top left shows MODEL again, with the model's name and a small AUX beside it. Turning blue now
       changes the model, and the small AUX stays.
-11. With AUX on, go through all sixteen models with blue. On each, play a few keys and turn green, white and orange end
+11. With AUX on, go through all eighteen models with blue. On each, play a few keys and turn green, white and orange end
     to end. Then push blue, turn it one click left (OUT), push blue again, and play the same keys.
     - Expect on AUX, each a clearly different sound from OUT, with no clicks, crackle or dropouts:
       - 2-OP FM: a smooth, deep tone an octave lower.
@@ -57,11 +58,11 @@ engine screen (T1).
       - TERRAIN: a brighter, buzzier tone.
     - Also: holding a key while switching between OUT and AUX restarts the note cleanly, with no stuck or silent
       note afterwards.
-12. CPU on AUX, once for each of the sixteen models: with AUX on, pick the model with blue and turn green, white and
+12. CPU on AUX, once for each of the eighteen models: with AUX on, pick the model with blue and turn green, white and
     orange fully right. Hold **Shift** and press **Help**, then press **T1**: the resource monitor. Turn **blue**
     until the bottom line starts with **2/6 synth**. Hold six keys and write down the number after "synth". Press
     **T1** to go back to Norn for the next model.
-    - Report: the sixteen numbers, and any "norn muted: too slow" or "audio overload". TERRAIN and SHAPER are the
+    - Report: the eighteen numbers, and any "norn muted: too slow" or "audio overload". TERRAIN and SHAPER are the
       ones most likely to be high.
 13. Save the sound with AUX on to a sound key, pick another sound, then come back to it.
     - Expect: the small AUX is still beside the model's name, and it sounds the same.
@@ -99,3 +100,16 @@ Report anything that looks wrong.
 23. Push blue and turn it left and right.
     - Expect: two choices only, OUT and AUX (no OUT NEW or AUX NEW). A sound saved during the 0.10.1 test on OUT NEW
       plays OUT, and one saved on AUX NEW plays AUX.
+24. CHORDS: play one key, then turn green, white and orange end to end, slowly.
+    - Expect: a chord from the one key. Green changes the chord (eleven of them); white moves the chord upward a
+      note at a time without clicks; orange goes from organ-like sounds (left half) to a sweep of glassy waves
+      (right half). No silence at any position.
+25. CHORDS: hold five keys, then press a sixth.
+    - Expect: the sixth plays and the oldest of the five stops. No "audio overload".
+26. SWARM: hold one key. Turn green fully left, then slowly right; then white and orange end to end.
+    - Expect: fully left on green, one plain buzzy note; turning right, it widens into a thick, detuned cloud. White
+      changes how restless it is. Orange in the right third is smooth gliding tones; further left it breaks into
+      shorter and shorter grains. Push blue, choose AUX: the same, but soft and pure instead of buzzy.
+27. CPU for the two: on CHORDS, then on SWARM, hold as many keys as play (five, six) with all knobs at the centre,
+    then with orange turned back and forth, and read the monitor (Shift + Help, T1).
+    - Report: `synth` and `pk` for each, and any "norn muted: too slow" or "audio overload".
