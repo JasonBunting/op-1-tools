@@ -2,8 +2,9 @@
  * model fits six when a voice's block costs under a sixth of the synth's share (about 31,000 packets on the Blackfin
  * simulator; the README has each model's cost). A model that costs more gets a cap here: a new note of it cuts the
  * oldest of its sounding voices, which fades out over its next block (1.45 ms) and is silent until its next note. The
- * kick costs about three shares on OUT (1.4 on AUX), so it plays one voice, as a drum does; the snare plays four and
- * chords five (over a share while orange moves); the others play six.
+ * kick costs about three shares on OUT (1.4 on AUX), so it plays one voice, as a drum does; the snare plays four,
+ * chords five (over a share while orange moves) and the string machine four (a chord, a filter and a chorus: over
+ * above middle C or with knobs moving); the others play six.
  * The engine (norn.c) calls nr_cap_start for a note and for a voice that moves to another model during one, and
  * nr_cap_block for each block it renders.
  * Copyright (C) 2026 Jason Bunting. GPL-3.0-or-later with the OP-1 firmware permission (see LICENSE and NOTICE). */
@@ -16,8 +17,8 @@
 enum { NR_CUT_NO, NR_CUT_FADE, NR_CUT_SILENT };
 
 /* by model (PL_*): shaper, FM, formant, terrain, noise, analog, phase, kick, modal, chip, filter, hi-hat, wavetable,
- * harmonic, snare, particle, chords, swarm */
-static const uint8_t nr_cap_of[NR_MODELS] = { 6, 6, 6, 6, 6, 6, 6, 1, 6, 6, 6, 6, 6, 6, 4, 6, 5, 6 };
+ * harmonic, snare, particle, chords, swarm, string, string machine */
+static const uint8_t nr_cap_of[NR_MODELS] = { 6, 6, 6, 6, 6, 6, 6, 1, 6, 6, 6, 6, 6, 6, 4, 6, 5, 6, 6, 4 };
 
 typedef struct {
     uint8_t model[NR_CAP_VOICES];                     /* PL_*, without the output */

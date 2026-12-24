@@ -1,5 +1,6 @@
-# Norn: hardware check (0.11.0)
+# Norn: hardware check (0.12.0)
 
+0.12.0 adds two models, STRING and ENSEMBLE (Plaits' string machine): steps 1 and 28 to 31.
 0.11.0 adds two models, CHORDS and SWARM (steps 1 and 24 to 27).
 0.10.2 keeps the treble correction tried in 0.10.1 on all the time, and blue's second page is OUT and AUX again (step
 23).
@@ -9,12 +10,12 @@ AUX (steps 7 to 13). It needs the custom core **3.3.2-vp13** or later. Install `
 engine screen (T1).
 
 1. Turn blue all the way left, then right one click at a time, watching the small grid under the word MODEL.
-   - Expect: ANALOG, SHAPER, 2-OP FM, FORMANT, HARMONIC, WAVETABLE, CHORDS, SWARM, NOISE, PARTICLE, MODAL, KICK,
-     SNARE, HI-HAT, FILTER, PHASE, TERRAIN, CHIP, one per click. Further clicks right stay on CHIP.
+   - Expect: ANALOG, SHAPER, 2-OP FM, FORMANT, HARMONIC, WAVETABLE, CHORDS, SWARM, NOISE, PARTICLE, STRING, MODAL,
+     KICK, SNARE, HI-HAT, FILTER, PHASE, TERRAIN, ENSEMBLE, CHIP, one per click. Further clicks right stay on CHIP.
    - Expect: the grid is three rows of eight short bars. One bar is blue and moves with each click: along the top
-     row for the first seven models, the middle row for the next seven, the bottom row for the last four. Six bars
-     stay very dim and blue never lands on them: the last of the top row, the fourth of the middle row, and the
-     third, fourth, fifth and seventh of the bottom row.
+     row for the first seven models, the middle row for the next eight, the bottom row for the last five. Four bars
+     stay very dim and blue never lands on them: the last of the top row, and the third, fourth and fifth of the
+     bottom row.
    - Expect: the grid does not touch the model's name above it or the figures below it.
    - Expect: the longest names (WAVETABLE, HARMONIC, PARTICLE) end before green's number to their right begins.
 2. On each of ANALOG, KICK, MODAL, NOISE and PHASE, play a few keys and turn green, white and orange end to end.
@@ -44,7 +45,7 @@ engine screen (T1).
 10. Turn blue one click right (AUX) and push blue again.
     - Expect: the top left shows MODEL again, with the model's name and a small AUX beside it. Turning blue now
       changes the model, and the small AUX stays.
-11. With AUX on, go through all eighteen models with blue. On each, play a few keys and turn green, white and orange end
+11. With AUX on, go through all twenty models with blue. On each, play a few keys and turn green, white and orange end
     to end. Then push blue, turn it one click left (OUT), push blue again, and play the same keys.
     - Expect on AUX, each a clearly different sound from OUT, with no clicks, crackle or dropouts:
       - 2-OP FM: a smooth, deep tone an octave lower.
@@ -58,11 +59,11 @@ engine screen (T1).
       - TERRAIN: a brighter, buzzier tone.
     - Also: holding a key while switching between OUT and AUX restarts the note cleanly, with no stuck or silent
       note afterwards.
-12. CPU on AUX, once for each of the eighteen models: with AUX on, pick the model with blue and turn green, white and
+12. CPU on AUX, once for each of the twenty models: with AUX on, pick the model with blue and turn green, white and
     orange fully right. Hold **Shift** and press **Help**, then press **T1**: the resource monitor. Turn **blue**
     until the bottom line starts with **2/6 synth**. Hold six keys and write down the number after "synth". Press
     **T1** to go back to Norn for the next model.
-    - Report: the eighteen numbers, and any "norn muted: too slow" or "audio overload". TERRAIN and SHAPER are the
+    - Report: the twenty numbers, and any "norn muted: too slow" or "audio overload". TERRAIN and SHAPER are the
       ones most likely to be high.
 13. Save the sound with AUX on to a sound key, pick another sound, then come back to it.
     - Expect: the small AUX is still beside the model's name, and it sounds the same.
@@ -112,4 +113,17 @@ Report anything that looks wrong.
       shorter and shorter grains. Push blue, choose AUX: the same, but soft and pure instead of buzzy.
 27. CPU for the two: on CHORDS, then on SWARM, hold as many keys as play (five, six) with all knobs at the centre,
     then with orange turned back and forth, and read the monitor (Shift + Help, T1).
+    - Report: `synth` and `pk` for each, and any "norn muted: too slow" or "audio overload".
+28. STRING: play single keys low, middle and high. Turn green, white and orange end to end, plucking as you go.
+    - Expect: a plucked string on every key. Green fully left buzzes like a sitar, about a quarter of the way is a
+      plain string, further right turns to piano wire and then a metal bar. White makes the pluck brighter. Orange
+      goes from a short muted pluck to a long ring. No clicks, no stuck or runaway notes.
+29. STRING: turn orange fully right and hold one key for twenty seconds.
+    - Expect: the note rings on and slowly gets a little louder, without distorting. Release: it stops.
+30. ENSEMBLE: play one key and turn green, white and orange end to end; then hold four keys and press a fifth.
+    - Expect: a chord from one key, like an old string machine. Green changes the chord, white opens the filter
+      (and the shimmer is strongest at both ends of white), orange changes the tone from saw-like to hollow. The
+      fifth key plays and the oldest of the four stops. No "audio overload".
+31. CPU for the two: on STRING hold six keys, on ENSEMBLE hold four keys high on the keyboard while turning white
+    back and forth, and read the monitor (Shift + Help, T1).
     - Report: `synth` and `pk` for each, and any "norn muted: too slow" or "audio overload".

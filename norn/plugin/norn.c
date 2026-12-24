@@ -1,6 +1,6 @@
 /* Norn: Mutable Instruments Plaits' synthesis models for the OP-1 under Hundekraft. Blue chooses the model, one a
  * detent in Plaits' own order; a sound saves the model's permanent id (norn_models.h), so adding models moves none.
- *   blue   : the model, eighteen so far (norn_models.h); each model's header (ws_dsp.h and the rest)
+ *   blue   : the model, twenty so far (norn_models.h); each model's header (ws_dsp.h and the rest)
  *            says what its green (HARMONICS), white (TIMBRE) and orange (MORPH) do, as on Plaits
  *   blue's page 2 (push blue; preset word 5, two steps): the output, OUT (the model's main sound, as before, and what
  *            an unset word plays) or AUX (Plaits' second output of the same model and knobs: each model's header says
@@ -33,6 +33,8 @@
 #include "pt_dsp.h"
 #include "ch_dsp.h"
 #include "sw_dsp.h"
+#include "st_dsp.h"
+#include "sm_dsp.h"
 #include "nr_lift.h"
 #include "norn_level.h"
 #include "norn_activity.h"
@@ -60,6 +62,8 @@ typedef struct {
         pt_voice pt;
         ch_voice ch;
         sw_voice sw;
+        st_voice st;
+        sm_voice sm;
         gz_voice gz;                                  /* AUX voices with their own state */
         bdx_voice bdx;
     } u;
@@ -69,6 +73,8 @@ typedef struct {
 
 static pl_voice voices[OP1_VOICES];
 static int16_t pt_mem[OP1_VOICES][PT_MEM];           /* particle's diffuser memory, a voice each (pt_dsp.h): never cleared */
+static int32_t st_mem[OP1_VOICES][ST_MEM];           /* the string's delay memory, a voice each (st_dsp.h clears it at a note) */
+static int16_t sm_mem[OP1_VOICES][SM_MEM];           /* the string machine's chorus memory, a voice each (sm_dsp.h) */
 static nr_lift_st lifts[OP1_VOICES];
 static nr_caps caps;                                  /* which voices a capped model has cut (norn_cap.h) */
 typedef char pl_cap_voices[NR_CAP_VOICES == OP1_VOICES ? 1 : -1];
@@ -116,6 +122,8 @@ static void pl_start(pl_voice *v, int model)
     case PL_PT: pt_voice_note(&v->u.pt); break;
     case PL_CH: ch_voice_note(&v->u.ch); break;
     case PL_SW: sw_voice_note(&v->u.sw); break;
+    case PL_ST: st_voice_note(&v->u.st); break;
+    case PL_SM: sm_voice_note(&v->u.sm); break;
     default: break;
     }
 }
@@ -243,6 +251,18 @@ static void pl_render_aux(pl_voice *v, int model, int16_t *out, const int16_t *p
         sw_render_aux(&v->u.sw, &k, OP1_BLOCK, gain, out, op1_sin_tab());
         break;
     }
+    case PL_ST: {
+        st_knobs k;
+        st_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
+        st_render_aux(&v->u.st, &k, OP1_BLOCK, gain, out, st_mem[v - voices]);
+        break;
+    }
+    case PL_SM: {
+        sm_knobs k;
+        sm_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
+        sm_render_aux(&v->u.sm, &k, OP1_BLOCK, gain, out, sm_mem[v - voices], op1_sin_tab());
+        break;
+    }
     default: {
         fm_knobs k;
         fm_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[OP1_BLOCK - 1]);
@@ -259,7 +279,8 @@ static void pl_render(pl_voice *v, int model, int16_t *out, const int16_t *param
 static int pl_half_rate(int model)
 {
     switch (model) {
-    case PL_MD: case PL_VF: case PL_VF | PL_AUX: case PL_NZ | PL_AUX: case PL_VA | PL_AUX: return 1;
+    case PL_MD: case PL_VF: case PL_VF | PL_AUX: case PL_NZ | PL_AUX: case PL_VA | PL_AUX:
+    case PL_ST: case PL_ST | PL_AUX: return 1;
     default: return 0;
     }
 }
@@ -387,6 +408,18 @@ static void pl_render(pl_voice *v, int model, int16_t *out, const int16_t *param
         sw_knobs k;
         sw_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
         sw_render(&v->u.sw, &k, OP1_BLOCK, gain, out, op1_sin_tab());
+        break;
+    }
+    case PL_ST: {
+        st_knobs k;
+        st_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
+        st_render(&v->u.st, &k, OP1_BLOCK, gain, out, st_mem[v - voices]);
+        break;
+    }
+    case PL_SM: {
+        sm_knobs k;
+        sm_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
+        sm_render(&v->u.sm, &k, OP1_BLOCK, gain, out, sm_mem[v - voices], op1_sin_tab());
         break;
     }
     default: {

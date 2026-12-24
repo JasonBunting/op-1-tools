@@ -51,6 +51,8 @@ static const char *const knob_name[NR_MODELS][3] = {
     { "spread", "density", "ring" },
     { "chord", "invert", "sound" },
     { "spread", "density", "size" },
+    { "flaw", "bright", "damping" },
+    { "chord", "filter", "stops" },
 };
 
 /* AUX: the knobs that do something else there (0: as OUT). Modal's structure does nothing on AUX (no modes play). */
@@ -73,10 +75,12 @@ static const char *const knob_name_aux[NR_MODELS][3] = {
     { 0, 0, 0 },
     { 0, 0, 0 },
     { 0, 0, 0 },
+    { 0, 0, 0 },
+    { 0, 0, 0 },
 };
 
 /* the weave's pattern for each model (norn_weave.h has nine): a newer model borrows its nearest kin's */
-static const uint8_t nr_weave[NR_MODELS] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 5, 5, 4, 3, 0, 7, 4, 3, 4 };
+static const uint8_t nr_weave[NR_MODELS] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 5, 5, 4, 3, 0, 7, 4, 3, 4, 8, 3 };
 
 enum { TX_LAB, TX_VAL = 4, TX_KEEP = 8, TX_AUX = 11, TX_N = 12 };
 static uint32_t tx[TX_N][OP1_TEXT_SIZE / 4];
