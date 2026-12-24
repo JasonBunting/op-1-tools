@@ -11,7 +11,7 @@ Plugins and companion apps for the original OP-1 running [Hundekraft](https://hu
 | [Boundless](boundless/README.md) | One endless grid sequencer that scrolls right, built from Pattern+: no pages, no chains, only the grid | Proof of concept, 0.3.1 | [Build from source](boundless/README.md) |
 | [Bragi](bragi/README.md) | The poet (was Mouth): a singing, babbling voice synth: vowels, voices from bass to soprano, and made-up words | In progress, 0.7.0 | [Build from source](bragi/README.md) |
 | [Ratatoskr](ratatoskr/README.md) | Grains from the sampler's recording around a squirrel playhead that holds, travels, bounces, wanders or jumps up a tree | In progress, 0.3.9 | [Build from source](ratatoskr/README.md) |
-| [Norn](norn/README.md) | Synthesis models from Mutable Instruments' Plaits; eighteen of its 24, from the waveshaper and FM to drums and a chiptune voice | Prototype, 0.11.0 (needs our custom core, 3.3.2-vp13; 0.5.2 runs on the official core) | [Build from source](norn/README.md) |
+| [Norn](norn/README.md) | Synthesis models from Mutable Instruments' Plaits; twenty of its 24, from the waveshaper and FM to drums and a chiptune voice | Prototype, 0.12.0 (needs our custom core, 3.3.2-vp13; 0.5.2 runs on the official core) | [Build from source](norn/README.md) |
 | [Kári](kari/README.md) (was rotor147) | A rotary speaker effect: horn and bass rotors with their own inertia, drive, near or far mics | Prototype, 0.5.4 | [Build from source](kari/README.md) |
 | [Loptr](loptr/README.md) | A phaser and flanger effect: 4- or 8-stage phaser or a flanger, bipolar feedback, a stereo spread on the master | Prototype, 0.4.0 | [Build from source](loptr/README.md) |
 | [Bifrost](bifrost/README.md) | Plug a USB MIDI keyboard straight into the OP-1 through an OTG adapter and play it, no computer needed | Prototype, 0.4.1 | [Build from source](bifrost/README.md) |
@@ -126,3 +126,7 @@ showed the old one's screen until an encoder moved (fixed in local core 3.3.2-vp
 
 `research/vpitch/` holds the design of a chord-glide plug-in (issue 14) and the device test of the per-voice pitch
 hook it needs in a patched Hundekraft core. See [GLIDE-DESIGN.md](research/vpitch/GLIDE-DESIGN.md).
+
+## AI assistance
+
+This work would not have been undertaken without Claude and GPT-based AI assistance. Could it be done? Likely, but not as quickly and not as likely - personally, I've been programming computers for way too long to be excited enough to do these types of large projects in my spare time any longer. As much as I love writing code, I find other things more interesting now, such as playing with synthesizers and programming sequencers. AI-assisted software development makes sense, just as using code generation template assisted programming did back when systems like Ruby on Rails made it more common. The idea that template-based coding would stop there lacks extrapolating the available data. If you have philosophical differences with using this type of software.... don't. No one is forcing you to use it. Enjoy your stock OP-1 and forget you saw this. :P Thank you!
