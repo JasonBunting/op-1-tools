@@ -11,14 +11,10 @@
 
 typedef struct { int32_t x1, x2, y1; } nr_lift_st;
 
-/* n (even) samples in place. on = 0: the block is left alone, only the history kept, so it can come on mid-note */
-static void nr_lift(nr_lift_st *s, int16_t *out, int n, int on)
+/* n (even) samples in place */
+static void nr_lift(nr_lift_st *s, int16_t *out, int n)
 {
     int32_t x1 = s->x1, x2 = s->x2, y1 = s->y1;
-    if (!on) {
-        s->x2 = out[n - 3]; s->x1 = s->y1 = out[n - 1];
-        return;
-    }
     for (int j = 0; j < n; j += 2) {
         const int32_t x = out[j + 1];
         int32_t y = x1 + (((2 * x1 - x - x2) * 3277 + 16384) >> 15);

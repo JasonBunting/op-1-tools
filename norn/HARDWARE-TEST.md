@@ -1,5 +1,7 @@
-# Norn: hardware check (0.10.0)
+# Norn: hardware check (0.10.2)
 
+0.10.2 keeps the treble correction tried in 0.10.1 on all the time, and blue's second page is OUT and AUX again (step
+23).
 0.10.0 adds seven models (HARMONIC, WAVETABLE, PARTICLE, SNARE, HI-HAT, FILTER, CHIP) and a new model display: a grid
 of three rows of eight under MODEL (steps 1 and 16 to 22). 0.9.0 added the second output: push blue and pick OUT or
 AUX (steps 7 to 13). It needs the custom core **3.3.2-vp13** or later. Install `build/norn.knl` and open Norn's
@@ -94,3 +96,6 @@ Report anything that looks wrong.
       ones most likely to be high.
 22. After step 21, switch the OP-1 off and on, open Norn and play PARTICLE.
     - Expect: Norn loads and plays as before (it uses more memory than 0.9.0 did).
+23. Push blue and turn it left and right.
+    - Expect: two choices only, OUT and AUX (no OUT NEW or AUX NEW). A sound saved during the 0.10.1 test on OUT NEW
+      plays OUT, and one saved on AUX NEW plays AUX.

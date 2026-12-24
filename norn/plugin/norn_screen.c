@@ -206,11 +206,9 @@ static void nr_screen_update(void *scr, int dt)
     const int aux = nr_aux_of(saved[OP1_ENG_PAGE_WORD(0)]);
     if (op1_eng_page[0]) {                              /* blue's page 2: the output, two segments */
         txt(r, TX_LAB, "output");
-        static const char *const output_name[NR_OUTPUTS] = { "out", "out new", "aux", "aux new" };
-        const int output = nr_output_of(saved[OP1_ENG_PAGE_WORD(0)]);
-        txt(r, TX_VAL, output_name[output]);
+        txt(r, TX_VAL, aux ? "aux" : "out");
         for (int j = 0; j < NR_OUTPUTS; j++)
-            ln(r, Q(7 + 19 * j), Q(TRACK_Y), Q(7 + 19 * j + 15), Q(TRACK_Y), 0x800, j == output ? c_blue : c_seg);
+            ln(r, Q(7 + 38 * j), Q(TRACK_Y), Q(7 + 38 * j + 34), Q(TRACK_Y), 0x800, j == aux ? c_blue : c_seg);
     } else {
         txt(r, TX_LAB, "model");
         if (aux) txt(r, TX_AUX, "aux");

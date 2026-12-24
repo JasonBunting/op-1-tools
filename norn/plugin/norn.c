@@ -1,10 +1,13 @@
 /* Norn: Mutable Instruments Plaits' synthesis models for the OP-1 under Hundekraft. Blue chooses the model, one a
  * detent in Plaits' own order; a sound saves the model's permanent id (norn_models.h), so adding models moves none.
- *   blue   : the model, nine so far (norn_models.h); each model's header (ws, fm, gr, wt, nz, va, pd, bd, md_dsp.h)
+ *   blue   : the model, sixteen so far (norn_models.h); each model's header (ws_dsp.h and the rest)
  *            says what its green (HARMONICS), white (TIMBRE) and orange (MORPH) do, as on Plaits
  *   blue's page 2 (push blue; preset word 5, two steps): the output, OUT (the model's main sound, as before, and what
  *            an unset word plays) or AUX (Plaits' second output of the same model and knobs: each model's header says
  *            what). A voice renders one of the two; record a part once with each for both.
+ *   word 5 : the output, saved with the sound (blue's page 2: a push of blue, two choices): OUT or AUX (word >= 16384);
+ *            the treble lift (nr_lift.h) always on (owner, 2026-12-21: by ear only modal OUT differed,
+ *            barely, and the lifted response is the flatter one)
  * A model too heavy for six voices plays fewer (norn_cap.h): the kick plays one, a new hit cutting the last.
  * The screen (norn_screen.c, norn.svg): three keepers holding the weave; this side tells it which notes play
  * (norn_activity.h).
@@ -258,7 +261,7 @@ static void pl_render_cb(void *self, int16_t *out, const int16_t *params)
         if ((model & ~PL_AUX) != caps.model[i]) nr_cap_start(&caps, i, model & ~PL_AUX);
     }
     pl_render(v, model, out, params, inc, gain);
-    if (pl_half_rate(model)) nr_lift(&lifts[i], out, OP1_BLOCK, nr_lift_of(params[OP1_ENG_PAGE_WORD(0)]));
+    if (pl_half_rate(model)) nr_lift(&lifts[i], out, OP1_BLOCK);
     nr_cap_fade(&caps, i, out, OP1_BLOCK);
 }
 

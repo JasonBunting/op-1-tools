@@ -4,8 +4,9 @@ A synth engine for the original OP-1 running Hundekraft 3.3.2, built from the sy
 Instruments' [Plaits](https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/manual/). Not a
 Mutable Instruments product.
 
-**Status: prototype 0.10.0 (needs our custom core, 3.3.2-vp13 or later; 0.5.2 runs on the official core).** 0.10.0
-adds seven models (harmonic, wavetable, particle, snare, hi-hat, filter, chip: sixteen of Plaits' 24) and a new model
+**Status: prototype 0.10.2 (needs our custom core, 3.3.2-vp13 or later; 0.5.2 runs on the official core).** 0.10.2
+puts back the treble that half-rate models lose (`plugin/nr_lift.h`, below). 0.10.0
+added seven models (harmonic, wavetable, particle, snare, hi-hat, filter, chip: sixteen of Plaits' 24) and a new model
 display, a grid of three rows of eight in Plaits' own order; none of that has been on the device. 0.9.0 added Plaits'
 second output, AUX, for every model: push blue and pick `out` or `aux` (below). Device CPU for six voices is known for
 four models only: the waveshaper (31%), two-operator FM (24%), the formant model (25%) and wave terrain (31%); the
@@ -114,6 +115,7 @@ waveform.
 | `plugin/test/{hm,wv,pt,sd,hh,vf,ct}_test.c` | Host safety test of each of those, both outputs: every note and knob corner, jumps, retriggers. |
 | `plugin/test/{hm,wv,pt,sd,hh,vf,ct}_ref.cc` | Each compared with Plaits' own engine; the build line is in each file's header. |
 | `plugin/test/hm_asm_test.c`, `plugin/test/pt_asm_test.c` | The assembly loops against their C, on the Blackfin simulator. |
+| `plugin/nr_lift.h` | The treble lift for the models worked out at half rate. |
 | `plugin/norn_cap.h` | How many voices of each model may sound at once (the kick: one; the snare: four), and the cut of the oldest. |
 | `plugin/test/cap_test.c` | Host test of the cap: never over it, the oldest goes first, a clean fade, then silence. |
 | `plugin/test/aux_test.c` | The same safety test for every model's AUX, with the model and the output switched mid-note. |
@@ -243,8 +245,11 @@ its own limits):
    white to 44.1 kHz here.
 3. **Particle:** random, so compared by long averages: 338 of 500 OUT settings match, 160 are too sparse to score
    (one or two clicks a second), and 2 fail in one low band each (one by chance, one about 3 dB high).
-4. **Half rate:** filter (both outputs), particle OUT and the snare's AUX drum are worked out at 44.1 kHz and share
-   the treble loss of modal's upsampler (-1.1 dB at 10 kHz, -3 dB at 16 kHz).
+4. **Half rate:** modal OUT, filter (both outputs), noise and analog AUX, particle OUT and the kick's and snare's AUX
+   drums are worked out at 44.1 kHz and brought up by halfway points, which lose treble (-1.1 dB at 10 kHz, -3 dB at
+   16 kHz). Since 0.10.2 `plugin/nr_lift.h` puts it back on the first five (within about 0.5 dB up to 16 kHz, for
+   about 1,500 packets a voice block); by ear the difference was clear on one and slight on the rest. Particle and
+   the two drums are left alone: next to nothing up there.
 
 Regenerate the tables with
 `python norn/plugin/gen_tables.py <MI>/plaits/resources.cc`.
