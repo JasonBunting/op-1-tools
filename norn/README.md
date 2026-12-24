@@ -4,8 +4,11 @@ A synth engine for the original OP-1 running Hundekraft 3.3.2, built from the sy
 Instruments' [Plaits](https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/manual/). Not a
 Mutable Instruments product.
 
-**Status: prototype 0.12.0 (needs our custom core, 3.3.2-vp13 or later; 0.5.2 runs on the official core).** 0.12.0
-adds string and the string machine (ENSEMBLE on the screen; twenty of Plaits' 24; `plugin/st_dsp.h`,
+**Status: prototype 0.13.0 (needs our custom core, 3.3.2-vp13 or later; 0.5.2 runs on the official core).** 0.13.0
+adds speech and the six-operator FM engine with its three banks (FM BASS, FM KEYS, FM PADS): all 24 of Plaits'
+models (`plugin/sp_dsp.h`, `plugin/dx_dsp.h`). About 315 KB (37 KB the spoken words, 25 KB the FM patches), 134 KB of
+RAM. 0.12.0
+added string and the string machine (ENSEMBLE on the screen; twenty of Plaits' 24; `plugin/st_dsp.h`,
 `plugin/sm_dsp.h`): about 234 KB, 132 KB of RAM (31 KB the strings' delay memory, 25 KB the ensemble's chorus).
 0.11.0 added chords and swarm (eighteen of Plaits' 24; `plugin/ch_dsp.h`, `plugin/sw_dsp.h`): about 221 KB, 74 KB of RAM
 (15 KB of it the chords' wave blends). 0.10.2
@@ -24,9 +27,9 @@ The [manual](manual/manual.html) covers playing it; this README is the short ver
 ## Controls
 
 Blue chooses the **model**, one per click, in Plaits' own order, which is also the screen's grid (three rows of
-eight, one cell for each of Plaits' 24 models, dim where Norn has none yet): ANALOG, SHAPER, 2-OP FM, FORMANT,
-HARMONIC, WAVETABLE, CHORDS; SWARM, NOISE, PARTICLE, STRING, MODAL, KICK, SNARE, HI-HAT; FILTER, PHASE, TERRAIN,
-ENSEMBLE, CHIP
+eight, one cell for each of Plaits' 24 models): ANALOG, SHAPER, 2-OP FM, FORMANT, HARMONIC, WAVETABLE, CHORDS,
+SPEECH; SWARM, NOISE, PARTICLE, STRING, MODAL, KICK, SNARE, HI-HAT; FILTER, PHASE, FM BASS, FM KEYS, FM PADS,
+TERRAIN, ENSEMBLE, CHIP
 (`plugin/norn_models.h`; the core call `op1_engine_knob_order`, custom core 3.3.2-vp13). A sound saves the model's
 permanent id, so adding models never changes a saved sound. An LFO on blue sweeps the models in id order.
 
@@ -118,6 +121,8 @@ waveform.
 | `plugin/ch_dsp.h` | Chords (Plaits' chord engine) in integers: a divide-down organ and wavetable notes; reads wave terrain's wave data. |
 | `plugin/sw_dsp.h` | Swarm in integers: eight saws (OUT) or sines (AUX) with their grain envelopes. |
 | `plugin/st_dsp.h`, `plugin/st_tables.h`, `plugin/gen_st.py` | The inharmonic string in integers, one string a voice, worked out at 44.1 kHz; its delay memory (5 KB a voice) is in `norn.c`. |
+| `plugin/sp_dsp.h`, `plugin/sp_tables.h`, `plugin/gen_sp.py` | Speech in integers at 44.1 kHz: the formant voice (on modal's resonators), SAM, and the LPC voice with its five word banks, decoded when the tables are made. |
+| `plugin/dx_dsp.h`, `plugin/dx_tables.h`, `plugin/gen_dx.py` | The six-operator FM engine in integers, one operator a pass, and Plaits' 96 patches; three models, one a bank. The key up reaches it (`dx_voice_off`) for a patch's release. |
 | `plugin/sm_dsp.h`, `plugin/gen_sm.py` | The string machine in integers: chords' oscillators (`ch_dsp.h`), Plaits' filter and ensemble chorus; the chorus memory (4 KB a voice) is in `norn.c`. |
 | `plugin/vf_dsp.h`, `plugin/vf_tables.h`, `plugin/gen_vf.py` | Filter (Plaits' virtual analog with filter) in integers, at half rate. |
 | `plugin/ct_dsp.h`, `plugin/ct_tables.h`, `plugin/gen_ct.py` | Chip (Plaits' chiptune engine) in integers, and its chords. |
@@ -240,6 +245,8 @@ range is over still and moving knobs at two notes; the device decides):
 | Swarm | 21,800 to 32,900 | 25,100 to 27,300 |
 | String | 16,000 to 25,700 | 3,000 |
 | String machine | 27,300 to 43,400 | 27,300 to 43,400 |
+| Speech | 12,200 to 29,600 | 9,300 to 22,400 |
+| Six-op FM (each bank) | 23,100 to 24,500 | as OUT |
 
 The kick is far over on both outputs, so it plays one voice at a time (`plugin/norn_cap.h`: a cap for each model, six
 for the rest): a new hit cuts the one still ringing, which fades over its next block, and a cut voice costs nothing.
@@ -251,7 +258,10 @@ Chords' OUT is under with its knobs still (17,000 to 28,000) and over while oran
 37,200 at low notes), so it plays five. Swarm's OUT is over only from about C8 up (to 41,600 at the very top); it
 keeps six. The string machine is under only up to middle C with its knobs still (27,300 to 28,700), 34,000 at C6
 and 43,400 at C7 with every knob moving, so it plays four. String fits six (a note's first block costs about 4,000
-more). Both (0.12.0) were sanity-checked on 24 to 30 settings: the string machine matched on all; the string is
+more). Speech's worst case (the SAM and LPC voices crossing, a high note, white fully right) is 95 % of a share;
+six-operator FM is under at every patch tried. Both (0.13.0) were sanity-checked on 24 to 37 settings: speech
+matched on 23 of 24 on each output, FM on all 37 within 30 dB of the loudest band (below that Norn is quieter
+between partials, supposed to be Plaits' aliasing at its lower rate). Both (0.12.0) were sanity-checked on 24 to 30 settings: the string machine matched on all; the string is
 about 4 dB low around 2 kHz at one stiff setting (note 72), untraced, and with orange in its top 6 % a held note
 swells about 0.5 dB a second (Plaits' does too, by a quarter of that). Chords and swarm (0.11.0) were sanity-checked against Plaits on a few dozen settings each, not swept:
 `test/ch_ref.cc` and `test/sw_ref.cc` hold the comparisons; swarm's AUX is 3 to 15 dB low in one band 35 dB or more

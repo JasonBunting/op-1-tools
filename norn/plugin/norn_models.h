@@ -12,20 +12,20 @@
 #define NORN_MODELS_H
 #include <stdint.h>
 
-enum { PL_WS, PL_FM, PL_GR, PL_WT, PL_NZ, PL_VA, PL_PD, PL_BD, PL_MD, PL_CT, PL_VF, PL_HH, PL_WV, PL_HM, PL_SD, PL_PT, PL_CH, PL_SW, PL_ST, PL_SM, NR_MODELS };   /* the engine's model index (norn.c) */
+enum { PL_WS, PL_FM, PL_GR, PL_WT, PL_NZ, PL_VA, PL_PD, PL_BD, PL_MD, PL_CT, PL_VF, PL_HH, PL_WV, PL_HM, PL_SD, PL_PT, PL_CH, PL_SW, PL_ST, PL_SM, PL_SP, PL_D1, PL_D2, PL_D3, NR_MODELS };   /* the engine's model index (norn.c) */
 #define NR_IDS 32                                        /* blue's steps: room for every Plaits model */
 
 /* id -> model; unbuilt ids take the built id below them */
 static const uint8_t nr_id_model[NR_IDS] = {
     PL_WS, PL_NZ, PL_VA, PL_PD, PL_BD, PL_MD, PL_CT, PL_VF,
     PL_FM, PL_HM, PL_WV, PL_PT, PL_SD, PL_HH, PL_CH, PL_SW,
-    PL_GR, PL_ST, PL_SM, PL_SM, PL_SM, PL_SM, PL_SM, PL_SM,
+    PL_GR, PL_ST, PL_SM, PL_SP, PL_D1, PL_D2, PL_D3, PL_D3,
     PL_WT, PL_WT, PL_WT, PL_WT, PL_WT, PL_WT, PL_WT, PL_WT,
 };
-static const uint8_t nr_model_id[NR_MODELS] = { 0, 8, 16, 24, 1, 2, 3, 4, 5, 6, 7, 13, 10, 9, 12, 11, 14, 15, 17, 18 };
+static const uint8_t nr_model_id[NR_MODELS] = { 0, 8, 16, 24, 1, 2, 3, 4, 5, 6, 7, 13, 10, 9, 12, 11, 14, 15, 17, 18, 19, 20, 21, 22 };
 
 /* the screen's names (lowercase: the stock font draws them as capitals) */
-static const char *const nr_model_name[NR_MODELS] = { "shaper", "2-op fm", "formant", "terrain", "noise", "analog", "phase", "kick", "modal", "chip", "filter", "hi-hat", "wavetable", "harmonic", "snare", "particle", "chords", "swarm", "string", "ensemble" };
+static const char *const nr_model_name[NR_MODELS] = { "shaper", "2-op fm", "formant", "terrain", "noise", "analog", "phase", "kick", "modal", "chip", "filter", "hi-hat", "wavetable", "harmonic", "snare", "particle", "chords", "swarm", "string", "ensemble", "speech", "fm bass", "fm keys", "fm pads" };
 
 /* the screen's grid and blue's walk: Plaits' 24 models in its own order, three rows of eight (the module's three
  * banks: the pitched eight, the noise and percussion eight, and the eight added in its firmware 1.2), each cell the
@@ -38,12 +38,12 @@ static const char *const nr_model_name[NR_MODELS] = { "shaper", "2-op fm", "form
 #define NR_COLS 8
 #define NR_SLOTS 24
 static const uint8_t nr_slot_id[NR_SLOTS] = {
-    2, 0, 8, 16, 9, 10, 14, NR_NONE,
+    2, 0, 8, 16, 9, 10, 14, 19,
     15, 1, 11, 17, 5, 4, 12, 13,
-    7, 3, NR_NONE, NR_NONE, NR_NONE, 24, 18, 6,
+    7, 3, 20, 21, 22, 24, 18, 6,
 };
-#define NR_ORDER_N 20
-static const uint8_t nr_order[NR_ORDER_N] = { 2, 0, 8, 16, 9, 10, 14, 15, 1, 11, 17, 5, 4, 12, 13, 7, 3, 24, 18, 6 };
+#define NR_ORDER_N 24
+static const uint8_t nr_order[NR_ORDER_N] = { 2, 0, 8, 16, 9, 10, 14, 19, 15, 1, 11, 17, 5, 4, 12, 13, 7, 3, 20, 21, 22, 24, 18, 6 };
 
 /* blue's word -> model (the core reads the same step: (word * n) >> 15 at a step's centre) */
 static inline int nr_model_of(int32_t blue)

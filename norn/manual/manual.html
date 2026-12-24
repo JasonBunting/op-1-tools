@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Norn Manual</title>
-<meta name="description" content="Norn, a synth engine for the OP-1 under Hundekraft: twenty of Mutable Instruments Plaits' synthesis models.">
+<meta name="description" content="Norn, a synth engine for the OP-1 under Hundekraft: all 24 of Mutable Instruments Plaits' synthesis models.">
 <link rel="stylesheet" href="manual.css">
 </head>
 <body>
-<header><a href="manual.html" class="wordmark">Norn <span>twenty voices from plaits</span></a><span class="edition">ORIGINAL OP–1 · CUSTOM HUNDEKRAFT CORE 3.3.2-VP13+ · NORN 0.12.0</span></header>
+<header><a href="manual.html" class="wordmark">Norn <span>twenty-four voices from plaits</span></a><span class="edition">ORIGINAL OP–1 · CUSTOM HUNDEKRAFT CORE 3.3.2-VP13+ · NORN 0.13.0</span></header>
 <main>
-<section class="intro"><div class="intro-art"><img src="img/screen.png" alt="Norn on the OP-1: three keepers holding green, white and orange threads woven by the knobs"></div><div class="eyebrow">NORN / MANUAL</div><h1>Twenty engines, three threads.</h1><p>Norn is a synth engine that holds twenty of the twenty-four synthesis models in Mutable Instruments' Plaits: virtual analog, a waveshaper, two-operator FM, a formant voice, additive harmonics, wavetables, filtered noise, particle noise, a modal resonator, a kick, a snare, a hi-hat, filtered waveshapes, phase distortion, wave terrain and a chiptune voice. Blue picks the model; green, white and orange shape it. On the screen, three keepers weave the threads your knobs set.</p><p class="myth">In Norse myth, the Norns are the three women who sit at the roots of Yggdrasil and spin the threads of fate. Norn's models come from Mutable Instruments' Plaits, and a plait is woven thread, so the weaving went to the Norns.</p><div class="manual-actions"><a href="#start">Get started ↓</a><a href="#models">The models ↓</a><a href="#controls">All controls ↓</a></div></section>
+<section class="intro"><div class="intro-art"><img src="img/screen.png" alt="Norn on the OP-1: three keepers holding green, white and orange threads woven by the knobs"></div><div class="eyebrow">NORN / MANUAL</div><h1>Twenty-four engines, three threads.</h1><p>Norn is a synth engine that holds twenty of the twenty-four synthesis models in Mutable Instruments' Plaits: virtual analog, a waveshaper, two-operator FM, a formant voice, additive harmonics, wavetables, filtered noise, particle noise, a modal resonator, a kick, a snare, a hi-hat, filtered waveshapes, phase distortion, wave terrain and a chiptune voice. Blue picks the model; green, white and orange shape it. On the screen, three keepers weave the threads your knobs set.</p><p class="myth">In Norse myth, the Norns are the three women who sit at the roots of Yggdrasil and spin the threads of fate. Norn's models come from Mutable Instruments' Plaits, and a plait is woven thread, so the weaving went to the Norns.</p><div class="manual-actions"><a href="#start">Get started ↓</a><a href="#models">The models ↓</a><a href="#controls">All controls ↓</a></div></section>
 <div class="manual-grid">
 <details class="toc" open><summary>Contents</summary><ol>
 <li><a href="#about">About this manual</a><ol><li><a href="#notation">How to read the controls</a></li></ol></li>
@@ -45,7 +45,7 @@
 <li>Press <img class="okey" src="keys/synth.png" alt="synth" title="synth"> and pick a sound with a sound key, 1 to 8.</li>
 <li>Hold <span class="okey okey-text">Shift</span> and press <span class="okey okey-text">T1</span>. Turn <span class="enc enc-b">blue</span> to <code>norn</code> and press <span class="okey okey-text">T1</span>.</li>
 <li>Play a key. Norn starts on the shaper with a little fold: a warm, slightly buzzy tone.</li>
-<li>Turn <span class="enc enc-b">blue</span> one click at a time to step through the twenty models, and play each one.</li>
+<li>Turn <span class="enc enc-b">blue</span> one click at a time to step through the twenty-four models, and play each one.</li>
 </ol>
 </section>
 
@@ -57,11 +57,11 @@
 </section>
 
 <section class="chapter" id="models"><h2>The models</h2>
-<p><span class="enc enc-b">blue</span> picks the model, one per click, in the order Plaits keeps them, which is also the grid on the screen, read left to right, row by row. It stops at either end and steps over the models Norn doesn't have yet.</p>
+<p><span class="enc enc-b">blue</span> picks the model, one per click, in the order Plaits keeps them, which is also the grid on the screen, read left to right, row by row. It stops at either end.</p>
 <ol>
-<li>Top row, the pitched models: <span class="lcd">analog</span>, <span class="lcd">shaper</span>, <span class="lcd">2-op fm</span>, <span class="lcd">formant</span>, <span class="lcd">harmonic</span>, <span class="lcd">wavetable</span>, <span class="lcd">chords</span>.</li>
+<li>Top row, the pitched models: <span class="lcd">analog</span>, <span class="lcd">shaper</span>, <span class="lcd">2-op fm</span>, <span class="lcd">formant</span>, <span class="lcd">harmonic</span>, <span class="lcd">wavetable</span>, <span class="lcd">chords</span>, <span class="lcd">speech</span>.</li>
 <li>Middle row, noise and drums: <span class="lcd">swarm</span>, <span class="lcd">noise</span>, <span class="lcd">particle</span>, <span class="lcd">string</span>, <span class="lcd">modal</span>, <span class="lcd">kick</span>, <span class="lcd">snare</span>, <span class="lcd">hi-hat</span>.</li>
-<li>Bottom row, the models Plaits added later: <span class="lcd">filter</span>, <span class="lcd">phase</span>, <span class="lcd">terrain</span>, <span class="lcd">ensemble</span>, <span class="lcd">chip</span>.</li>
+<li>Bottom row, the models Plaits added later: <span class="lcd">filter</span>, <span class="lcd">phase</span>, <span class="lcd">fm bass</span>, <span class="lcd">fm keys</span>, <span class="lcd">fm pads</span>, <span class="lcd">terrain</span>, <span class="lcd">ensemble</span>, <span class="lcd">chip</span>.</li>
 </ol>
 <p>A saved sound keeps its model, even as models are added.</p>
 <aside class="note note-note"><span>Custom core</span><p>Norn 0.6.0 and later need our own custom build of the Hundekraft core, 3.3.2-vp13 or later, which adds the one-click model choice. That core isn't published, and the official core won't load these versions. Norn 0.5.2, on the front page, runs on the official core, with blue cut into four zones instead. If you're interested in the custom core, <a href="https://github.com/JasonBunting/op-1-tools/issues/new">open an issue on GitHub</a> and say so.</p></aside>
@@ -209,6 +209,38 @@
 </tbody></table></div>
 </div>
 <div class="sub">
+<h3 id="speech">Speech</h3>
+<p>A talking synth: robot vowels at the left of green, then banks of spoken words. In the vowel part a key holds a vowel at its pitch. In a word bank a key speaks one word, once, at the key's pitch.</p>
+<div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">voice</span></td><td data-label="Does">Which voice. The first third: a formant voice, then a classic computer voice, then a speech-chip voice, each fading into the next. The rest: five banks of words</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">speaker</span></td><td data-label="Does">The size of the speaker: a giant at the left, a child at the right. Words are also slower at the left and quicker at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">word</span></td><td data-label="Does">The vowel, or which word of the bank the next key speaks</td></tr>
+</tbody></table></div>
+<p>The word banks, in the order <span class="enc enc-o">orange</span> goes through them:</p>
+<ol>
+<li>Colours: red, orange, yellow, green, blue, indigo, violet.</li>
+<li>Numbers: zero to ten.</li>
+<li>Letters: a to z.</li>
+<li>The NATO alphabet: alpha, bravo, charlie, and on to zulu.</li>
+<li>Synth words: analog, circuit, clock, control, digital, electronic, filter, frequency, generator, instrument, knob, machine, modular, modulator, operator, oscillator, patch, sequencer, synthesizer, vca, voltage, waveform.</li>
+</ol>
+</div>
+<div class="sub">
+<h3 id="sixop">FM bass, FM keys, FM pads</h3>
+<p>Three cells, one engine: a six-operator FM synth in the style of the classic 1980s digital keyboards, with 32 ready-made patches in each cell. <span class="lcd">fm bass</span> holds basses and leads, <span class="lcd">fm keys</span> pianos, plucked and struck sounds, <span class="lcd">fm pads</span> organs, pads, strings and brass. Each patch has its own envelope, and its own release when the key comes up.</p>
+<div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
+<tr><td data-label="Knob"><span class="enc enc-g">green</span> <span class="lcd">patch</span></td><td data-label="Does">The patch, 1 to 32; the number shows on the screen. A new patch takes effect at the next key</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-w">white</span> <span class="lcd">bright</span></td><td data-label="Does">How hard the modulators drive the sound: mellow at the left, bright and harsh at the right</td></tr>
+<tr><td data-label="Knob"><span class="enc enc-o">orange</span> <span class="lcd">stretch</span></td><td data-label="Does">The speed of the patch's envelopes and vibrato: faster to the left, slower to the right</td></tr>
+</tbody></table></div>
+<p>The patches:</p>
+<ol>
+<li><span class="lcd">fm bass</span>: 1 SOLID BASS, 2 Mooger Low, 3 LeaderTape, 4 MORHOL TB1, 5 BASS 3, 6 BILL BASS, 7 BASS 1, 8 ELEC BASS, 9 S.BAS 27.7, 10 RESONANCES, 11 SYN-BASS 2, 12 PRC SYNTH1, 13 CROMA 2, 14 ANALOG 4, 15 ANALOG A, 16 ANALOG 6, 17 CS 80, 18 INSERT 1, 19 SPIRAL, 20 DX-TROTT, 21 GASHAUS, 22 RING DING, 23 PAPAGAYO, 24 WINEGLASS, 25 AMYTAL, 26 FAIRLIGHT, 27 *PPG*Vol.1, 28 *PPG*Vol.2, 29 *Fairl. 3, 30 *Vocoder 2, 31 *Sequence, 32 Bounce 4.</li>
+<li><span class="lcd">fm keys</span>: 1 E.PIANO 1, 2 FENDER 1, 3 WINTRHODES, 4 RS-EP C, 5 *Mark III, 6 CLAV-E.PNO, 7 SYN-CLAV, 8 CLAVINET, 9 PIANO 5, 10 GRD PIANO1, 11 STEINWAY, 12 GUIT ACOUS, 13 SITAR, 14 KOTO, 15 HARPSICH 1, 16 CLAV 3, 17 XYLOPHONE, 18 MARIMBA, 19 VIBE 1, 20 GLOKENSPL, 21 BELL C, 22 BELLS, 23 TUB BELLS, 24 GONG 2, 25 KETTLE 6, 26 MID DRM 3, 27 ORI DRUM 1, 28 WOOD 6, 29 LATN DRM 4, 30 CIMBAL, 31 SYNDM 25.8, 32 B.DRM-SNAR.</li>
+<li><span class="lcd">fm pads</span>: 1 CLICK 124, 2 *Hammond 1, 3 E.ORGAN 3, 4 60-S ORGAN, 5 OPTIC 28, 6 PIPES 1, 7 PIPES 3, 8 PIPES 2, 9 JX-33-P, 10 SOUNDTRACK, 11 ICE PAD 2, 12 M1 PADS, 13 CARLOS 2, 14 SOFT TOUCH, 15 *Planets, 16 CIRRUS, 17 ENTRIX, 18 MAL POLY, 19 Textures 6, 20 Etherial5a, 21 &#x27;Airy&#x27;, 22 BORON A, 23 VANGELIS 1, 24 STRINGS C, 25 STRINGS 3, 26 STRINGS 2, 27 STRINGS 7, 28 FULL STRIN, 29 SYN-ORCH, 30 BRASS 1, 31 BRASS 6 BC, 32 BR TRUMPET.</li>
+</ol>
+</div>
+<div class="sub">
 <h3 id="particle">Particle</h3>
 <p>A spray of clicks, each one ringing a filter tuned near the note: rain, crackle, dripping, or a shimmering cloud. Higher notes make brighter grains.</p>
 <div class="table"><table><thead><tr><th scope="col">Knob</th><th scope="col">Does</th></tr></thead><tbody>
@@ -286,6 +318,8 @@
 <tr><td data-label="Model"><span class="lcd">swarm</span></td><td data-label="AUX">The same swarm as eight sines instead of saws</td><td data-label="Knobs">As OUT</td></tr>
 <tr><td data-label="Model"><span class="lcd">string</span></td><td data-label="AUX">The pluck alone, without the string: a short chiff</td><td data-label="Knobs">As OUT</td></tr>
 <tr><td data-label="Model"><span class="lcd">ensemble</span></td><td data-label="AUX">The other side of the module's stereo pair: the same chord with other notes in front, a little brighter</td><td data-label="Knobs">As OUT</td></tr>
+<tr><td data-label="Model"><span class="lcd">speech</span></td><td data-label="AUX">The raw buzz and hiss of the voice, before the mouth shapes it</td><td data-label="Knobs">As OUT</td></tr>
+<tr><td data-label="Model"><span class="lcd">fm bass</span>, <span class="lcd">fm keys</span>, <span class="lcd">fm pads</span></td><td data-label="AUX">The same as OUT, as on the module</td><td data-label="Knobs">As OUT</td></tr>
 <tr><td data-label="Model"><span class="lcd">hi-hat</span></td><td data-label="AUX">A second, harsher hat: clangy, held a moment and then cut short</td><td data-label="Knobs">As OUT</td></tr>
 <tr><td data-label="Model"><span class="lcd">snare</span></td><td data-label="AUX">A second, synthetic snare: two sines that drop in pitch at the hit, over filtered noise</td><td data-label="Knobs"><span class="enc enc-w">white</span> <span class="lcd">sweep</span>: how far the pitch drops at the hit</td></tr>
 <tr><td data-label="Model"><span class="lcd">filter</span></td><td data-label="AUX">The filter's high-pass side: the same sweep heard from above, thin where OUT is full</td><td data-label="Knobs">As OUT</td></tr>
@@ -323,14 +357,14 @@
 <li><strong>Phase:</strong> the synth envelope on <span class="enc enc-w">amount</span> gives a bright attack that settles, like a CZ.</li>
 <li><strong>Terrain:</strong> a slow LFO on <span class="enc enc-o">offset</span> wanders across the landscape, so a held chord keeps changing.</li>
 </ol>
-<aside class="note note-note"><span>Tip</span><p>An LFO on <span class="enc enc-b">blue</span> switches models as it moves, a favourite trick on the real Plaits. It sweeps them in the order of their permanent numbers, not the grid's order: <span class="lcd">shaper</span>, <span class="lcd">noise</span>, <span class="lcd">analog</span>, <span class="lcd">phase</span>, <span class="lcd">kick</span>, <span class="lcd">modal</span>, <span class="lcd">chip</span>, <span class="lcd">filter</span>, <span class="lcd">2-op fm</span>, <span class="lcd">harmonic</span>, <span class="lcd">wavetable</span>, <span class="lcd">particle</span>, <span class="lcd">snare</span>, <span class="lcd">hi-hat</span>, <span class="lcd">chords</span>, <span class="lcd">swarm</span>, <span class="lcd">formant</span>, <span class="lcd">string</span>, <span class="lcd">ensemble</span>, <span class="lcd">terrain</span>, and the cell it is on shows as a thin blue line.</p></aside>
+<aside class="note note-note"><span>Tip</span><p>An LFO on <span class="enc enc-b">blue</span> switches models as it moves, a favourite trick on the real Plaits. It sweeps them in the order of their permanent numbers, not the grid's order: <span class="lcd">shaper</span>, <span class="lcd">noise</span>, <span class="lcd">analog</span>, <span class="lcd">phase</span>, <span class="lcd">kick</span>, <span class="lcd">modal</span>, <span class="lcd">chip</span>, <span class="lcd">filter</span>, <span class="lcd">2-op fm</span>, <span class="lcd">harmonic</span>, <span class="lcd">wavetable</span>, <span class="lcd">particle</span>, <span class="lcd">snare</span>, <span class="lcd">hi-hat</span>, <span class="lcd">chords</span>, <span class="lcd">swarm</span>, <span class="lcd">formant</span>, <span class="lcd">string</span>, <span class="lcd">ensemble</span>, <span class="lcd">speech</span>, <span class="lcd">fm bass</span>, <span class="lcd">fm keys</span>, <span class="lcd">fm pads</span>, <span class="lcd">terrain</span>, and the cell it is on shows as a thin blue line.</p></aside>
 <aside class="note note-note"><span>Note</span><p>If that sweep passes through <span class="lcd">kick</span> while you hold a chord, only one note comes out the other side: the <a href="#kick">kick</a> plays one note at a time, and the notes it cut stay silent until their keys are pressed again. Keep the LFO's range clear of the kick, or play single notes, to avoid it.</p></aside>
 </section>
 
 <section class="chapter" id="limits"><h2>Limits</h2>
 <ol>
 <li>Six voices, as every OP-1 synth engine.</li>
-<li>Twenty of Plaits' 24 models; the rest may follow.</li>
+<li>All 24 of Plaits' models. A few of the module's side behaviours are left out, listed below.</li>
 <li>Velocity sets the loudness only when notes arrive with velocity, such as over MIDI: the original OP-1's keys always play at full.</li>
 <li>Norn uses about a quarter to a third of the OP-1's processing with all six voices playing, depending on the model (only the first four models have been measured on the OP-1; the rest, and every model's second output, are estimates). Busy effects on top can be too much.</li>
 <li>The kick plays one note at a time, on both outputs: it is too heavy for more. A new hit cuts the last one's tail, and a held chord swept onto the kick by <span class="enc enc-b">blue</span> or an LFO is left with one note until its keys are pressed again.</li>
@@ -338,6 +372,8 @@
 <li>Chords plays five keys at a time (each key is already four notes); a sixth cuts the oldest.</li>
 <li>Ensemble plays four keys at a time; a fifth cuts the oldest.</li>
 <li>String: pressing a key again restarts its string, and with <span class="enc enc-o">orange</span> at the very top a held note slowly grows louder.</li>
+<li>Speech says its words in a monotone at the key's pitch: the module's control over a word's melody and speed is not built.</li>
+<li>The FM cells play the module's 96 patches; other patches cannot be loaded. An LFO on <span class="enc enc-g">green</span> changes the patch only at the next key.</li>
 <li>Swarm is the module's ordinary swarm: its burst of grains from a trigger is not built.</li>
 <li>Chip plays arpeggios only: the module's other way, all of a chord's notes at once from one key, is not built.</li>
 </ol>
@@ -377,7 +413,7 @@
 </section>
 
 <section class="chapter" id="credits"><h2>Where it comes from</h2>
-<p>Norn's twenty models are ported from <a href="https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/manual/" target="_blank" rel="noopener noreferrer">Plaits</a>, a Eurorack module by Émilie Gillet of Mutable Instruments, whose code and tables are MIT licensed. They were rewritten in whole-number maths so they fit the OP-1, and checked against Plaits' own engines. Norn is not a Mutable Instruments product. The three keepers are drawn by Astra.</p>
+<p>Norn's twenty-four models are ported from <a href="https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/manual/" target="_blank" rel="noopener noreferrer">Plaits</a>, a Eurorack module by Émilie Gillet of Mutable Instruments, whose code and tables are MIT licensed. They were rewritten in whole-number maths so they fit the OP-1, and checked against Plaits' own engines. Norn is not a Mutable Instruments product. The three keepers are drawn by Astra.</p>
 </section>
 
 </article>

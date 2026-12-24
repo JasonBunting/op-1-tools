@@ -53,6 +53,10 @@ static const char *const knob_name[NR_MODELS][3] = {
     { "spread", "density", "size" },
     { "flaw", "bright", "damping" },
     { "chord", "filter", "stops" },
+    { "voice", "speaker", "word" },
+    { "patch", "bright", "stretch" },
+    { "patch", "bright", "stretch" },
+    { "patch", "bright", "stretch" },
 };
 
 /* AUX: the knobs that do something else there (0: as OUT). Modal's structure does nothing on AUX (no modes play). */
@@ -77,10 +81,14 @@ static const char *const knob_name_aux[NR_MODELS][3] = {
     { 0, 0, 0 },
     { 0, 0, 0 },
     { 0, 0, 0 },
+    { 0, 0, 0 },
+    { 0, 0, 0 },
+    { 0, 0, 0 },
+    { 0, 0, 0 },
 };
 
 /* the weave's pattern for each model (norn_weave.h has nine): a newer model borrows its nearest kin's */
-static const uint8_t nr_weave[NR_MODELS] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 5, 5, 4, 3, 0, 7, 4, 3, 4, 8, 3 };
+static const uint8_t nr_weave[NR_MODELS] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 5, 5, 4, 3, 0, 7, 4, 3, 4, 8, 3, 2, 1, 1, 1 };
 
 enum { TX_LAB, TX_VAL = 4, TX_KEEP = 8, TX_AUX = 11, TX_N = 12 };
 static uint32_t tx[TX_N][OP1_TEXT_SIZE / 4];
@@ -147,6 +155,11 @@ static void value(char *v, int model, int knob, int32_t x)
         if (p < 1) p = 1;
         *v = fb < 0 ? '-' : '+';
         num(v + 1, p);
+        return;
+    }
+    if (model >= PL_D1 && model <= PL_D3 && knob == 1) {              /* six-op FM's patch, 1 .. 32 (dx_patch_of) */
+        const int32_t p = ((x < 0 ? 0 : x) * 2089) >> 21;
+        *num(v, (p > 31 ? 31 : p) + 1) = 0;
         return;
     }
     char *e = num(v, pct(x));

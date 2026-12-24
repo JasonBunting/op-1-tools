@@ -46,7 +46,10 @@ nes_triangle_oscillator.h and plaits/dsp/chords/chord_bank.cc); chords in ch_dsp
 and wavetable_oscillator.h); the swarm in sw_dsp.h of its swarm engine (plaits/dsp/engine/swarm_engine.h and .cc);
 the string in st_dsp.h of its string engine (plaits/dsp/engine/string_engine.cc and
 plaits/dsp/physical_modelling/string_voice.cc, string.cc and delay_line.h); the string machine in sm_dsp.h of its
-string machine engine (plaits/dsp/engine2/string_machine_engine.cc and plaits/dsp/fx/ensemble.h);
+string machine engine (plaits/dsp/engine2/string_machine_engine.cc and plaits/dsp/fx/ensemble.h); speech in
+sp_dsp.h and sp_tables.h of its speech engine (plaits/dsp/engine/speech_engine.cc and plaits/dsp/speech/: the naive,
+SAM and LPC synths, their phonemes and word banks); the six-operator FM engine in dx_dsp.h and dx_tables.h of its
+six-op engine (plaits/dsp/engine2/six_op_engine.cc, plaits/dsp/fm/ and the patch banks of plaits/resources.cc);
 and the tables in ws_tables.h, fm_tables.h and
 wt_tables.h are generated (gen_tables.py), and those in ct_tables.h, sd_tables.h and vf_tables.h (gen_ct.py,
 gen_sd.py, gen_vf.py), from Plaits' plaits/resources.cc and sources (wt_waves: its wav_integrated_waves),

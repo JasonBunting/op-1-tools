@@ -1,6 +1,6 @@
 /* Norn: Mutable Instruments Plaits' synthesis models for the OP-1 under Hundekraft. Blue chooses the model, one a
  * detent in Plaits' own order; a sound saves the model's permanent id (norn_models.h), so adding models moves none.
- *   blue   : the model, twenty so far (norn_models.h); each model's header (ws_dsp.h and the rest)
+ *   blue   : the model, all 24 of Plaits' (norn_models.h); each model's header (ws_dsp.h and the rest)
  *            says what its green (HARMONICS), white (TIMBRE) and orange (MORPH) do, as on Plaits
  *   blue's page 2 (push blue; preset word 5, two steps): the output, OUT (the model's main sound, as before, and what
  *            an unset word plays) or AUX (Plaits' second output of the same model and knobs: each model's header says
@@ -35,6 +35,8 @@
 #include "sw_dsp.h"
 #include "st_dsp.h"
 #include "sm_dsp.h"
+#include "sp_dsp.h"
+#include "dx_dsp.h"
 #include "nr_lift.h"
 #include "norn_level.h"
 #include "norn_activity.h"
@@ -64,6 +66,8 @@ typedef struct {
         sw_voice sw;
         st_voice st;
         sm_voice sm;
+        sp_voice sp;
+        dx_voice dx;
         gz_voice gz;                                  /* AUX voices with their own state */
         bdx_voice bdx;
     } u;
@@ -124,6 +128,8 @@ static void pl_start(pl_voice *v, int model)
     case PL_SW: sw_voice_note(&v->u.sw); break;
     case PL_ST: st_voice_note(&v->u.st); break;
     case PL_SM: sm_voice_note(&v->u.sm); break;
+    case PL_SP: sp_voice_note(&v->u.sp); break;
+    case PL_D1: case PL_D2: case PL_D3: dx_voice_note(&v->u.dx); break;
     default: break;
     }
 }
@@ -142,7 +148,10 @@ static void pl_note_on(void *self, const int16_t *params)
 static void pl_note_off(void *self)                   /* T2's release: the sound is the envelope's */
 {
     int i = op1_voice_index(self);
-    if (i >= 0 && i < OP1_VOICES) nr_held &= (uint8_t)~(1u << i);
+    if (i < 0 || i >= OP1_VOICES) return;
+    nr_held &= (uint8_t)~(1u << i);
+    const int m = voices[i].model & ~PL_AUX;          /* six-op FM: the patch's own release starts at the key up */
+    if (m >= PL_D1 && m <= PL_D3) dx_voice_off(&voices[i].u.dx);
 }
 
 /* Plaits' AUX of a model (each header's *_aux, gz_ and bdx_) */
@@ -263,6 +272,18 @@ static void pl_render_aux(pl_voice *v, int model, int16_t *out, const int16_t *p
         sm_render_aux(&v->u.sm, &k, OP1_BLOCK, gain, out, sm_mem[v - voices], op1_sin_tab());
         break;
     }
+    case PL_SP: {
+        sp_knobs k;
+        sp_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
+        sp_render_aux(&v->u.sp, &k, OP1_BLOCK, gain, out, op1_sin_tab());
+        break;
+    }
+    case PL_D1: case PL_D2: case PL_D3: {
+        dx_knobs k;
+        dx_knobs_make(&k, model - PL_D1, params[1], params[2], params[3], (uint32_t)inc[0]);
+        dx_render_aux(&v->u.dx, &k, OP1_BLOCK, gain, out, op1_sin_tab());
+        break;
+    }
     default: {
         fm_knobs k;
         fm_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[OP1_BLOCK - 1]);
@@ -280,7 +301,7 @@ static int pl_half_rate(int model)
 {
     switch (model) {
     case PL_MD: case PL_VF: case PL_VF | PL_AUX: case PL_NZ | PL_AUX: case PL_VA | PL_AUX:
-    case PL_ST: case PL_ST | PL_AUX: return 1;
+    case PL_ST: case PL_ST | PL_AUX: case PL_SP: case PL_SP | PL_AUX: return 1;
     default: return 0;
     }
 }
@@ -420,6 +441,18 @@ static void pl_render(pl_voice *v, int model, int16_t *out, const int16_t *param
         sm_knobs k;
         sm_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
         sm_render(&v->u.sm, &k, OP1_BLOCK, gain, out, sm_mem[v - voices], op1_sin_tab());
+        break;
+    }
+    case PL_SP: {
+        sp_knobs k;
+        sp_knobs_make(&k, params[1], params[2], params[3], (uint32_t)inc[0]);
+        sp_render(&v->u.sp, &k, OP1_BLOCK, gain, out, op1_sin_tab());
+        break;
+    }
+    case PL_D1: case PL_D2: case PL_D3: {
+        dx_knobs k;
+        dx_knobs_make(&k, model - PL_D1, params[1], params[2], params[3], (uint32_t)inc[0]);
+        dx_render(&v->u.dx, &k, OP1_BLOCK, gain, out, op1_sin_tab());
         break;
     }
     default: {
